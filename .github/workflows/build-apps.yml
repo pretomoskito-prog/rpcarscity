@@ -44,6 +44,10 @@ jobs:
       - run: npm install
       - run: npm run www
       - run: npm test
+      - name: Conferir se os scripts são a versão corrigida
+        run: |
+          echo "Conteúdo de app/resources:"; ls -la resources || true
+          grep -q "android-icons" scripts/patch-android.js || { echo "::error::app/scripts/patch-android.js é a versão ANTIGA. Substitua pelo arquivo corrigido (app/scripts/patch-android.js na raiz do repositório), faça commit e rode de novo."; exit 1; }
       - run: npm run android:add
       # Assinatura: se você criou os 4 "secrets" (ver LEIA-ME_APLICATIVOS.txt) gera o APK de lançamento assinado com a SUA chave;
       # senão gera um APK de teste (debug) que também instala normalmente no celular.
