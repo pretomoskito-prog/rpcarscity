@@ -1,9 +1,13 @@
+
 # Gera os instaladores do Arrancada 3D - RPcarsCity NA NUVEM (GitHub), sem precisar instalar nada no seu PC.
 # Como usar: GitHub > aba Actions > "Gerar aplicativos" > Run workflow. Os arquivos aparecem em "Artifacts" no fim.
 # Pré-requisito: o repositório tem a pasta jogo/ (o jogo) e a pasta app/ (este projeto).
+
 name: Gerar aplicativos
+
 permissions:
   contents: read
+
 on:
   workflow_dispatch:
     inputs:
@@ -11,36 +15,51 @@ on:
         description: 'Também compilar iOS (simulador, sem assinatura)'
         type: boolean
         default: false
+
 jobs:
   windows:
     name: Windows (.exe)
     runs-on: windows-latest
     timeout-minutes: 40
-    defaults: { run: { working-directory: app } }
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - run: npm install
       - run: npm run www
       - run: npm test
       - run: npm run win:dist
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
-        with: { name: Arrancada3D-Windows-instalador, path: app/dist/*.exe, if-no-files-found: error }
+        with:
+          name: Arrancada3D-Windows-instalador
+          path: app/dist/*.exe
+          if-no-files-found: error
 
   android:
     name: Android (.apk)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults: { run: { working-directory: app } }
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
       - run: npm install
       - run: npm run www
       - run: npm test
@@ -48,12 +67,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p resources/android resources/android-icons
-          # versão antiga do patch-android.js lia a pasta de ícones sem checar se existia
           sed -i 's/for(const d of fs.readdirSync(R)){/for(const d of (fs.existsSync(R)?fs.readdirSync(R):[])){/' scripts/patch-android.js
-          echo "--- scripts/patch-android.js (linhas com 'readdirSync(R)'):"; grep -n "readdirSync(R)" scripts/patch-android.js || true
+          echo "--- scripts/patch-android.js (linhas com 'readdirSync(R)'):"
+          grep -n "readdirSync(R)" scripts/patch-android.js || true
       - run: npm run android:add
-      # Assinatura: se você criou os 4 "secrets" (ver LEIA-ME_APLICATIVOS.txt) gera o APK de lançamento assinado com a SUA chave;
-      # senão gera um APK de teste (debug) que também instala normalmente no celular.
       - name: Compilar APK
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -86,11 +103,14 @@ jobs:
     if: ${{ inputs.ios }}
     runs-on: macos-14
     timeout-minutes: 60
-    defaults: { run: { working-directory: app } }
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - run: npm install
       - run: npm run www
       - run: npm test
@@ -108,4 +128,7 @@ jobs:
       - name: Empacotar projeto Xcode pronto para abrir no Mac
         run: tar -czf ../Arrancada3D-iOS-projeto-xcode.tar.gz ios
       - uses: actions/upload-artifact@v4
-        with: { name: Arrancada3D-iOS-projeto-xcode, path: app/Arrancada3D-iOS-projeto-xcode.tar.gz }
+        with:
+          name: Arrancada3D-iOS-projeto-xcode
+          path: app/Arrancada3D-iOS-projeto-xcode.tar.gz
+          if-no-files-found: error
