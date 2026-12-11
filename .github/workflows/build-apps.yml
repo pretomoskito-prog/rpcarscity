@@ -44,10 +44,13 @@ jobs:
       - run: npm install
       - run: npm run www
       - run: npm test
-      - name: Conferir se os scripts são a versão corrigida
+      - name: Auto-correção dos scripts (funciona mesmo com arquivos antigos no repositório)
+        shell: bash
         run: |
-          echo "Conteúdo de app/resources:"; ls -la resources || true
-          grep -q "android-icons" scripts/patch-android.js || { echo "::error::app/scripts/patch-android.js é a versão ANTIGA. Substitua pelo arquivo corrigido (app/scripts/patch-android.js na raiz do repositório), faça commit e rode de novo."; exit 1; }
+          mkdir -p resources/android resources/android-icons
+          # versão antiga do patch-android.js lia a pasta de ícones sem checar se existia
+          sed -i 's/for(const d of fs.readdirSync(R)){/for(const d of (fs.existsSync(R)?fs.readdirSync(R):[])){/' scripts/patch-android.js
+          echo "--- scripts/patch-android.js (linhas com 'readdirSync(R)'):"; grep -n "readdirSync(R)" scripts/patch-android.js || true
       - run: npm run android:add
       # Assinatura: se você criou os 4 "secrets" (ver LEIA-ME_APLICATIVOS.txt) gera o APK de lançamento assinado com a SUA chave;
       # senão gera um APK de teste (debug) que também instala normalmente no celular.
@@ -91,6 +94,12 @@ jobs:
       - run: npm install
       - run: npm run www
       - run: npm test
+      - name: Auto-correção dos scripts (funciona mesmo com arquivos antigos no repositório)
+        shell: bash
+        run: |
+          mkdir -p resources/ios resources/ios-icons
+          sed -i "s#if(fs.existsSync(ic))fs.copyFileSync(path.join(__dirname,'..','resources','ios','AppIcon-512@2x.png')#if(fs.existsSync(ic)\&\&fs.existsSync(path.join(__dirname,'..','resources','ios','AppIcon-512@2x.png')))fs.copyFileSync(path.join(__dirname,'..','resources','ios','AppIcon-512@2x.png')#" scripts/patch-ios.js
+          node --check scripts/patch-ios.js
       - run: npm run ios:add
       - name: Compilar para o simulador (prova que o projeto compila; IPA da App Store exige conta Apple)
         run: |
