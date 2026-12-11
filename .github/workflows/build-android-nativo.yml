@@ -1,25 +1,46 @@
+
 name: APK Android (nativo, sem Capacitor)
+
 on:
   workflow_dispatch:
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
+
       - name: Achar a pasta do jogo
         run: |
-          if [ -f jogo/Arrancada_3D.html ]; then echo "GAME=$PWD/jogo" >> $GITHUB_ENV
-          elif [ -f Arrancada_3D.html ]; then echo "GAME=$PWD" >> $GITHUB_ENV
-          else echo "ERRO: Arrancada_3D.html nao encontrado (esperado em jogo/ ou na raiz)"; ls; exit 1; fi
+          if [ -f jogo/Arrancada_3D.html ]; then
+            echo "GAME=$PWD/jogo" >> $GITHUB_ENV
+          elif [ -f Arrancada_3D.html ]; then
+            echo "GAME=$PWD" >> $GITHUB_ENV
+          else
+            echo "ERRO: Arrancada_3D.html nao encontrado"
+            ls
+            exit 1
+          fi
+
       - name: Copiar o jogo para dentro do app
         run: node android-nativo/scripts/prepare-assets.js "$GAME"
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-     - uses: android-actions/setup-android@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v4
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.9 }
+        with:
+          gradle-version: 8.9
+
       - name: Chave de assinatura (opcional)
         env:
           KS64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -31,10 +52,14 @@ jobs:
             echo "KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> $GITHUB_ENV
             echo "KEY_PASS=${{ secrets.ANDROID_KEY_PASSWORD }}" >> $GITHUB_ENV
             echo "TASK=assembleRelease" >> $GITHUB_ENV
-          else echo "TASK=assembleDebug" >> $GITHUB_ENV; fi
+          else
+            echo "TASK=assembleDebug" >> $GITHUB_ENV
+          fi
+
       - name: Compilar
         working-directory: android-nativo
         run: gradle $TASK --no-daemon --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: Arrancada3D-APK
