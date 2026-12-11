@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arrancada 3D — RPcarsCity | Site oficial</title>
+<meta name="description" content="Arrancada 3D — RPcarsCity: simulador de arrancada, garagem e cidade em 3D com central FuelTech FT600. Jogue no navegador ou instale como aplicativo no Windows, Android e iPhone.">
+<meta name="theme-color" content="#07060c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arrancada 3D">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Arrancada 3D — RPcarsCity">
+<meta property="og:description" content="Simulador de arrancada em 3D com FuelTech FT600. Jogue agora ou instale como app.">
+<meta property="og:image" content="img/ref-carros.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="brand" href="#inicio" data-go="inicio" aria-label="RPcarsCity — início"><img src="img/logo.png" alt="RPcarsCity"></a>
+  <nav class="tabs" id="tabs" aria-label="Seções">
+    <a href="#inicio" data-go="inicio">Início</a>
+    <a href="#garagem" data-go="garagem">Garagem</a>
+    <a href="#fueltech" data-go="fueltech">FuelTech</a>
+    <a href="#video" data-go="video">Em ação</a>
+    <a href="#baixar" data-go="baixar">Baixar</a>
+  </nav>
+  <div class="topAct">
+    <button class="ghost" id="btnFs" title="Tela cheia">⛶</button>
+    <button class="btn small dl" data-go="baixar" id="btnInstTop">⬇ Instalar jogo</button>
+  </div>
+</header>
+
+<main>
+<!-- ================= INÍCIO ================= -->
+<section class="page" id="p-inicio">
+  <div class="hero">
+    <div class="heroBg" style="background-image:url(img/ref-carros.jpg)"></div>
+    <div class="heroShade"></div>
+    <div class="heroIn">
+      <img class="heroLogo" src="img/logo.png" alt="RPcarsCity — Roleplay, Arrancada, Cidade">
+      <p class="lead">O simulador brasileiro de <b>arrancada</b> em 3D: monte sua garagem, acerte a injeção na <b>central FuelTech FT600</b> e prove na pista quem tem o carro mais rápido.</p>
+      <div class="cta">
+        <button class="btn big dl" id="btnBaixarHero" data-go="baixar">⬇ INSTALAR JOGO</button>
+      </div>
+      <p class="devline" id="devLine">Detectando seu dispositivo…</p>
+      <ul class="chips">
+        <li>App independente do navegador</li><li>Instala como app</li><li>Funciona offline</li><li>Sem anúncios</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h2 class="sec"><span>O jogo</span></h2>
+    <div class="cards3">
+      <article class="card"><div class="ico">🏁</div><h3>Arrancada de verdade</h3><p>Largada com luzes, controle de largada, turbo enchendo e a diferença que um acerto bem feito faz no tempo final.</p></article>
+      <article class="card"><div class="ico">🚗</div><h3>Garagem com 12 carros</h3><p>De Chevette a Bugatti Divo, todos em modelos 3D, com lojas de pintura, rodas, motor, turbo e insulfilm.</p></article>
+      <article class="card"><div class="ico">🧠</div><h3>FuelTech FT600</h3><p>Mapas de combustível e ignição, turbo, largada, dinamômetro e consumo. Cada regulagem muda o carro de verdade.</p></article>
+      <article class="card"><div class="ico">🏙️</div><h3>Cidade e pista</h3><p>Circule pela cidade, entre no box, abasteça no posto e vá para a pista de arrancada.</p></article>
+      <article class="card"><div class="ico">📱</div><h3>Celular e PC</h3><p>Controles de toque no celular e teclado no computador. Instale como aplicativo em qualquer dispositivo.</p></article>
+      <article class="card"><div class="ico">🛠️</div><h3>Acertos entre jogadores</h3><p>Peça para outro jogador acertar a FuelTech do seu carro, com pagamento em moedas do jogo.</p></article>
+    </div>
+
+    <h2 class="sec"><span>Capturas do jogo</span></h2>
+    <div class="shots" id="shots"></div>
+
+    <div class="band">
+      <div>
+        <h3>Pronto para acelerar?</h3>
+        <p>Instale e abra direto pelo ícone, em janela própria e tela cheia.</p>
+      </div>
+      <button class="btn big dl" data-go="baixar">⬇ INSTALAR JOGO</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GARAGEM ================= -->
+<section class="page" id="p-garagem" hidden>
+  <div class="wrap">
+    <h2 class="sec big"><span>Garagem</span></h2>
+    <p class="sub">Os 12 carros que existem no jogo hoje. Imagens capturadas do próprio Arrancada 3D e dados da ficha técnica usada pela FuelTech do jogo.</p>
+    <div class="filters" id="gFilters">
+      <button class="on" data-f="todos">Todos</button>
+      <button data-f="turbo">Turbo de fábrica</button>
+      <button data-f="asp">Aspirados</button>
+      <button data-f="v8">V8 ou mais cilindros</button>
+      <button data-f="nac">Nacionais</button>
+      <select id="gSort" aria-label="Ordenar">
+        <option value="preco">Menor preço</option><option value="cv">Mais potência</option><option value="nome">Nome</option>
+      </select>
+    </div>
+    <div class="garage" id="garage"></div>
+  </div>
+</section>
+
+<!-- ================= FUELTECH ================= -->
+<section class="page" id="p-fueltech" hidden>
+  <div class="wrap">
+    <h2 class="sec big"><span>FuelTech FT600</span></h2>
+    <p class="sub">A central de injeção programável do jogo. Aqui você vê o que cada função faz e como ela muda o seu carro na pista.</p>
+
+    <div class="ftHero">
+      <figure><img src="img/ref-ft600.png" alt="Painel FuelTech FT600 RPcarsCity durante a direção" loading="lazy"><figcaption>Painel FT600 durante a direção: RPM, marcha, MAP, turbo, TPS, velocidade, temperatura e combustível.</figcaption></figure>
+      <figure><img src="img/ref-fueltech-painel.jpg" alt="Tela Painel da central FuelTech" loading="lazy"><figcaption>Tela “Painel” da central: indicadores ao vivo e gráfico em tempo real.</figcaption></figure>
+    </div>
+
+    <h3 class="h3">Explore as 8 abas da central</h3>
+    <div class="ftTabs" id="ftTabs" role="tablist"></div>
+    <div class="ftView" id="ftView"></div>
+
+    <h3 class="h3">Glossário: o que cada número significa</h3>
+    <div class="gloss" id="gloss"></div>
+
+    <h3 class="h3">Como usar no jogo</h3>
+    <ol class="steps">
+      <li>Entre na garagem, escolha o carro e pare (a central só abre com o carro parado).</li>
+      <li>Abra a FuelTech: tecla <kbd>U</kbd> no computador, ou o botão da central no celular.</li>
+      <li>Ajuste combustível, ignição e turbo. Rode o dinamômetro para ver o resultado.</li>
+      <li>Salve o mapa, saia e vá para a pista. O que você programou vale na arrancada.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= VÍDEO ================= -->
+<section class="page" id="p-video" hidden>
+  <div class="wrap">
+    <h2 class="sec big"><span>Veja o jogo em ação</span></h2>
+    <p class="sub">Gameplay real do Arrancada 3D: carros, cidade, corridas, garagem e FuelTech funcionando.</p>
+
+    <div class="player" id="player">
+      <video id="vid" preload="metadata" playsinline poster="img/ref-carros.jpg">
+        <source src="video/gameplay.mp4" type="video/mp4">
+        <source src="video/gameplay.webm" type="video/webm">
+      </video>
+      <div class="vEmpty" id="vEmpty" hidden>
+        <div class="vbox">
+          <div class="vIco">🎬</div>
+          <h3>Espaço pronto para a sua gravação real</h3>
+          <p>Grave a tela do seu jogo e salve como <code>video/gameplay.mp4</code> (ou <code>gameplay.webm</code>) dentro da pasta do site. Ele aparece aqui sozinho, sem editar código.</p>
+          <label class="btn dl small">Testar com um vídeo do meu computador<input type="file" id="vFile" accept="video/*" hidden></label>
+        </div>
+      </div>
+      <button class="vBig" id="vBig" aria-label="Reproduzir">▶</button>
+      <div class="vBar" id="vBar">
+        <button id="vPlay" aria-label="Reproduzir ou pausar">▶</button>
+        <span class="vT" id="vCur">0:00</span>
+        <input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Progresso">
+        <span class="vT" id="vDur">0:00</span>
+        <button id="vMute" aria-label="Som">🔊</button>
+        <input type="range" id="vVol" min="0" max="100" value="80" aria-label="Volume">
+        <select id="vRate" aria-label="Velocidade"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>
+        <button id="vPip" aria-label="Janela flutuante" title="Janela flutuante">⧉</button>
+        <button id="vFs" aria-label="Tela cheia">⛶</button>
+      </div>
+    </div>
+    <div class="chapters" id="chapters">
+      <button data-t="0">Carros</button><button data-t="30">Cidade</button><button data-t="60">Corridas</button><button data-t="90">Garagem</button><button data-t="120">FuelTech</button>
+    </div>
+    <p class="hint">Os botões de capítulo pulam para o minuto indicado quando o vídeo estiver carregado. Ajuste os tempos em <code>js/site.js</code> (lista <code>CAPITULOS</code>).</p>
+
+    <h3 class="h3">Capturas reais da tela do jogo</h3>
+    <div class="shots" id="shots2"></div>
+  </div>
+</section>
+
+<!-- ================= BAIXAR ================= -->
+<section class="page" id="p-baixar" hidden>
+  <div class="wrap">
+    <h2 class="sec big"><span>Baixar e instalar</span></h2>
+    <p class="sub" id="dlSub">Escolha o seu dispositivo. O jogo instalado mantém todos os carros, modelos 3D, texturas, controles, garagem e FuelTech.</p>
+
+    <div class="detect" id="detect"></div>
+
+    <div class="plats" id="plats">
+      <!-- WINDOWS -->
+      <article class="plat" data-os="windows">
+        <header><span class="pi">🪟</span><h3>Windows</h3><em class="rec">Recomendado para você</em></header>
+        <p>Janela própria, ícone na área de trabalho e opção de tela cheia.</p>
+        <div class="acts">
+          <a class="btn dl" id="winExe" href="downloads/Arrancada3D-Setup.exe" download hidden>⬇ Baixar instalador (.exe)</a>
+          <button class="btn dl" id="winBat">⬇ Baixar instalador Windows (.bat)</button>
+          <button class="btn ghost2" id="winPwa">Instalar pelo Chrome/Edge</button>
+        </div>
+        <ul class="small">
+          <li>O instalador cria o atalho <b>Arrancada 3D</b> (janela) e <b>Arrancada 3D (tela cheia)</b> na área de trabalho e no menu Iniciar.</li>
+          <li>Usa o Edge ou o Chrome já instalados em modo aplicativo, sem barra de endereço.</li>
+          <li>Dentro do jogo: <kbd>F11</kbd> alterna tela cheia.</li>
+        </ul>
+        <a class="mini" href="#" id="winUn">Baixar desinstalador</a>
+      </article>
+
+      <!-- ANDROID -->
+      <article class="plat" data-os="android">
+        <header><span class="pi">🤖</span><h3>Android</h3><em class="rec">Recomendado para você</em></header>
+        <p>Instala como aplicativo, com ícone na tela inicial, tela cheia e modo offline.</p>
+        <div class="acts">
+          <button class="btn dl" id="andPwa">⬇ Instalar aplicativo</button>
+          <a class="btn dl" id="andApk" href="downloads/Arrancada3D.apk" download hidden>⬇ Baixar APK</a>
+        </div>
+        <div class="diag" id="andDiag" aria-live="polite"></div>
+        <ul class="small">
+          <li>No Chrome, toque em <b>Instalar aplicativo</b>. Se o botão não aparecer, menu ⋮ → <b>Instalar app</b>.</li>
+          <li>Precisa abrir no <b>Chrome</b> e o site precisa ser <b>HTTPS</b>.</li>
+        </ul>
+        <a class="mini" href="#" id="andGen">Sou o administrador: como gerar o APK</a>
+      </article>
+
+      <!-- iOS -->
+      <article class="plat" data-os="ios">
+        <header><span class="pi">🍎</span><h3>iPhone e iPad</h3><em class="rec">Recomendado para você</em></header>
+        <p>O iOS instala pela opção <b>Adicionar à Tela de Início</b>. O jogo abre em tela cheia, com ícone próprio.</p>
+        <div class="acts">
+          <button class="btn dl" id="iosHow">⬇ Ver como instalar</button>
+        </div>
+        <ul class="small">
+          <li>Abra este site no <b>Safari</b>.</li>
+          <li>Toque em Compartilhar ⬆ → <b>Adicionar à Tela de Início</b>.</li>
+        </ul>
+      </article>
+
+      <!-- Mac/Linux -->
+      <article class="plat" data-os="desktop">
+        <header><span class="pi">💻</span><h3>Mac e Linux</h3><em class="rec">Recomendado para você</em></header>
+        <p>Instale pelo Chrome ou Edge como aplicativo de janela própria.</p>
+        <div class="acts">
+          <button class="btn dl" id="deskPwa">⬇ Instalar aplicativo</button>
+        </div>
+        <ul class="small">
+          <li>Ou use o ícone de instalar na barra de endereço do navegador.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="infoRow">
+      <div class="infoBox" id="verBox"><h4>Versão do jogo</h4><p id="verTxt">Consultando…</p></div>
+      <div class="infoBox"><h4>Atualizações</h4><p>Na tela de login do jogo, o botão <b>ATUALIZAR</b> baixa só os arquivos que mudaram, confere a assinatura de cada um e reinicia. Este site também se atualiza sozinho.</p></div>
+      <div class="infoBox"><h4>Offline</h4><p>Depois da primeira abertura o jogo é guardado no aparelho e funciona sem internet.</p></div>
+    </div>
+
+    <h3 class="h3">Perguntas frequentes</h3>
+    <div class="faq">
+      <details><summary>Preciso pagar ou criar conta?</summary><p>Não. O jogo abre direto. Contas, moedas e garagem ficam salvas no próprio aparelho, no navegador ou app em que você jogou.</p></details>
+      <details><summary>Meu progresso passa de um aparelho para outro?</summary><p>Não automaticamente: o progresso fica salvo no aparelho. Para trocar de aparelho é preciso um servidor de contas, que este projeto ainda não tem.</p></details>
+      <details><summary>O app instalado é o jogo completo?</summary><p>Sim. É o mesmo Arrancada 3D, com todos os carros, texturas, FuelTech, lojas e controles, aberto em janela própria.</p></details>
+      <details><summary>Como desinstalar?</summary><p>Windows: use o desinstalador acima ou remova o app em Configurações. Android: segure o ícone e toque em Desinstalar. iPhone: segure o ícone e toque em Remover app.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img src="img/logo.png" alt="RPcarsCity">
+  <p>Arrancada 3D — RPcarsCity · Jogo feito em HTML e Three.js · Site oficial</p>
+  <p class="tiny">FuelTech é marca de seus respectivos titulares; a central do jogo é uma simulação.</p>
+</footer>
+
+<!-- Modais -->
+<div class="modal" id="mIos" hidden><div class="mBox">
+  <button class="mx" data-close>×</button>
+  <h3>Instalar no iPhone / iPad</h3>
+  <ol class="how">
+    <li><span class="n">1</span><div><b>Abra no Safari.</b> Se estiver em outro navegador, copie o endereço e abra no Safari.</div></li>
+    <li><span class="n">2</span><div>Toque no botão <b>Compartilhar</b> <span class="shareIco">⬆︎</span> na barra do Safari.</div></li>
+    <li><span class="n">3</span><div>Role e toque em <b>Adicionar à Tela de Início</b>.</div></li>
+    <li><span class="n">4</span><div>Confirme em <b>Adicionar</b>. O ícone <b>Arrancada 3D</b> aparece na tela inicial e abre em tela cheia.</div></li>
+  </ol>
+  <p class="hint">Dica: gire o aparelho para a horizontal para jogar.</p>
+  <p class="hint" id="iosWarn"></p>
+</div></div>
+
+<div class="modal" id="mApk" hidden><div class="mBox">
+  <button class="mx" data-close>×</button>
+  <h3>Gerar o APK do Android</h3>
+  <p>O APK é um “casco” que abre o site publicado em tela cheia. O jogo continua se atualizando sozinho.</p>
+  <ol class="how">
+    <li><span class="n">1</span><div>Publique este site com HTTPS.</div></li>
+    <li><span class="n">2</span><div>Abra o <b>PWABuilder</b> com o endereço já preenchido:<br><a class="btn dl small" id="apkPwaB" target="_blank" rel="noopener">Abrir PWABuilder</a></div></li>
+    <li><span class="n">3</span><div>Escolha <b>Android</b> → <b>Generate</b> e baixe o pacote. Dentro vem o <code>.apk</code> para instalar direto e o <code>.aab</code> para a Google Play.</div></li>
+    <li><span class="n">4</span><div>Para oferecer o APK aqui, salve o arquivo como <code>downloads/Arrancada3D.apk</code>. O botão “Baixar APK” aparece sozinho.</div></li>
+  </ol>
+  <p class="hint">Alternativa por linha de comando (Bubblewrap): veja <code>instaladores/android/LEIA-ME.txt</code>.</p>
+</div></div>
+
+<div class="modal" id="mHelp" hidden><div class="mBox">
+  <button class="mx" data-close>×</button>
+  <h3 id="hTitle">Instalar</h3>
+  <div id="hBody"></div>
+</div></div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="updBar" id="updBar" hidden><span>Nova versão do site disponível.</span><button id="updBtn">Atualizar agora</button></div>
+
+<script src="js/data.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

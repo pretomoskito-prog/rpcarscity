@@ -1,0 +1,47 @@
+{
+  "name": "arrancada3d-rpcarscity-app",
+  "productName": "Arrancada 3D",
+  "version": "4.11.0",
+  "description": "Arrancada 3D - RPcarsCity (Windows, Android e iOS)",
+  "author": "RPcarsCity",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "www": "node scripts/prepare-www.js",
+    "win:dev": "npm run www && electron .",
+    "win:dist": "npm run www && electron-builder --win nsis --x64",
+    "android:add": "npm run www && npx cap add android && node scripts/patch-android.js && npx cap sync android",
+    "android:apk": "npm run android:add && cd android && ./gradlew assembleDebug",
+    "ios:add": "npm run www && npx cap add ios && node scripts/patch-ios.js && npx cap sync ios",
+    "test": "node scripts/selftest.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": { "electron": "^31.7.7", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "br.rpcarscity.arrancada3d",
+    "productName": "Arrancada 3D",
+    "directories": { "output": "dist" },
+    "files": ["electron/**", "www/**", "resources/icon.ico", "package.json"],
+    "asar": true,
+    "asarUnpack": [],
+    "compression": "normal",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "resources/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Arrancada 3D",
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico",
+      "language": "1046"
+    },
+    "artifactName": "Arrancada3D-Setup-${version}.${ext}"
+  }
+}

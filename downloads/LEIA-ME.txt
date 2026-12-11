@@ -1,0 +1,1 @@
+Coloque aqui o instalador gerado: Arrancada3D-Setup.exe (Windows) e Arrancada3D.apk (Android). O site mostra os botoes de download automaticamente quando os arquivos existem.

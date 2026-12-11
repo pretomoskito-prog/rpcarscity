@@ -1,0 +1,35 @@
+ARRANCADA 3D - COMO PUBLICAR E ATUALIZAR
+========================================
+
+COMO FUNCIONA
+- O jogo e um app web instalavel (PWA). O mesmo pacote roda em PC, Android e iPhone/iPad.
+- Na tela de login, o botao ATUALIZAR confere o arquivo version.json no seu servidor, baixa SO os arquivos que
+  mudaram (com barra de progresso), confere o SHA-256 de cada um, instala e reinicia o jogo. Nada de baixar manualmente.
+- Depois da primeira instalacao o jogo tambem funciona offline.
+
+1) HOSPEDAR (uma vez)
+- Envie ESTA PASTA INTEIRA para qualquer hospedagem estatica com HTTPS (GitHub Pages, Netlify, Cloudflare Pages, seu site...).
+- Abrir o HTML direto do computador (file://) NAO permite instalar nem atualizar: o navegador bloqueia por seguranca.
+  Para testar no seu PC:  python3 -m http.server 8000   e abra http://localhost:8000
+
+2) LANCAR UMA NOVA VERSAO
+   python3 publicar.py 3.3 "O que mudou"
+   - grava o numero da versao no jogo e gera o version.json (tamanho + SHA-256 de cada arquivo)
+   - envie a pasta de novo ao servidor
+   - quem apertar ATUALIZAR recebe a 3.3 (aparece um aviso NOVA! no botao)
+
+3) INSTALAR COMO APP
+- PC (Chrome/Edge): icone de instalar na barra de endereco, ou menu > "Instalar Arrancada 3D". Abre em janela propria.
+- Android (Chrome): botao "INSTALAR APP" no dialogo do ATUALIZAR, ou menu > "Instalar app".
+- iPhone/iPad: o iOS NAO permite instalar por botao. Abra no Safari > Compartilhar > "Adicionar a Tela de Inicio".
+
+4) LOJAS OFICIAIS (opcional - exige suas contas e builds assinados; nao feito aqui)
+- PC (launcher): pasta launcher_pc/ (Electron). Ele abre o jogo publicado em janela propria; o ATUALIZAR funciona dentro dele.
+    cd launcher_pc && npm install && npm start      (editar a URL em main.js)   |   npm run dist  gera o instalador
+- Android (Google Play) e iOS (App Store): empacote com Capacitor, apontando para a URL publicada:
+    npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+    npx cap init "Arrancada 3D" com.seudominio.arrancada --web-dir=.
+    (em capacitor.config.json use "server": {"url": "https://SEU-SITE/Arrancada_3D.html"})
+    npx cap add android && npx cap add ios && npx cap open android / ios
+  Precisa: Android Studio + conta Google Play (US$25), Xcode + conta Apple Developer (US$99/ano) + Mac.
+  As lojas fazem a atualizacao do "casco" do app; o conteudo do jogo continua atualizando pelo botao ATUALIZAR.

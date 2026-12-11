@@ -1,0 +1,16 @@
+INSTALADOR EXE DO WINDOWS (Electron)
+====================================
+Este projeto empacota o Arrancada 3D como programa de Windows:
+  - instalador .exe (NSIS) com atalho na area de trabalho e no menu Iniciar
+  - abre em janela propria; F11 alterna tela cheia
+  - mostra o jogo publicado no seu site (assim o botao ATUALIZAR do jogo continua funcionando)
+
+COMO GERAR (no seu PC com Windows, 1x):
+  1. Instale o Node.js (https://nodejs.org).
+  2. Execute  construir-exe.bat  e informe o endereco do seu site publicado.
+  3. O arquivo  dist\Arrancada3D-Setup.exe  sera criado.
+  4. Copie-o para a pasta  downloads\  do site. O botao "Baixar instalador (.exe)" aparece sozinho.
+
+OBSERVACAO: o .exe nao vem pronto neste pacote porque o ambiente onde o site foi criado nao tem internet
+para baixar o Electron. Sem o .exe, o site oferece o instalador .bat (atalhos em modo aplicativo).
+Um instalador sem assinatura digital faz o Windows SmartScreen avisar; clique em "Mais informacoes > Executar assim mesmo".

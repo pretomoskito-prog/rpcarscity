@@ -1,0 +1,17 @@
+RPcarsCity v4.11 - PROJETO COMPLETO PARA VERCEL
+================================================
+Extraia TODAS as partes no MESMO lugar (mesma pasta, sem pasta extra). Resultado: index.html, jogo/, css/, js/, ...
+
+NOVIDADES
+- Botão ONLINE no menu inicial: 1 toque conecta ao servidor https://rpcarscity-server.onrender.com (endereço interno, ninguém digita nada; conexão segura WSS).
+- Mostra "Conectando...", "Acordando o servidor..." (Render grátis dorme) e erro se o servidor estiver fora do ar, com "Jogar offline".
+- Já logado online? 1 toque em ONLINE entra direto. Reconexão automática se a internet cair.
+- Cadastro/login local, carros, mapas, dinheiro, lojas, garagens: sem alterações.
+- Celulares potentes: anti-serrilhado e resolução maior (o ajuste automático baixa se o FPS cair). Menu mais compacto no celular deitado.
+
+PUBLICAR NA VERCEL
+- O projeto tem ~134 MB: o comando "vercel" (upload pelo terminal) recusa acima de 100 MB.
+  Use GitHub: suba a pasta para um repositório e conecte na Vercel (Add New > Project > Import) - Framework "Other", sem build.
+  Ou atualize só a pasta jogo/ (5 arquivos: Arrancada_3D.html, atualizacoes.js, version.json, config.js, multiplayer.js) em um repositório já existente.
+- Depois: abra o jogo com Ctrl+F5 (celular: feche/abra o app e aperte ATUALIZAR).
+- Servidor (Render) não muda. Contas/saves do Render grátis somem se o serviço reiniciar (sem disco).

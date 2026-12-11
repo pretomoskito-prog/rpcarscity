@@ -1,0 +1,9 @@
+{
+  "appId": "br.rpcarscity.arrancada3d",
+  "appName": "Arrancada 3D",
+  "webDir": "www",
+  "backgroundColor": "#07060c",
+  "server": { "androidScheme": "https", "cleartext": false },
+  "android": { "allowMixedContent": false, "backgroundColor": "#07060c" },
+  "ios": { "contentInset": "never", "backgroundColor": "#07060c", "limitsNavigationsToAppBoundDomains": false }
+}

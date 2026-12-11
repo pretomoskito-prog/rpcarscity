@@ -1,0 +1,21 @@
+ANDROID: INSTALAR COMO APP E GERAR O APK
+========================================
+1) SEM APK (funciona hoje): abra o site no Chrome do Android e toque em "Instalar aplicativo"
+   (ou menu ⋮ > Instalar app). Cria o icone na tela inicial, abre em tela cheia e funciona offline.
+
+2) GERAR O APK (precisa do site publicado com HTTPS):
+   Opcao A - PWABuilder (mais facil, sem instalar nada):
+     a. Abra https://www.pwabuilder.com e digite o endereco do seu site.
+     b. Package for stores > Android > Generate.
+     c. No ZIP baixado ficam o .apk (instala direto) e o .aab (Google Play) e a chave de assinatura. GUARDE a chave.
+     d. Salve o .apk como  downloads/Arrancada3D.apk  no site: o botao "Baixar APK" aparece sozinho.
+
+   Opcao B - Bubblewrap (linha de comando):
+     npm i -g @bubblewrap/cli
+     bubblewrap init --manifest=https://SEU-SITE/manifest.webmanifest
+     bubblewrap build
+     (use o arquivo twa-manifest.exemplo.json desta pasta como referencia dos campos)
+
+3) Para o app abrir sem a barra do Chrome (TWA), publique o arquivo  .well-known/assetlinks.json  no site com o
+   SHA-256 da sua chave (o PWABuilder/Bubblewrap mostram esse valor). Existe um modelo em
+   .well-known/assetlinks.json deste pacote: troque o fingerprint.

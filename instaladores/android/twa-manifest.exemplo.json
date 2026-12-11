@@ -1,0 +1,17 @@
+{
+  "packageId": "br.rpcarscity.arrancada3d",
+  "host": "SEU-SITE",
+  "name": "Arrancada 3D - RPcarsCity",
+  "launcherName": "Arrancada 3D",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "themeColor": "#07060c",
+  "backgroundColor": "#07060c",
+  "startUrl": "/jogo/Arrancada_3D.html",
+  "iconUrl": "https://SEU-SITE/icons/icon-512.png",
+  "maskableIconUrl": "https://SEU-SITE/icons/icon-maskable-512.png",
+  "webManifestUrl": "https://SEU-SITE/manifest.webmanifest",
+  "enableNotifications": false,
+  "appVersionName": "4.2",
+  "appVersionCode": 42
+}

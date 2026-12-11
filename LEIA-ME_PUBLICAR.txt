@@ -1,0 +1,26 @@
+SITE OFICIAL ARRANCADA 3D - RPcarsCity
+======================================
+ESTRUTURA
+  index.html, css/, js/, img/        site (Inicio, Garagem, FuelTech, Em acao, Baixar)
+  manifest.webmanifest, sw.js        PWA do site (instala o jogo como app) + atualizacao do site
+  jogo/                              o jogo completo v4.2 (Arrancada_3D.html, carros/, PWA e sistema ATUALIZAR proprio)
+  instaladores/windows-exe/          projeto para gerar o instalador .exe (rode construir-exe.bat no Windows)
+  instaladores/android/              guia para gerar o APK
+  downloads/                         coloque Arrancada3D-Setup.exe e Arrancada3D.apk (botoes aparecem sozinhos)
+  video/                             coloque gameplay.mp4 (gravacao real do jogo)
+
+COMO PUBLICAR
+  Envie a pasta INTEIRA para uma hospedagem estatica com HTTPS (Netlify, Cloudflare Pages, GitHub Pages, seu servidor).
+  Para testar no PC:  python3 -m http.server 8000   e abra http://localhost:8000
+  Abrir o index.html direto do disco (file://) NAO permite instalar nem usar service worker.
+
+INSTALACAO PELOS USUARIOS
+  Windows : botao "Baixar instalador Windows (.bat)" cria atalhos (janela e tela cheia) usando Edge/Chrome em modo app;
+            ou o .exe se voce o gerar. Tambem funciona instalar pelo Chrome/Edge.
+  Android : "Instalar aplicativo" (PWA). APK via PWABuilder (veja instaladores/android).
+  iPhone  : Safari > Compartilhar > Adicionar a Tela de Inicio (o site mostra o passo a passo).
+
+ATUALIZAR O JOGO
+  python3 jogo/publicar.py 4.3 "o que mudou"   (gera jogo/version.json) e envie de novo; no jogo, botao ATUALIZAR.
+ATUALIZAR O SITE
+  Troque a constante V em sw.js (ex.: site-v1.0.1) ao publicar mudancas: os visitantes veem o aviso "Nova versao".

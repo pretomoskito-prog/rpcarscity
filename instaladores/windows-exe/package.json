@@ -1,0 +1,30 @@
+{
+  "name": "arrancada3d-rpcarscity",
+  "productName": "Arrancada 3D",
+  "version": "4.2.0",
+  "description": "Arrancada 3D - RPcarsCity",
+  "main": "main.js",
+  "author": "RPcarsCity",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "br.rpcarscity.arrancada3d",
+    "productName": "Arrancada 3D",
+    "files": ["main.js","config.json","icon.ico"],
+    "win": { "target": "nsis", "icon": "icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Arrancada 3D",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "language": "1046"
+    },
+    "artifactName": "Arrancada3D-Setup.${ext}"
+  }
+}
