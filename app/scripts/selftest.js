@@ -15,6 +15,7 @@ if(fs.existsSync(W)){const h=fs.readFileSync(path.join(W,'Arrancada_3D.html'),'u
  T('sem service worker duplicado no app',!fs.existsSync(path.join(W,'sw.js')));
  T('multiplayer.js e config.js presentes (servidor online)',fs.existsSync(path.join(W,'multiplayer.js'))&&fs.readFileSync(path.join(W,'config.js'),'utf8').includes('rpcarscity-server.onrender.com'));
  const cars=fs.readdirSync(path.join(W,'carros')).filter(f=>f.endsWith('.js'));T('14 pacotes de carros: '+cars.length,cars.length>=13)}
+T('ícones Android (5 densidades) e iOS presentes',['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'].every(d=>fs.existsSync(path.join(root,'resources','android-icons','mipmap-'+d,'ic_launcher.png')))&&fs.existsSync(path.join(root,'resources','ios-icons','AppIcon-512@2x.png'))&&fs.existsSync(path.join(root,'resources','icon.ico')));
 for(const f of ['capacitor.config.json','package.json'])T(f+' é JSON válido',(()=>{try{JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));return true}catch(e){return false}})());
 for(const f of ['electron/main.js','scripts/patch-android.js','scripts/patch-ios.js','scripts/prepare-www.js'])T(f+' sintaxe',cp.spawnSync(process.execPath,['--check',path.join(root,f)]).status===0);
 console.log(ok+' OK, '+bad+' falhas');process.exit(bad?1:0);

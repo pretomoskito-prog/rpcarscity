@@ -1,6 +1,7 @@
-node_modules/
-www/
-dist/
-android/
-ios/
-release.keystore
+# Padrões com "/" no começo valem só para a pasta app/ (não escondem resources/android-icons etc.)
+/node_modules/
+/www/
+/dist/
+/android/
+/ios/
+/release.keystore

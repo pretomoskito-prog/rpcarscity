@@ -1,6 +1,7 @@
 // Roda DEPOIS de "npx cap add android": tela cheia imersiva, paisagem, tela sempre ligada e ícones do jogo.
 const fs=require('fs'),path=require('path');
-const A=path.join(__dirname,'..','android'),R=path.join(__dirname,'..','resources','android');
+const A=path.join(__dirname,'..','android');
+const R=['android-icons','android'].map(n=>path.join(__dirname,'..','resources',n)).find(d=>fs.existsSync(d)&&fs.statSync(d).isDirectory());
 if(!fs.existsSync(A)){console.error('Pasta android/ não existe. Rode: npx cap add android');process.exit(1)}
 // 1) MainActivity: modo imersivo (sem barras), tela ligada
 const pkgDir=path.join(A,'app','src','main','java','br','rpcarscity','arrancada3d');fs.mkdirSync(pkgDir,{recursive:true});
@@ -35,7 +36,8 @@ if(!m.includes('usesCleartextTraffic'))m=m.replace(/<application\b/,'<applicatio
 fs.writeFileSync(mf,m);
 // 3) Ícones
 const res=path.join(A,'app','src','main','res');
-for(const d of fs.readdirSync(R)){const to=path.join(res,d);fs.mkdirSync(to,{recursive:true});for(const f of fs.readdirSync(path.join(R,d)))fs.copyFileSync(path.join(R,d,f),path.join(to,f))}
+if(R){for(const d of fs.readdirSync(R)){const src=path.join(R,d);if(!fs.statSync(src).isDirectory())continue;const to=path.join(res,d);fs.mkdirSync(to,{recursive:true});for(const f of fs.readdirSync(src))fs.copyFileSync(path.join(src,f),path.join(to,f))}}
+else console.warn('AVISO: pasta de ícones (resources/android-icons) não encontrada. O app será gerado com o ícone padrão do Capacitor.');
 // 4) fundo escuro no tema (sem flash branco)
 const st=path.join(res,'values','styles.xml');if(fs.existsSync(st)){let s=fs.readFileSync(st,'utf8');if(!s.includes('#07060c'))s=s.replace(/<style name="AppTheme.NoActionBar"[^>]*>/,x=>x+'\n        <item name="android:windowBackground">#07060c</item>');fs.writeFileSync(st,s)}
 console.log('Android ajustado (imersivo, paisagem, ícones).');

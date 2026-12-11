@@ -8,5 +8,7 @@ p=p.replace(/(<key>UISupportedInterfaceOrientations(?:~ipad)?<\/key>\s*)<array>[
 if(!p.includes('UIStatusBarHidden'))p=p.replace(/<\/dict>\s*<\/plist>/,'\t<key>UIStatusBarHidden</key>\n\t<true/>\n\t<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<false/>\n\t<key>UIRequiresFullScreen</key>\n\t<true/>\n\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>\n</dict>\n</plist>');
 fs.writeFileSync(pf,p);
 const ic=path.join(I,'Assets.xcassets','AppIcon.appiconset');
-if(fs.existsSync(ic))fs.copyFileSync(path.join(__dirname,'..','resources','ios','AppIcon-512@2x.png'),path.join(ic,'AppIcon-512@2x.png'));
+const ico=['ios-icons','ios'].map(n=>path.join(__dirname,'..','resources',n,'AppIcon-512@2x.png')).find(f=>fs.existsSync(f));
+if(fs.existsSync(ic)&&ico)fs.copyFileSync(ico,path.join(ic,'AppIcon-512@2x.png'));
+else console.warn('AVISO: ícone iOS não encontrado; será usado o ícone padrão.');
 console.log('iOS ajustado (paisagem, tela cheia, ícone).');
