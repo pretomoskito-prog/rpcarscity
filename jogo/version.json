@@ -1,18 +1,18 @@
 {
- "version": "4.11",
- "date": "2026-12-10",
- "notes": "Botão ONLINE no menu",
+ "version": "4.16",
+ "date": "2026-12-12",
+ "notes": "Concessionaria mobile, boneco claro, contador FPS",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4053098,
-   "h": "8a4aac8ac7b9b32b73dcbf77332acabf9fcd8ddad0227ec32d3d4406877209b6"
+   "s": 4067742,
+   "h": "df71a1276e9c210b40f17fa9e900ebfda61f6090d34f3c666707438e9520bf08"
   },
   {
    "p": "atualizacoes.js",
-   "s": 18575,
-   "h": "13e415fd462cb824304f4000c3b73f8bde46099f8048d699e5d743e81d68d004"
+   "s": 20850,
+   "h": "301ff3f9ffc9d32d33a3d15a23905c96b2f53b3e82d725656b992e1400a51928"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -121,8 +121,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 20968,
-   "h": "9918d7d529b3b7e8f76d19ed31ad8700d83eb21e602283b3c9f7959978521aea"
+   "s": 22225,
+   "h": "427bddc2686bedac74d7e64196756f26823617202c97adc34ed9a9337c815e1e"
   }
  ],
  "ext": [

@@ -71,7 +71,7 @@ function onMsg(m){switch(m.t){
  case 'rend':raceEnd(m);break}}
 // ---------- envio de estado (~10 Hz, só o necessário) ----------
 setInterval(()=>{if(!MP.on||!MP.room||typeof car==='undefined')return;
- const p=car.position;seq=Math.max(seq+1,Math.floor(Date.now()/100)-17e9);MP.sent++;send({t:'s',q:seq,x:+p.x.toFixed(2),z:+p.z.toFixed(2),h:+h.toFixed(3),v:+v.toFixed(1),y:+p.y.toFixed(2),c:SV.cur})},100);
+ const fo=typeof FT!=='undefined'&&FT.on,p=fo?PED.g.position:car.position;seq=Math.max(seq+1,Math.floor(Date.now()/100)-17e9);MP.sent++;send({t:'s',q:seq,x:+p.x.toFixed(2),z:+p.z.toFixed(2),h:+(fo?FT.hd:h).toFixed(3),v:+(fo?(FT.v||0):v).toFixed(1),y:+p.y.toFixed(2),c:SV.cur,pd:fo?1:0})},100);
 // ---------- jogadores remotos (interpolação + modelo real do carro) ----------
 const RM=MP.RM=new Map();// id -> {g,car,tx,tz,th,tv,ty,seen,m}
 const MAXDET=(typeof IS_MOB!=='undefined'&&IS_MOB)?4:10;
@@ -94,16 +94,27 @@ function getR(id){let r=RM.get(id);if(!r){r={id,g:new THREE.Group(),seen:0,init:
 function onSnap(m){const now=performance.now();MP.recv++;for(const a of m.a){const id=a[0];
   if(!MP.players[id]){MP.players[id]={id,nome:'Jogador '+id,car:'chevette',on:1};if(MP.room&&now-MP.resync>4000){MP.resync=now;send({t:'room',code:MP.room.code})}}
   const r=getR(id);
-  r.tx=a[1];r.tz=a[2];r.th=a[3];r.tv=a[4];r.ty=a[5];r.t0=now;r.seen=now;
+  r.tx=a[1];r.tz=a[2];r.th=a[3];r.tv=a[4];r.ty=a[5];r.tp=a[6]|0;r.t0=now;r.seen=now;
   if(!r.init){r.init=1;r.px=r.tx;r.pz=r.tz;r.ph=r.th;r.py=r.ty;rBuild(r)}
   else if(MP.players[id].car!==r.car&&!(r.hold&&r.car===(CARSPEC[MP.players[id].car]?MP.players[id].car:'chevette')))rBuild(r)}}
-function dropRemote(id){const r=RM.get(id);if(!r)return;S.remove(r.g);RM.delete(id)}
+function dropRemote(id){const r=RM.get(id);if(!r)return;if(r.pg)S.remove(r.pg.g);S.remove(r.g);RM.delete(id)}
 function clearRemote(){for(const id of [...RM.keys()])dropRemote(id)}
 function remoteTick(dt){if(!RM.size)return;const now=performance.now(),list=[];
- for(const r of RM.values()){if(!r.init||now-r.seen>1500){r.g.visible=false;continue}
+ for(const r of RM.values()){if(!r.init||now-r.seen>1500){r.g.visible=false;if(r.pg)r.pg.g.visible=false;continue}
   const age=Math.min(.25,(now-r.t0)/1000),ex=r.tx-Math.sin(r.th)*r.tv*age,ez=r.tz-Math.cos(r.th)*r.tv*age;// extrapolação curta
   const d=Math.hypot(ex-r.px,ez-r.pz),k=d>25?1:1-Math.exp(-14*dt);
   r.px+=(ex-r.px)*k;r.pz+=(ez-r.pz)*k;r.py+=(r.ty-r.py)*k;r.ph+=Math.atan2(Math.sin(r.th-r.ph),Math.cos(r.th-r.ph))*k;
+  if(r.tp){// jogador a pé: o carro fica estacionado onde ele saiu e o boneco anda
+   if(!r.pg){r.pg=makePed(0);r.pg.g.scale.setScalar(1);S.add(r.pg.g);r.fph=0;r.fsw=0}
+   if(r.cx===undefined){r.cx=r.px;r.cy=r.py;r.cz=r.pz;r.ch=r.ph}
+   if(r.tag.parent!==r.pg.g){r.pg.g.add(r.tag);r.tag.position.y=2.35}
+   r.g.position.set(r.cx,r.cy,r.cz);r.g.rotation.y=r.ch;r.g.visible=true;
+   const P=r.pg,av=Math.abs(r.tv),run=av>3.4;r.fph+=av*dt*(run?1.9:2.7);r.fsw+=((av>.25?(run?1:.6):0)-r.fsw)*(1-Math.exp(-10*dt));const sw=Math.sin(r.fph)*r.fsw;
+   P.g.visible=true;P.g.position.set(r.px,r.py,r.pz);P.g.rotation.y=r.ph;P.g.rotation.x+=((run?-.12:0)-P.g.rotation.x)*(1-Math.exp(-8*dt));
+   P.L[0].rotation.x=sw;P.L[1].rotation.x=-sw;P.A[0].rotation.x=-sw*(run?1.3:1);P.A[1].rotation.x=sw*(run?1.3:1);
+   list.push([Math.hypot(r.px-car.position.x,r.pz-car.position.z),r]);continue}
+  if(r.pg&&r.pg.g.visible){r.pg.g.visible=false;if(r.tag.parent!==r.g){r.g.add(r.tag);r.tag.position.y=2.6}}
+  r.cx=r.px;r.cy=r.py;r.cz=r.pz;r.ch=r.ph;// guarda onde o carro está, para deixá-lo estacionado se o jogador descer
   r.g.position.set(r.px,r.py,r.pz);r.g.rotation.y=r.ph;r.g.visible=true;
   const w=r.m&&r.m.wheels;if(w&&w.length)for(const q of w){if(q.spin)q.spin.rotation.x-=r.tv*dt/(q.r||.35)}
   list.push([Math.hypot(r.px-car.position.x,r.pz-car.position.z),r])}
