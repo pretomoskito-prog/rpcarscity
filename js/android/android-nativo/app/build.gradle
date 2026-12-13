@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'br.rpcarscity.arrancada3d'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.rpcarscity.arrancada3d'
+        minSdk 26
+        targetSdk 34
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ? (1000 + System.getenv('GITHUB_RUN_NUMBER').toInteger()) : 417)
+        versionName '4.17.0'
+    }
+
+    // Assinatura de lançamento: só se as variáveis KS_FILE/KS_PASS/KEY_ALIAS/KEY_PASS existirem (o workflow cria a partir dos "secrets").
+    signingConfigs {
+        release {
+            if (System.getenv('KS_FILE')) {
+                storeFile file(System.getenv('KS_FILE'))
+                storePassword System.getenv('KS_PASS')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KS_FILE')) { signingConfig signingConfigs.release }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

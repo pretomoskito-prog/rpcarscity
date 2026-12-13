@@ -1,0 +1,131 @@
+{
+ "version": "4.17",
+ "date": "2026-12-13",
+ "notes": "NPCs online, chat mobile, cargos, premios",
+ "index": "Arrancada_3D.html",
+ "files": [
+  {
+   "p": "Arrancada_3D.html",
+   "s": 4074434,
+   "h": "5b11d3364cf23ef7f53c8365921c8f814f16e2054cd3d7ac4c3000ae02728db9"
+  },
+  {
+   "p": "atualizacoes.js",
+   "s": 21430,
+   "h": "aca3f0724fee8c07e1deab8e6e927b39b0b68e5edd506b2805f5c55d489247c8"
+  },
+  {
+   "p": "carros/GLTFLoader.js",
+   "s": 96550,
+   "h": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6"
+  },
+  {
+   "p": "carros/a3.js",
+   "s": 14107861,
+   "h": "ab03b15f3f8adb416ea6cb75ff11c14fa09ffcdc3dd2d3c4d9011dc563af345c"
+  },
+  {
+   "p": "carros/chevette.js",
+   "s": 5488464,
+   "h": "df8126fe34c71c1ce52c908b84374ddb112e8a3d8e705ddb84d06dd3d0ec3379"
+  },
+  {
+   "p": "carros/civic.js",
+   "s": 5611393,
+   "h": "797d2078d4e0a0a6a24993751c43aeee186296df3f3bce529f6100c0939f1b00"
+  },
+  {
+   "p": "carros/divo.js",
+   "s": 17645099,
+   "h": "fcf2b194d2d27cd0995ff22f7194aaa6ee1579a2dc55e1ffabd6e8e93cdedbef"
+  },
+  {
+   "p": "carros/gtrn.js",
+   "s": 3652935,
+   "h": "6898d250d3e22ca149f4f67f4422b770a36c327204514c0fee4d1dc39526481c"
+  },
+  {
+   "p": "carros/lambo.js",
+   "s": 1218201,
+   "h": "5057362ccd51fb007e6ca67a904a4c869daed410a0c928839b90e335876ca297"
+  },
+  {
+   "p": "carros/m517.js",
+   "s": 6331311,
+   "h": "5df88e669c78e8ebd97e8c80e6334f0cb7f32cddb60b51dd2e2b31000705fbde"
+  },
+  {
+   "p": "carros/p206.js",
+   "s": 13031711,
+   "h": "a72f8acb19d1a3857e662d806e902817ca09b12743f992a780dbc8c0ec0432ab"
+  },
+  {
+   "p": "carros/pessoa.js",
+   "s": 4680270,
+   "h": "7570228db98a52ccdd7760666357d2b0699a3c34a778652216dc6dab2bcf18de"
+  },
+  {
+   "p": "carros/r35.js",
+   "s": 22651751,
+   "h": "8e15728560b57fe5890aad45f14390129c0a1e5ff6660aad439b4854a90d7612"
+  },
+  {
+   "p": "carros/r8.js",
+   "s": 19687870,
+   "h": "499db056ecbb668c205c4b3c5b41995649783af217c3cf769311ed1cfcd18ed1"
+  },
+  {
+   "p": "carros/voyage.js",
+   "s": 11493326,
+   "h": "efbfc383f3f4ed33f0a6135d9dd9957440899f31c9f5266bff3e24a53eb31a01"
+  },
+  {
+   "p": "carros/z370.js",
+   "s": 4976604,
+   "h": "4733037dd8f085ec31c07fcaf3d35719bb8be1fefbd6c97b5763401b8dc810e9"
+  },
+  {
+   "p": "config.js",
+   "s": 290,
+   "h": "5c30f97ba255200de972c610f6889c3ca57c7eed4dde175c8335d5eb10ac00dd"
+  },
+  {
+   "p": "icons/apple-touch-icon.png",
+   "s": 4026,
+   "h": "d8269b7f6669378f71a871330f87b85e1ee438b2bf3e750c32938e484abb21aa"
+  },
+  {
+   "p": "icons/icon-192.png",
+   "s": 4336,
+   "h": "891d81e99a0844c74f15dac67f30a980ba4a0267f9008fa267040de119bd1d08"
+  },
+  {
+   "p": "icons/icon-512.png",
+   "s": 11254,
+   "h": "62187f94a9797d9d93ce05463a4b644edc92553bef7246ac99cdfbf39d14d5a6"
+  },
+  {
+   "p": "icons/icon-maskable-512.png",
+   "s": 11097,
+   "h": "3717e0d662c48aef35471c9db6dae58a4117c9c87bc3965aae6ce6946706d744"
+  },
+  {
+   "p": "index.html",
+   "s": 272,
+   "h": "dd0367fa54a8ce0b4891f324cce19c7e34e0546282c521395b1cbae090822c27"
+  },
+  {
+   "p": "manifest.webmanifest",
+   "s": 568,
+   "h": "257d68016882b289c92e5ebdb02af8bdad19b8c58c61e66301c0621c98a2d377"
+  },
+  {
+   "p": "multiplayer.js",
+   "s": 34514,
+   "h": "4dd061aba9dfc4669bc4c10d499c14a52fd61fdae6d41a8e5717209c493d7c58"
+  }
+ ],
+ "ext": [
+  "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+ ]
+}
