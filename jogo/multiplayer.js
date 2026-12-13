@@ -9,6 +9,11 @@ const url=()=>String(((LS('rpcc_srv')||window.RPCC_SERVER||SERVER)+'')).trim().r
 const wsUrl=()=>url().replace(/^http/,'ws')+'/ws?token='+encodeURIComponent(SEL.token);
 async function api(p,m,b,tk){const r=await fetch(url()+p,{method:m||'GET',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const e=new Error(j.erro||('Erro '+r.status));e.status=r.status;e.j=j;throw e}return j}
+function mpModal(o){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483300;background:#000b;display:flex;align-items:center;justify-content:center;font:14px system-ui,Arial';
+ d.innerHTML='<div style="width:min(92vw,380px);background:#12141c;border:2px solid #ffb400;border-radius:14px;padding:16px;color:#fff"><div style="font:700 15px/1.4 system-ui;margin-bottom:10px;white-space:pre-line">'+esc(o.text)+'</div>'+(o.input?'<input id="mpmI" type="'+o.input+'" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:8px;background:#000;color:#fff;border:1px solid #567;margin-bottom:10px" autocomplete="off">':'')+'<div style="display:flex;gap:8px"><button id="mpmN" style="flex:1;padding:11px;border-radius:9px;border:1px solid #fff4;background:transparent;color:#fff;font:700 14px system-ui">Cancelar</button><button id="mpmY" style="flex:1;padding:11px;border-radius:9px;border:0;background:#ffb400;color:#111;font:800 14px system-ui">'+esc(o.ok||'Confirmar')+'</button></div></div>';
+ const i=()=>d.querySelector('#mpmI'),done=v=>{d.remove();res(v)};document.body.appendChild(d);
+ d.querySelector('#mpmN').onclick=()=>done(o.input?null:false);d.querySelector('#mpmY').onclick=()=>done(o.input?(i().value||'').trim():true);
+ ['keydown','keyup','keypress'].forEach(ev=>d.addEventListener(ev,e=>{e.stopPropagation();if(ev=='keydown'&&e.key=='Enter'&&o.input)done((i().value||'').trim())}));if(o.input)setTimeout(()=>i().focus(),60)})}
 function ui(){if(typeof PH!=='undefined'&&PH.open&&PH.app=='online'){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;phRefresh()}chatPaint()}
 // ---------- conta + salvamento no servidor ----------
 // Render grátis "dorme": o 1º acesso pode levar ~1 min. Acorda o servidor antes do login e mostra o aviso.
@@ -18,7 +23,9 @@ async function wake(st){const t0=Date.now();let first=true;
   if(first){first=false;MP.err='Acordando o servidor (pode levar até 1 minuto)…';ui()}if(st)st(Math.round((Date.now()-t0)/1000));await new Promise(r=>setTimeout(r,2500))}}
 async function auth(kind,nome,senha,st){
  await wake(st);
- const j=await api('/api/'+kind,'POST',{nome,senha});SEL={token:j.token,nome:j.nome};LS('rpcc_online',SEL);
+ const body={nome,senha};
+ if(kind=='register'&&/^\s*(moskitao|mrduck)\s*$/i.test(nome)){const c=await mpModal({text:'🔑 Este nome é reservado (cargo).\nDigite a chave do cargo:',input:'password',ok:'Continuar'});if(!c)throw new Error('Cadastro cancelado');body.chave=c;const m=LS('rpcc_admkeys')||{};m[nome.trim().toLowerCase()]=c;LS('rpcc_admkeys',m)}
+ const j=await api('/api/'+kind,'POST',body);SEL={token:j.token,nome:j.nome};LS('rpcc_online',SEL);
  await syncSave(j.save);connect()}
 async function syncSave(srvSave){
  // servidor tem save: se for outro rev do que este aparelho conhece, ele vence (recuperar em outro dispositivo)
@@ -45,14 +52,19 @@ function connect(){if(!SEL||!url()||kicked)return;clearTimeout(rt);MP.state='con
  let sk;try{sk=ws=new WebSocket(wsUrl())}catch(e){retry();return}
  sk.onopen=()=>{if(sk!==ws)return;tries=0;MP.on=true;MP.state='online';MP.err='';ping()};
  sk.onmessage=e=>{if(sk!==ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}onMsg(m)};
- sk.onclose=()=>{if(sk!==ws)return;MP.on=false;if(!kicked&&SEL){MP.state='reconectando';clearRemote();retry()}ui()};
+ sk.onclose=()=>{if(sk!==ws)return;MP.on=false;if(window.NPCON)NPCON.drop();if(!kicked&&SEL){MP.state='reconectando';clearRemote();retry()}ui()};
  sk.onerror=()=>{};ui()}
 function retry(){tries++;rt=setTimeout(connect,Math.min(15000,800*Math.pow(1.7,tries)))}
-const send=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};
+const send=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};MP.send=send;
 function ping(){send({t:'ping',c:Date.now()});clearTimeout(ping.t);ping.t=setTimeout(ping,5000)}
-function logoutOnline(expired){kicked=0;SEL=null;LS('rpcc_online',null);try{ws&&ws.close()}catch(e){}ws=null;MP.on=false;MP.state='local';MP.room=null;MP.players={};clearRemote();if(expired)toast('Sessão online expirada. Entre de novo.');ui()}
+function logoutOnline(expired){if(window.NPCON)NPCON.drop();kicked=0;SEL=null;LS('rpcc_online',null);try{ws&&ws.close()}catch(e){}ws=null;MP.on=false;MP.state='local';MP.room=null;MP.players={};clearRemote();if(expired)toast('Sessão online expirada. Entre de novo.');ui()}
 function onMsg(m){switch(m.t){
- case 'hello':MP.me=m.id;break;
+ case 'hello':MP.me=m.id;MP.ns=m.ns||0;MP.role=null;if(m.moedas!==undefined)coinSet(m.moedas);admAuto();break;
+ case 'nm':if(MP.players[m.id])MP.players[m.id].nome=m.nome;break;
+ case 'tp':tpBox(m.por);break;
+ case 'ban':kicked=1;toast('🚫 '+m.m);logoutOnline();MP.err=m.m;ui();break;
+ case 'coin':{coinSet(m.v);const f=pend[m.r];if(f){delete pend[m.r];f(m)}if(m.rec)toast('🪙 Você recebeu '+m.rec.toLocaleString('pt-BR')+' moedas'+(m.de?' de '+m.de:''));break}
+ case 'adm':{const f=pend[m.r];if(f){delete pend[m.r];f(m)}break}
  case 'room':MP.room={code:m.code,pub:m.pub};MP.players={};m.players.forEach(p=>MP.players[p.id]=p);if(!m.re)MP.log=[];chatSys('Você entrou na sala '+(m.pub?'pública CIDADE':m.code));ui();break;
  case 'join':MP.players[m.p.id]=m.p;chatSys(m.p.nome+' entrou');ui();break;
  case 'leave':{const p=MP.players[m.id];if(p)chatSys(p.nome+' saiu');delete MP.players[m.id];dropRemote(m.id);ui();break}
@@ -60,7 +72,7 @@ function onMsg(m){switch(m.t){
  case 'on':if(MP.players[m.id])MP.players[m.id].on=1;ui();break;
  case 'car':if(MP.players[m.id])MP.players[m.id].car=m.car;break;
  case 'sn':onSnap(m);break;
- case 'pong':{const now=Date.now(),rtt=now-m.c;MP.rtt=MP.rtt?MP.rtt*.7+rtt*.3:rtt;MP.off=m.s-(m.c+rtt/2);ui();break}
+ case 'pong':{const now=Date.now(),rtt=now-m.c;MP.rtt=MP.rtt?MP.rtt*.7+rtt*.3:rtt;MP.off=m.s-(m.c+rtt/2);if(MP.ns&&window.NPCON&&!NPCON.on)NPCON.build(MP.ns);ui();break}
  case 'chat':MP.log.push({n:m.nome,m:m.m,me:m.id==MP.me,dm:m.dm});if(MP.log.length>60)MP.log.shift();if(!CH.open)MP.unread++;chatPaint();flash(m);break;
  case 'erro':if(m.m=='auth'){logoutOnline(true)}else toast('⚠️ '+m.m);break;
  case 'kick':kicked=1;MP.state='desconectado';MP.err=m.m;toast('⚠️ '+m.m);clearRemote();ui();break;
@@ -138,6 +150,8 @@ function raceEnd(m){const R=MP.race;if(R&&R.rid==m.rid)MP.race=null;if(m.a!=MP.m
  const eu=MP.me,rv2=m.a==eu?m.b:m.a,rn=(MP.players[rv2]||{}).nome||'Rival';let t;
  if(m.why=='recusou')t=rn+' recusou o desafio';else if(m.why=='sem resposta')t=rn+' não respondeu';else if(m.why=='tempo esgotado'&&!m.win)t='Corrida cancelada (tempo esgotado)';
  else if(m.win==null)t='Empate / ambos desclassificados';else{const meu=m.res[eu],dele=m.res[rv2];t=(m.win==eu?'🏆 VOCÊ VENCEU ':'😕 Você perdeu ')+'contra '+rn+'<br>'+(meu>0?meu.toFixed(2)+' s':'--')+' x '+(dele>0?dele.toFixed(2)+' s':'--')+(m.why=='abandono'?' (rival saiu)':'')}
+ {MP.paid=MP.paid||{};if(!MP.paid[m.rid]){MP.paid[m.rid]=1;let g=0;if(m.win==eu)g=5000;else if(m.win!=null&&m.why=='fim'&&m.res&&m.res[eu]>0)g=2000;
+  if(g&&typeof SV!=='undefined'){SV.cash+=g;svSave();if(typeof phCash==='function')phCash();t+='<br><span style="color:#7dffa3">💰 +R$ '+g.toLocaleString('pt-BR')+'</span>'}}}
  const e=document.getElementById('msg');if(e){e.innerHTML=t;if(typeof msgT!=='undefined')msgT=7}toast(t.replace(/<br>/g,' · '))}
 // ---------- chat ----------
 const CH={open:false};
@@ -145,15 +159,64 @@ const css=document.createElement('style');css.textContent='#mpChB{position:fixed
 const cb=document.createElement('div');cb.id='mpChB';cb.innerHTML='💬<i style="display:none"></i>';const cp=document.createElement('div');cp.id='mpCh';
 cp.innerHTML='<div class="hd"><span id="mpChT">Chat</span><span id="mpChX" style="cursor:pointer">✕</span></div><div class="lg" id="mpLg"></div><form id="mpF"><input id="mpIn" maxlength="160" placeholder="Digite e envie…" autocomplete="off"><button>Enviar</button></form>';
 const fl=document.createElement('div');fl.id='mpFl';document.body.append(cb,cp,fl);
+// --- chat no celular: painel no TOPO (o teclado não cobre), altura segue a área visível, fonte 16px (iOS não dá zoom)
+const css2=document.createElement('style');css2.textContent='#mpCh form{display:flex;gap:6px;padding:6px}#mpCh input{flex:1;min-width:0;-webkit-user-select:text;user-select:text;-webkit-appearance:none;touch-action:manipulation}@media (pointer:coarse),(max-height:560px){#mpCh{top:calc(var(--mpt,0px) + env(safe-area-inset-top,0px) + 6px)!important;right:62px!important;width:min(400px,calc(100vw - 84px))!important;max-height:calc(var(--mpvh,100vh) - 14px)}#mpCh .lg{height:auto!important;flex:1 1 auto;min-height:36px;max-height:min(170px,calc(var(--mpvh,100vh) - 104px))}#mpCh input{font-size:16px!important;padding:9px 10px!important}#mpCh button{padding:9px 12px!important;font-size:14px!important}#mpChB{top:calc(env(safe-area-inset-top,0px) + 76px)!important;width:48px!important;height:48px!important}}';document.head.appendChild(css2);
+const mpIn=cp.querySelector('#mpIn');mpIn.setAttribute('enterkeyhint','send');mpIn.setAttribute('autocapitalize','sentences');mpIn.setAttribute('inputmode','text');
+function fit(){const v=window.visualViewport;cp.style.setProperty('--mpvh',(v?v.height:innerHeight)+'px');cp.style.setProperty('--mpt',(v?v.offsetTop:0)+'px');cp.style.setProperty('--mpt',(v?v.offsetTop:0)+'px');document.documentElement.style.setProperty('--mpvh',(v?v.height:innerHeight)+'px');document.documentElement.style.setProperty('--mpt',(v?v.offsetTop:0)+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}addEventListener('resize',fit);fit();
+mpIn.addEventListener('focus',()=>{fit();setTimeout(()=>{fit();window.scrollTo(0,0)},250)});
+cp.querySelector('#mpLg').addEventListener('click',()=>mpIn.blur());
+cp.querySelector('#mpF button').addEventListener('pointerdown',e=>e.preventDefault());// botão Enviar não fecha o teclado
+['touchstart','touchend','pointerdown','mousedown','click'].forEach(ev=>cp.addEventListener(ev,e=>e.stopPropagation()));
 ['keydown','keyup','keypress'].forEach(ev=>cp.addEventListener(ev,e=>{e.stopPropagation();if(ev=='keydown'&&e.key=='Escape')chOpen(false)}));
-function chOpen(o){CH.open=o;cp.style.display=o?'flex':'none';if(o){MP.unread=0;for(const k in K)K[k]=0;setTimeout(()=>{if(!/Mobi|Android|iPhone/i.test(navigator.userAgent))document.getElementById('mpIn').focus()},50)}chatPaint()}
+function chOpen(o){CH.open=o;cp.style.display=o?'flex':'none';if(!o){try{document.activeElement&&document.activeElement.blur()}catch(e){}}else fit();if(o){MP.unread=0;for(const k in K)K[k]=0;setTimeout(()=>{if(!/Mobi|Android|iPhone/i.test(navigator.userAgent))document.getElementById('mpIn').focus()},50)}chatPaint()}
 cb.onclick=()=>chOpen(!CH.open);cp.querySelector('#mpChX').onclick=()=>chOpen(false);
-cp.querySelector('#mpF').onsubmit=e=>{e.preventDefault();const i=document.getElementById('mpIn'),t=i.value.trim();if(t){send({t:'chat',m:t});i.value=''}};
+cp.querySelector('#mpF').onsubmit=e=>{e.preventDefault();const i=document.getElementById('mpIn'),t=i.value.trim();if(t){send({t:'chat',m:t});i.value=''}i.focus()};
 function chatSys(t){MP.log.push({s:1,m:t});if(MP.log.length>60)MP.log.shift()}
 function chatPaint(){cb.style.display=(MP.on&&MP.room)?'flex':'none';if(!MP.on&&CH.open)chOpen(false);const u=cb.querySelector('i');u.style.display=MP.unread?'block':'none';u.textContent=MP.unread;
  if(!CH.open)return;document.getElementById('mpChT').textContent='Chat · sala '+(MP.room?MP.room.code:'')+' · '+Object.keys(MP.players).length+' online';
  const lg=document.getElementById('mpLg');lg.innerHTML=MP.log.map(l=>l.s?'<div class="s">'+esc(l.m)+'</div>':'<div class="'+(l.me?'me':'')+'"><b>'+esc(l.n)+(l.dm?' (privado)':'')+':</b> '+esc(l.m)+'</div>').join('');lg.scrollTop=1e9}
 function flash(m){if(CH.open)return;const d=document.createElement('div');d.innerHTML='<b>'+esc(m.nome)+':</b> '+esc(m.m);fl.appendChild(d);while(fl.children.length>4)fl.removeChild(fl.firstChild);setTimeout(()=>d.remove(),6200)}
+// ---------- moedas do servidor, cargos (MOD/CEO) e teleporte ----------
+const pend={};let rq=0;
+function sreq(o,cb){return new Promise((ok,no)=>{if(!MP.on)return no(new Error('Sem conexão com o servidor'));const r=++rq;o.r=r;pend[r]=ok;setTimeout(()=>{if(pend[r]){delete pend[r];no(new Error('O servidor não respondeu'))}},10000);send(o)})}
+MP.coinSpend=n=>sreq({t:'cspend',n});
+function coinSet(v){MP.coins=v;try{if(window.RPCOINS&&RPCOINS.set)RPCOINS.set(v)}catch(e){}}
+const admReq=o=>{o.t='adm';return sreq(o)};
+const stripTag=n=>String(n||'').replace(/^\[\w+\]\s*/,'').toLowerCase();
+function admKeyOf(n){const m=LS('rpcc_admkeys')||{};if(m[n])return m[n];if(n=='moskitao'){try{const c=JSON.parse(localStorage.getItem('rpcc_ceo_v1')||'{}');return c['moskitao@online.rpcc']||Object.values(c)[0]||''}catch(e){}}return ''}
+async function admAuto(){const n=SEL?stripTag(SEL.nome):'';if(n!='moskitao'&&n!='mrduck')return;const k=admKeyOf(n);if(k)admLogin(k,1)}
+async function admLogin(k,silent){try{const r=await admReq({a:'auth',key:k});if(r.ok){MP.role=r.role;const m=LS('rpcc_admkeys')||{};m[stripTag(SEL.nome)]=k;LS('rpcc_admkeys',m);MP.admMsg='✅ Cargo ativo: '+r.role.toUpperCase();if(!silent)toast('✅ Cargo ativado')}else MP.admMsg='⚠ '+(r.m||'Falha')}catch(e){MP.admMsg='⚠ '+e.message}ui()}
+function tpBox(por){let n=0;const go=()=>{if(typeof st!=='undefined'&&(st=='run'||MP.race)&&n++<40){setTimeout(go,1500);return}
+  if(typeof toBoxIn==='function'){if(typeof st!=='undefined'&&st=='run')return;toBoxIn();toast('🛡️ '+(por||'Staff')+' levou você para o box')}};go()}
+async function admAct(a,id){const D=PH.srv=PH.srv||{},nome=(D.admN||'').trim();
+ const need=()=>{if(!nome){MP.admMsg='⚠ Digite ou escolha o nome do jogador';ui();return false}return true};
+ try{
+  if(a=='admkey'){const k=(D.admK||'').trim();if(!k){MP.admMsg='⚠ Digite a chave';ui();return}await admLogin(k);return}
+  if(a=='admpick'){D.admN=id;ui();return}
+  if(a=='admpl'){const r=await admReq({a:'players'});MP.admPl=r.l||[];MP.admMsg='👥 '+MP.admPl.length+' jogador(es) online';ui();return}
+  if(a=='admtp'){if(!need())return;const r=await admReq({a:'tp',nome});MP.admMsg=r.a=='ok'?'✅ '+r.m:'⚠ '+r.m}
+  else if(a=='admban'){if(!need())return;const mo=(D.admM||'').trim();if(!await mpModal({text:'🔨 Banir "'+nome+'"?'+(mo?'\nMotivo: '+mo:'')+'\n\nA conta não conseguirá mais entrar.',ok:'BANIR'}))return;const r=await admReq({a:'ban',nome,cf:1,motivo:mo});MP.admMsg=r.a=='ok'?'✅ '+r.m:'⚠ '+r.m}
+  else if(a=='admunban'){if(!need())return;const r=await admReq({a:'unban',nome});MP.admMsg=r.a=='ok'?'✅ '+r.m:'⚠ '+r.m}
+  else if(a=='admbans'){const r=await admReq({a:'bans'});MP.admBans=r.l||[];MP.admMsg='🚫 '+MP.admBans.length+' banido(s)'}
+  else if(a=='admget'){if(!need())return;const r=await admReq({a:'coins',op:'get',nome});MP.admMsg=r.a=='coins'?'🪙 '+r.nome+' tem '+r.v.toLocaleString('pt-BR')+' moedas':'⚠ '+r.m}
+  else if(a=='admadd'){if(!need())return;const n=Number((D.admC||'').trim());if(!Number.isInteger(n)||n<1||n>1e9){MP.admMsg='⚠ Quantidade inválida (inteiro de 1 a 1.000.000.000)';ui();return}
+   if(!await mpModal({text:'🪙 Adicionar '+n.toLocaleString('pt-BR')+' moedas para "'+nome+'"?',ok:'ADICIONAR'}))return;const r=await admReq({a:'coins',op:'add',nome,n,cf:1});MP.admMsg=r.a=='coins'?'✅ '+r.m+' (saldo '+r.v.toLocaleString('pt-BR')+')':'⚠ '+r.m}
+  else if(a=='admlog'){const r=await admReq({a:'log'});MP.admLog=r.l||null;MP.admMsg=r.a=='log'?'📋 Últimas ações':'⚠ '+r.m}
+ }catch(e){MP.admMsg='⚠ '+e.message}ui()}
+function admCard(D){const inp=(f,ph,t)=>'<input data-f="'+f+'" type="'+(t||'text')+'" placeholder="'+ph+'" value="'+esc(D[f]||'')+'" autocomplete="off" style="width:100%;margin-top:6px;padding:9px;border-radius:8px;background:#111;color:#fff;box-sizing:border-box;border:1px solid #345">';
+ const b=(a,t,c)=>'<button class="btn '+(c||'s')+'" style="flex:1 1 45%" data-act="'+a+'">'+t+'</button>';
+ let h='<div class="card"><h3>🛡️ Painel '+(MP.role=='ceo'?'CEO':MP.role=='mod'?'MOD':'de cargo')+'</h3>';
+ if(!MP.role)return h+'<small>Digite a chave do cargo para ativar os comandos.</small>'+inp('admK','Chave do cargo','password')+'<div class="row" style="margin-top:6px">'+b('admkey','🔑 Ativar','g')+'</div>'+(MP.admMsg?'<small>'+esc(MP.admMsg)+'</small>':'')+'</div>';
+ h+='<small>'+esc(MP.admMsg||'Escolha o jogador:')+'</small>'+inp('admN','Nome do jogador');
+ const pl=Object.values(MP.players).filter(p=>p.id!=MP.me).concat((MP.admPl||[]).filter(x=>x.id!=MP.me&&!MP.players[x.id]));
+ h+='<div class="row" style="flex-wrap:wrap;margin-top:6px">'+pl.slice(0,24).map(p=>'<button class="btn s" style="flex:0 0 auto;padding:5px 9px" data-act="admpick" data-id="'+esc(stripTag(p.nome||p.n))+'">'+esc(stripTag(p.nome||p.n))+'</button>').join('')+'</div>';
+ h+='<div class="row" style="flex-wrap:wrap;margin-top:6px">'+b('admpl','🔄 Todos online')+b('admtp','📦 Levar ao box','g')+'</div>';
+ h+=inp('admM','Motivo do banimento (opcional)')+'<div class="row" style="flex-wrap:wrap;margin-top:6px">'+b('admban','🔨 Banir')+b('admunban','♻ Desbanir')+b('admbans','🚫 Ver banidos')+'</div>';
+ if(MP.admBans)h+='<small>'+(MP.admBans.map(x=>esc(x.nome)+(x.motivo?' ('+esc(x.motivo)+')':'')).join(', ')||'Ninguém banido')+'</small>';
+ if(MP.role=='ceo'){h+='<h3 style="margin-top:10px">🪙 Moedas</h3>'+inp('admC','Quantidade de moedas','number')+'<div class="row" style="flex-wrap:wrap;margin-top:6px">'+b('admget','🔎 Consultar')+b('admadd','➕ Adicionar','g')+b('admlog','📋 Registro')+'</div>';
+  if(MP.admLog)h+='<small style="display:block;max-height:120px;overflow:auto">'+MP.admLog.map(e=>new Date(e.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(e.por)+' · '+esc(e.act)+(e.alvo?' → '+esc(e.alvo):'')+(e.det?' ('+esc(e.det)+')':'')).join('<br>')+'</small>'}
+ return h+'</div>'}
 // ---------- app "Online" no celular do jogo ----------
 window.phOnline=function(){const D=PH.srv=PH.srv||{},s=MP.state;
  let h=hdr('Online')+'<div class="lst">';
@@ -172,7 +235,8 @@ window.phOnline=function(){const D=PH.srv=PH.srv||{},s=MP.state;
     inp('mpC','Código da sala (5 letras)','text',D.mpC)+'<div class="row" style="margin-top:6px"><button class="btn" data-act="mpjoin">Entrar pelo código</button></div></div>';
    const L=Object.values(MP.players);
    h+='<div class="card"><h3>👥 Jogadores ('+L.length+')</h3>'+L.map(p=>'<div class="row" style="align-items:center;justify-content:space-between"><span>'+(p.id==MP.me?'⭐ ':p.on?'🟢 ':'⚪ ')+esc(p.nome)+(CARSPEC[p.car]?' <small>· '+esc(CARSPEC[p.car].name)+'</small>':'')+'</span>'+(p.id!=MP.me&&p.on?'<button class="btn" style="flex:0 0 auto;padding:6px 10px" data-act="mpch" data-id="'+p.id+'">🏁 Desafiar</button>':'')+'</div>').join('')+
-    '<button class="btn s" data-act="mpchat" style="margin-top:6px">💬 Abrir chat</button></div>'}}
+    '<button class="btn s" data-act="mpchat" style="margin-top:6px">💬 Abrir chat</button></div>'}
+  if(/^(moskitao|mrduck)$/.test(stripTag(SEL.nome)))h+=admCard(D)}
  return h+'</div>'};
 window.MPact=async function(a,id){const D=PH.srv=PH.srv||{};
  try{
@@ -184,6 +248,7 @@ window.MPact=async function(a,id){const D=PH.srv=PH.srv||{};
   else if(a=='mpjoin')send({t:'room',code:(D.mpC||'').trim()});
   else if(a=='mpch')send({t:'ch',to:+id});
   else if(a=='mpchat'){phClose();chOpen(true)}
+  else if(a.slice(0,3)=='adm'){await admAct(a,id);return}
  }catch(e){MP.err=(e&&e.message)||'Falha';if(/fetch|Failed|Network/i.test(MP.err))MP.err='Não consegui falar com o servidor. Confira o endereço.'}
  ui()};
 // ---------- início ----------

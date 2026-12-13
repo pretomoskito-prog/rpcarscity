@@ -1,18 +1,18 @@
 {
- "version": "4.16",
- "date": "2026-12-12",
- "notes": "Concessionaria mobile, boneco claro, contador FPS",
+ "version": "4.17",
+ "date": "2026-12-13",
+ "notes": "NPCs online, chat mobile, cargos, premios",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4067742,
-   "h": "df71a1276e9c210b40f17fa9e900ebfda61f6090d34f3c666707438e9520bf08"
+   "s": 4070010,
+   "h": "7e47703b15f07e2b27777a9c394b6e34e4c8a4d7869c809f47c5433e5747a8cb"
   },
   {
    "p": "atualizacoes.js",
-   "s": 20850,
-   "h": "301ff3f9ffc9d32d33a3d15a23905c96b2f53b3e82d725656b992e1400a51928"
+   "s": 21430,
+   "h": "aca3f0724fee8c07e1deab8e6e927b39b0b68e5edd506b2805f5c55d489247c8"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -121,8 +121,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 22225,
-   "h": "427bddc2686bedac74d7e64196756f26823617202c97adc34ed9a9337c815e1e"
+   "s": 33288,
+   "h": "f523ce2b287aba27770136ae3f4fa323f51bb39a403bbaa5b0ce9457970cd1b2"
   }
  ],
  "ext": [
