@@ -1,0 +1,7 @@
+ATUALIZAÇÃO v4.17 ANDROID EM 2 PARTES (mesma atualização)
+- site/js/android-config.js: megaUrl (parte 1) + megaUrl2 (parte 2), versão 4.17.
+- site/download/android/index.html: a página mostra os dois botões "BAIXAR — PARTE 1 / PARTE 2".
+  Extraia a pasta "site" na raiz do site e faça o commit (a Vercel publica).
+- android-nativo/scripts/app-update.js: o aviso de atualização DENTRO do app também mostra as 2 partes.
+  Só vale a partir do próximo APK compilado (extraia na raiz do repositório antes de rodar o workflow).
+  Quem já tem o app instalado continua vendo o aviso com a parte 1.
