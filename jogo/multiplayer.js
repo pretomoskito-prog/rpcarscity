@@ -61,7 +61,7 @@ const send=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};MP.send=send;
 function ping(){send({t:'ping',c:Date.now()});clearTimeout(ping.t);ping.t=setTimeout(ping,5000)}
 function logoutOnline(expired){if(window.NPCON)NPCON.drop();kicked=0;SEL=null;LS('rpcc_online',null);try{ws&&ws.close()}catch(e){}ws=null;MP.on=false;MP.state='local';MP.room=null;MP.players={};clearRemote();if(expired)toast('Sessão online expirada. Entre de novo.');ui()}
 function onMsg(m){switch(m.t){
- case 'hello':MP.me=m.id;MP.ns=m.ns||0;MP.role=null;if(m.moedas!==undefined)coinSet(m.moedas);admAuto();break;
+ case 'hello':MP.me=m.id;MP.ns=m.ns||0;MP.role=null;MP.srvOk=m.moedas!==undefined;if(m.moedas!==undefined)coinSet(m.moedas);admAuto();break;
  case 'nm':if(MP.players[m.id])MP.players[m.id].nome=m.nome;break;
  case 'tp':tpBox(m.por);break;
  case 'ban':kicked=1;toast('🚫 '+m.m);logoutOnline();MP.err=m.m;ui();break;
@@ -191,7 +191,7 @@ function admKeyOf(n){const m=LS('rpcc_admkeys')||{};if(m[n])return m[n];if(n=='m
 async function admAuto(){const n=SEL?stripTag(SEL.nome):'';if(n!='moskitao'&&n!='mrduck')return;const k=admKeyOf(n);if(k)admLogin(k,1)}
 async function admLogin(k,silent){try{const r=await admReq({a:'auth',key:k});if(r.ok){MP.role=r.role;const m=LS('rpcc_admkeys')||{};m[stripTag(SEL.nome)]=k;LS('rpcc_admkeys',m);MP.admMsg='✅ Cargo ativo: '+r.role.toUpperCase();if(!silent)toast('✅ Cargo ativado')}else MP.admMsg='⚠ '+(r.m||'Falha')}catch(e){MP.admMsg='⚠ '+e.message}ui()}
 MP.coinGive=async(nome,n)=>{try{if(!MP.on)return{ok:0,m:'Sem conexão com o servidor'};if(!Number.isInteger(n)||n<1||n>1e9)return{ok:0,m:'Quantidade inválida (inteiro de 1 a 1.000.000.000)'};
- if(MP.role!=='ceo'){const k=admKeyOf('moskitao');if(k)await admLogin(k,1);if(MP.role!=='ceo')return{ok:0,m:'Cargo CEO não ativo (entre com a conta Moskitao e digite a chave)'}}
+ if(MP.role!=='ceo'){const k=admKeyOf('moskitao');if(k)await admLogin(k,1);if(MP.role!=='ceo')return{ok:0,m:(MP.srvOk===false?'O servidor online está com versão antiga (suba o server.js v4.17 no Render)':(MP.admMsg||'Cargo CEO não ativo')+' — entre com a conta Moskitao e use o Painel 🛡️ no app Online para digitar a chave')}}
  if(!await mpModal({text:'🪙 Adicionar '+n.toLocaleString('pt-BR')+' moedas para "'+nome+'"?',ok:'DOAR'}))return{ok:0,m:'Cancelado'};
  const r=await admReq({a:'coins',op:'add',nome,n,cf:1});return r.a=='coins'?{ok:1,m:'✅ '+r.m+' (saldo '+r.v.toLocaleString('pt-BR')+')'}:{ok:0,m:r.m}}catch(e){return{ok:0,m:e.message}}};
 function tpBox(por){let n=0;const go=()=>{if(typeof st!=='undefined'&&(st=='run'||MP.race)&&n++<40){setTimeout(go,1500);return}

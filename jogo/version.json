@@ -1,13 +1,13 @@
 {
  "version": "4.17",
  "date": "2026-12-13",
- "notes": "NPCs online, chat mobile, cargos, premios",
+ "notes": "v4.17",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4074760,
-   "h": "67cfee974c8655da0f3e9f5586076ee9c57db01886e29ace500e297c122b6a6a"
+   "s": 4074792,
+   "h": "8d2a8db3cd669ed710832a3e22af68bd4fb4767f9d2990dff351ab8f3c8daa58"
   },
   {
    "p": "atualizacoes.js",
@@ -121,8 +121,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 34514,
-   "h": "4dd061aba9dfc4669bc4c10d499c14a52fd61fdae6d41a8e5717209c493d7c58"
+   "s": 34702,
+   "h": "cca599ba090fe5d9731cd36225fd9a057f09ad79f8c6e3bf9df1aea549a16143"
   }
  ],
  "ext": [

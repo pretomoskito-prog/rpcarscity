@@ -4504,7 +4504,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
    const ib=rd(KI,{});(ib[to]=ib[to]||[]).push({de:DN(u),v:n,t:Date.now()});if(!wr(KI,ib)){if(!CEO)setBal(u.email,bal(u.email)+n);return bad('Não foi possível salvar.')}
    tx(u.email,'out',n,r.nome);paint();viewCoins('Enviado: '+nf(n)+' 🪙 para '+r.nome+'.',1)};
   if($('gvGo'))$('gvGo').onclick=async()=>{const nk=($('gvN').value||'').trim(),qq=q('gvQ');if(!nk)return bad('Digite o nick do jogador.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gvGo').disabled=true;const r=await MP.coinGive(nk,qq);$('gvGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m)};
-  if($('gnGo'))$('gnGo').onclick=async()=>{if(u.online){const n=q('gnQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gnGo').disabled=true;const r=await MP.coinGive(u.nome,n);$('gnGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m);return}
+  if($('gnGo'))$('gnGo').onclick=async()=>{if(u.online&&!(window.MP&&MP.srvOk===false)){const n=q('gnQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gnGo').disabled=true;const r=await MP.coinGive(u.nome,n);$('gnGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m);return}
   if(!(await ceoCheck(u))){paint();return bad('Apenas o CEO pode gerar moedas.')}const n=q('gnQ');if(!(n>=1)||n>1e12)return bad('Digite uma quantidade válida.');
    if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();viewCoins('Geradas '+nf(n)+' 🪙',1)};
   if($('ckGo'))$('ckGo').onclick=()=>viewCeoKey()}
