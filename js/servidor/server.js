@@ -38,7 +38,7 @@ const srv=http.createServer(async(req,res)=>{
  if(req.method=='OPTIONS')return send(res,204,{});
  const u=req.url.split('?')[0];
  try{
-  if(u=='/'||u=='/health')return send(res,200,{ok:1,nome:'RPcarsCity',online:[...ROOMS.values()].reduce((a,r)=>a+r.m.size,0),salas:ROOMS.size});
+  if(u=='/'||u=='/health')return send(res,200,{ok:1,nome:'RPcarsCity',adm:1,v:'4.17',online:[...ROOMS.values()].reduce((a,r)=>a+r.m.size,0),salas:ROOMS.size});
   if(u=='/api/register'&&req.method=='POST'){
    if(limit(ip,10))return send(res,429,{erro:'Muitas tentativas, aguarde 1 minuto'});
    const b=await body(req),n=String(b.nome||'').trim(),p=String(b.senha||'');
