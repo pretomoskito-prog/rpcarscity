@@ -1,5 +1,5 @@
 // Copia o jogo (pasta jogo/) para app/src/main/assets/www e aplica 2 ajustes na CÓPIA:
-// three.js embutido (funciona sem internet) e botão ATUALIZAÇÃO do menu escondido (no app, atualiza-se instalando um APK novo).
+// three.js embutido (funciona sem internet) e botão ATUALIZAÇÃO do menu ligado ao verificador de APK novo (app-update.js).
 // Uso: node scripts/prepare-assets.js [pasta-do-jogo]     (padrão: ../jogo)
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
@@ -14,7 +14,8 @@ fs.copyFileSync(path.join(root,'vendor','three.min.js'),path.join(dst,'three.min
 if(!h.includes(CDN)&&!h.includes('src="three.min.js"')){console.error('ERRO: referência ao three.js não encontrada no HTML');process.exit(1)}
 h=h.split(CDN).join('three.min.js');
 if(!h.includes('rpcc-app')){if(!/<\/head>/i.test(h)){console.error('ERRO: HTML sem </head>');process.exit(1)}
- h=h.replace(/<\/head>/i,'<style>#lch .mb[data-a=upd]{display:none!important}</style><script>document.documentElement.classList.add("rpcc-app");window.RPCC_APP=true;</script></head>')}
+ h=h.replace(/<\/head>/i,'<script>document.documentElement.classList.add("rpcc-app");window.RPCC_APP=true;</script><script src="app-update.js"></script></head>')}
+fs.copyFileSync(path.join(__dirname,'app-update.js'),path.join(dst,'app-update.js'));
 fs.writeFileSync(f,h);
 let n=0,sz=0;(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())w(p);else{n++;sz+=fs.statSync(p).size}}})(dst);
 console.log('assets/www pronto: '+n+' arquivos, '+(sz/1048576).toFixed(1)+' MB (origem: '+src+')');

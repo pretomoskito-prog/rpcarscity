@@ -300,7 +300,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.16";
+window.APP_VER="4.17";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -680,6 +680,20 @@ function npc(x,z,ax,a0,a1){return;const pd=makePed([0,0,0,0,1,1,2,3,4][(RND()*9)
  pd.g.rotation.y=PI;g.add(pd.g);g.position.set(x,.2,z);S.add(g);NPS.push({g,L:pd.L,A:pd.A,ax,a0,a1,d:RND()<.5?1:-1,sp:rr(.9,1.6),ph:RND()*6})}
 for(let i=0;i<36;i++){const z=rr(-430,30);npc((RND()<.5?-1:1)*rr(8.2,11),z,'z',Math.max(-440,z-30),Math.min(40,z+30))}
 ST.forEach(([c])=>{for(let i=0;i<3;i++){const x=(RND()<.5?-1:1)*rr(50,130);npc(x,c+(RND()<.5?-7:7),'x',x-20,x+20)}});
+// ---- NPCs ONLINE: os mesmos pedestres, nas mesmas posições, para todos (posição = função do relógio do servidor + semente do servidor)
+const NPCON=window.NPCON={on:false,list:[],
+ build(seed){this.drop();let a=(seed|0)%2147483647;if(a<=0)a=12345;const R2=()=>(a=a*16807%2147483647)/2147483647,rb=(x,y)=>x+(y-x)*R2(),me=this;
+  const mk=(x,z,ax,a0,a1)=>{const vr=[0,0,0,0,1,1,2,3,4][(R2()*9)|0],pd=makePed(vr),g=new THREE.Group(),d0=R2()<.5?1:-1,sp=rb(.9,1.6),ph=R2()*6;
+   pd.g.rotation.y=PI;if(IS_MOB)pd.g.traverse(o=>{if(o.isMesh)o.castShadow=false});g.add(pd.g);g.position.set(x,.2,z);g.visible=false;S.add(g);
+   me.list.push({g,L:pd.L,A:pd.A,ax,a0,a1,p0:ax=='z'?z:x,d0,sp,ph})};
+  for(let i=0;i<36;i++){const z=rb(-430,30);mk((R2()<.5?-1:1)*rb(8.2,11),z,'z',Math.max(-440,z-30),Math.min(40,z+30))}
+  ST.forEach(([c])=>{for(let i=0;i<3;i++){const x=(R2()<.5?-1:1)*rb(50,130);mk(x,c+(R2()<.5?-7:7),'x',x-20,x+20)}});
+  this.on=true},
+ drop(){this.list.forEach(n=>S.remove(n.g));this.list=[];this.on=false},
+ pos(n,T){const L=n.a1-n.a0,u0=n.d0>0?(n.p0-n.a0):(L+(n.a1-n.p0)),u=((u0+n.sp*T)%(2*L)+2*L)%(2*L);return u<L?[n.a0+u,1]:[n.a1-(u-L),-1]},
+ tick(T){const cx=C.position.x,cz=C.position.z;for(const n of this.list){const [p,d]=this.pos(n,T),q=n.g.position;q[n.ax]=p;
+   const dx=q.x-cx,dz=q.z-cz,vis=dx*dx+dz*dz<170*170;n.g.visible=vis;if(!vis)continue;
+   n.g.rotation.y=n.ax=='z'?(d>0?0:PI):(d>0?PI/2:-PI/2);const s=Math.sin(T*n.sp*5+n.ph)*.6;n.L[0].rotation.x=s;n.L[1].rotation.x=-s;n.A[0].rotation.x=-s;n.A[1].rotation.x=s}}};
 const TRF=[],NM=['chevette','gol','voyage','jetta','bmw'];
 [[3.5,-1,50,-440,5],[-3.5,1,50,-440,5],[157,-1,40,-370,2],[151,1,40,-370,2],[-151,-1,40,-370,2],[-157,1,40,-370,2]].forEach(([x,d,za,zb,n])=>{const sp=rr(8,12);for(let i=0;i<0;i++){const c=carOf(NM[(RND()*5)|0]);c.position.set(x,.11,zb+(za-zb)*(i+RND()*.5)/n);c.rotation.y=d<0?0:PI;S.add(c);TRF.push({c,d,sp,za,zb})}});
 const SHOW=[];
@@ -873,9 +887,11 @@ function pedBuild(gl){const sc=gl.scene;sc.traverse(o=>{if(o.isMesh||o.isSkinned
  // altura: pé -> topo da cabeça (posição das juntas na pose base)
  const wp=n=>B[n]?B[n].o.getWorldPosition(new THREE.Vector3()):null,ht=wp('HeadTopEnd'),lf=wp('LeftToeEnd'),rf=wp('RightToeEnd'),lfo=wp('LeftFoot');
  const fy=Math.min(lf?lf.y:0,rf?rf.y:0),H=(ht?ht.y:2)-fy,k=1.78/H;
- const pm=new THREE.Group();pm.rotation.y=Math.PI;const inner=new THREE.Group();inner.add(sc);inner.scale.setScalar(k);inner.position.y=-fy*k;pm.add(inner);
+ const pm=new THREE.Group();pm.rotation.y=Math.PI;const inner=new THREE.Group();inner.add(sc);inner.scale.setScalar(k);inner.position.y=-fy*k;PEDX.fyk=-fy*k;pm.add(inner);
  PED.g.children.forEach(c=>c.visible=false);PED.g.add(pm);PEDX.pm=pm;PEDX.ok=1;PEDX.k=k;PEDX.H=H;PEDX.mode='idle';console.log('[personagem] pronto, altura base '+H.toFixed(2)+' escala '+k.toFixed(3))}
-function pedPose(n,x,y,z){const b=PEDX.B[n];if(!b)return;const R=new THREE.Quaternion().setFromEuler(new THREE.Euler(x||0,y||0,z||0,'XYZ')),P=b.Pw,d=P.clone().invert().multiply(R).multiply(P);b.o.quaternion.copy(d.multiply(b.q0))}
+function pedPose(n,x,y,z){poseOn(PEDX.B,n,x,y,z)}
+const _pq=new THREE.Quaternion(),_pe=new THREE.Euler(),_pp=new THREE.Quaternion(),_pd=new THREE.Quaternion();
+function poseOn(B,n,x,y,z){const b=B[n];if(!b)return;_pe.set(x||0,y||0,z||0,'XYZ');_pq.setFromEuler(_pe);_pp.copy(b.Pw);_pd.copy(_pp).invert().multiply(_pq).multiply(_pp);b.o.quaternion.copy(_pd.multiply(b.q0))}
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion();
 function pedAim(bone,child,tgt){bone.updateWorldMatrix(true,false);bone.getWorldPosition(_a);child.getWorldPosition(_b);const cur=_b.sub(_a).normalize(),want=_c.copy(tgt).sub(_a).normalize();
  _q.setFromUnitVectors(cur,want);bone.getWorldQuaternion(_q2);_q2.premultiply(_q);const pq=bone.parent.getWorldQuaternion(new THREE.Quaternion());bone.quaternion.copy(pq.invert().multiply(_q2));bone.updateMatrixWorld(true)}
@@ -907,6 +923,21 @@ function pedSitPose(){const B=PEDX.B,sc=PEDX.sc;if(!sc)return;const SC=seatCal()
   const pole=up.clone().multiplyScalar(-.3).addScaledVector(rg,sg*1);pedIK(B[side+'Arm'].o,B[side+'ForeArm'].o,B[side+'Hand'].o,T,pole)};
  hand('Left',Math.PI-.3);hand('Right',.3);
  B.Head&&0}
+// ---- personagem 3D dos OUTROS jogadores (online): o mesmo modelo do seu personagem, compartilhando malha e textura
+function pedClone(pg,keep){if(!PEDX.ok||pg.xl)return;pg.xl=1;try{
+ const src=PEDX.sc,cl=src.clone(true),sm=[],cm=[];src.traverse(o=>{if(o.isSkinnedMesh)sm.push(o)});cl.traverse(o=>{if(o.isSkinnedMesh)cm.push(o)});
+ sm.forEach((o,i)=>{const c=cm[i];c.frustumCulled=false;c.castShadow=!IS_MOB;c.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>cl.getObjectByName(b.name)),o.skeleton.boneInverses),o.bindMatrix)});
+ const mix=new THREE.AnimationMixer(cl),clip=PEDX.act&&PEDX.act.getClip(),act=clip?mix.clipAction(clip):null;if(act){act.play();mix.update(0)}cl.updateMatrixWorld(true);
+ const B={};cl.traverse(o=>{if(o.isBone){const n=o.name.replace(/[^A-Za-z]/g,'').replace(/^mixamorig/,'');B[n]={o,q0:o.quaternion.clone(),p0:o.position.clone(),Pw:o.parent?o.parent.getWorldQuaternion(new THREE.Quaternion()):new THREE.Quaternion()}}});
+ const pm=new THREE.Group();pm.rotation.y=Math.PI;const inner=new THREE.Group();inner.add(cl);inner.scale.setScalar(PEDX.k);inner.position.y=PEDX.fyk;pm.add(inner);
+ pg.g.children.forEach(c=>{if(c!==keep)c.visible=false});pg.g.add(pm);pg.X={B,mix,act,pm,mode:'idle'}}catch(e){pg.xl=0;pg.xe=(pg.xe||0)+1;if(pg.xe>2)pg.xl=1;console.warn('personagem remoto',e)}}
+function pedDrive(pg,dt,sw,ph,rn){const X=pg.X;if(!X)return;const mode=sw>.06?'walk':'idle';
+ if(mode!==X.mode){X.mode=mode;if(mode==='idle'){X.act&&X.act.reset().play()}else{X.act&&X.act.stop();for(const n in X.B){X.B[n].o.quaternion.copy(X.B[n].q0);X.B[n].o.position.copy(X.B[n].p0)}}}
+ if(mode==='idle'){X.mix&&X.mix.update(dt);X.pm.position.y=0;return}
+ const LL=pg.L[0].rotation.x,LR=pg.L[1].rotation.x,AL=pg.A[0].rotation.x,AR=pg.A[1].rotation.x,B=X.B,P=(n,x)=>poseOn(B,n,x);
+ P('LeftUpLeg',-LL*.9);P('RightUpLeg',-LR*.9);const kn=x=>Math.max(0,-x)*1.1+.05;P('LeftLeg',kn(LL));P('RightLeg',kn(LR));
+ X.pm.position.y=-Math.abs(Math.sin(ph))*(.03+.03*rn)*sw;poseOn(B,'Spine',(.04+.1*rn)*sw,Math.sin(ph)*.11*sw,0);
+ P('LeftArm',-AL*.8);P('RightArm',-AR*.8);P('LeftForeArm',-.35-Math.max(0,AL)*.3);P('RightForeArm',-.35-Math.max(0,AR)*.3)}
 function pedApply(dt){if(!PEDX.ok)return;if(PEDX.sh>0)PEDX.sh-=dt;const seated=!FT.on;if(seated)PED.g.visible=true;if(seated){const hy=Math.max(.3,Math.min(.52,(VH.hgt||1.4)-.93));const SC=seatCal();PEDX.sitY=(hy+SC.dy-PED.g.position.y)/PED.g.scale.x-.99;PED.g.position.x=-(VH.hw||.85)*.47+SC.dx;PED.g.position.z=.14+SC.dz}PEDX.pm.position.y=seated?PEDX.sitY:0;const mv=FT.on&&FT.sw>.06;let mode=seated?'sit':mv?'walk':'idle';
  if(mode!==PEDX.mode){PEDX.mode=mode;if(mode==='idle'){PEDX.act&&PEDX.act.reset().play()}else{PEDX.act&&PEDX.act.stop();for(const n in PEDX.B){PEDX.B[n].o.quaternion.copy(PEDX.B[n].q0);PEDX.B[n].o.position.copy(PEDX.B[n].p0)}}}
  if(mode==='idle'){if(PEDX.mix)PEDX.mix.update(dt);return}
@@ -1079,6 +1110,7 @@ function anim(dt){tt+=dt;if((wxN-=dt)<=0){wxN=rr(55,90);nextWx()}const T=WXD[WK[
  [ROAD,ASP].forEach(m=>{m.roughness=.95-.68*W.wet;m.metalness=.15*W.wet});ROAD.color.setScalar(1.2*(1-.35*W.wet));ROAD.envMapIntensity=.3+.9*W.wet;ASP.envMapIntensity=.3+.9*W.wet;
  rainM.visible=W.rain>.02;if(rainM.visible){const a=RG.attributes.position.array;for(let i=0;i<RN;i++){const j=i*6;a[j+1]-=38*dt;a[j+4]-=38*dt;if(a[j+4]<0){a[j+1]+=40;a[j+4]+=40}}RG.attributes.position.needsUpdate=true;rainM.position.set(C.position.x,0,C.position.z);rainM.material.opacity=.55*W.rain}
  NPS.forEach(n=>{const q=n.g.position;q[n.ax]+=n.d*n.sp*dt;if(q[n.ax]>n.a1)n.d=-1;if(q[n.ax]<n.a0)n.d=1;n.g.rotation.y=n.ax=='z'?(n.d>0?0:PI):(n.d>0?PI/2:-PI/2);const s=Math.sin(tt*n.sp*5+n.ph)*.6;n.L[0].rotation.x=s;n.L[1].rotation.x=-s;n.A[0].rotation.x=-s;n.A[1].rotation.x=s});
+ if(NPCON.on)NPCON.tick((Date.now()+((window.MP&&MP.off)||0))/1000);
  if(wxBusy>0){wxBusy-=dt;envT+=dt;if(envT>GP.envEvery||wxBusy<=0){env();envT=0}}
  TRF.forEach(t=>{const q=t.c.position;if(t.stun>0)t.stun-=dt;else q.z+=t.d*t.sp*dt;if(t.d<0&&q.z<t.zb)q.z=t.za;if(t.d>0&&q.z>t.za)q.z=t.zb;vehTraffic(dt,t)});
  HLS.forEach(l=>l.intensity=W.lamp*1.8);
@@ -1136,7 +1168,7 @@ const CARSPEC={
   snd:{cyl:8,wave:'sawtooth',pitch:0.80,lp:1000,grit:0.90,vol:1.20,turbo:1}}
 };
 const CAR_IDS=['chevette','voyage','civic','z370','r35','gtrn','m517','r8','lambo','divo','p206','a3'];
-const START_CASH=1000000;           // dinheiro inicial (mude aqui)
+const START_CASH=50000;            // dinheiro inicial (mude aqui)
 const SAVE_KEY='arrancada3d_save_v2';
 window.CARDATA=window.CARDATA||{};
 
@@ -3672,10 +3704,11 @@ let SHN=0;function showFill(){SHOW.forEach(s=>{if(s.done||!CARDATA[s.id])return;
 
 // ---------- economia ----------
 function prizeWin(et){
- const base=Math.max(2500,Math.round((9500-Math.max(0,et-6)*1300)/100)*100);
- const rec=SV.rec[SV.cur],bonus=(rec===undefined||et<rec)?3000:0;if(bonus)SV.rec[SV.cur]=et;
- SV.cash+=base+bonus;svSave();phCash();
- return '<br><span style="color:#7dffa3;font-size:26px">💰 +'+brl(base+bonus)+(bonus?' (recorde!)':'')+'</span>'}
+ // arrancada sozinho = R$ 1.000 fixos. Corrida contra jogador: o prêmio (5k/2k) vem do servidor ao final (multiplayer.js).
+ const rec=SV.rec[SV.cur],isRec=(rec===undefined||et<rec);if(isRec)SV.rec[SV.cur]=et;
+ if(window.MP&&MP.race){svSave();return ''}
+ const base=1000;SV.cash+=base;svSave();phCash();
+ return '<br><span style="color:#7dffa3;font-size:26px">💰 +'+brl(base)+(isRec?' (recorde!)':'')+'</span>'}
 function toast(t){const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function phCash(){const e=$('cash');if(e)e.textContent=brl(SV.cash);document.querySelectorAll('#phone .cash').forEach(x=>x.textContent=brl(SV.cash))}
 
@@ -3821,8 +3854,8 @@ function phHome(){PH.app=null;$('phApp').classList.remove('on');document.querySe
 // ---- perfis gráficos manuais (v4.15): Automático / Leve / Médio / Alto ----
 function gfxMenu(){const old=document.getElementById('gfxMod');if(old)old.remove();const d=document.createElement('div');d.id='gfxMod';
  const D={auto:'Escolhe sozinho pelo seu aparelho e ajusta durante o jogo',low:'Prioriza estabilidade: texturas leves, sombras menores, visão mais curta',mid:'Equilíbrio entre gráficos e FPS',high:'Máxima qualidade: texturas e sombras maiores, anti-serrilhado, visão longa'};
- d.innerHTML='<div class="gb"><b>🎨 Perfil gráfico</b><small>Atual: '+GFXN[GFX]+(GFX==='auto'?' → detectado '+GFXN[GP.tier]:'')+' · resolução interna '+GP.dpr.toFixed(2)+'x</small>'+['auto','low','mid','high'].map(k=>'<button data-g="'+k+'"'+(k===GFX?' class="on"':'')+'><b>'+GFXN[k]+'</b><span>'+D[k]+'</span></button>').join('')+'<button data-g="fps"><b>📊 Contador de FPS: '+(FPSON?'ligado':'desligado')+'</b><span>Toque para '+(FPSON?'ocultar':'mostrar')+'</span></button>'+'<button data-g="x" class="cl">Fechar</button><small>Trocar recarrega o jogo (conta e progresso ficam salvos). Em qualquer perfil o jogo ainda ajusta a resolução sozinho se o FPS cair.</small></div>';
- d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===d)d.remove();return}const g=b.dataset.g;if(g==='x'){d.remove();return}if(g==='fps'){if(FPSON){FPSON=0;try{localStorage.setItem('rpcc_fps','0')}catch(_){}fpsRender()}else fpsShow();d.remove();return}if(g!==GFX)gfxSet(g);else d.remove()});
+ d.innerHTML='<div class="gb"><b>🎨 Perfil gráfico</b><small>Atual: '+GFXN[GFX]+(GFX==='auto'?' → detectado '+GFXN[GP.tier]:'')+' · resolução interna '+GP.dpr.toFixed(2)+'x</small>'+['auto','low','mid','high'].map(k=>'<button data-g="'+k+'"'+(k===GFX?' class="on"':'')+'><b>'+GFXN[k]+'</b><span>'+D[k]+'</span></button>').join('')+'<button data-g="cap"><b>🎯 Limite de FPS: '+(FPSCAP?FPSCAP:'Livre')+(GP.autoCap&&!FPSCAP?' (auto 30)':'')+'</b><span>Toque para trocar: Livre → 60 → 30. Travar em 30 ou 60 deixa o jogo mais estável.</span></button>'+'<button data-g="fps"><b>📊 Contador de FPS: '+(FPSON?'ligado':'desligado')+'</b><span>Toque para '+(FPSON?'ocultar':'mostrar')+'</span></button>'+'<button data-g="x" class="cl">Fechar</button><small>Trocar recarrega o jogo (conta e progresso ficam salvos). Em qualquer perfil o jogo ainda ajusta a resolução sozinho se o FPS cair.</small></div>';
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===d)d.remove();return}const g=b.dataset.g;if(g==='x'){d.remove();return}if(g==='cap'){fpsCapSet(FPSCAP===0?60:FPSCAP===60?30:0);GP.autoCap=0;gfxMenu();return}if(g==='fps'){if(FPSON){FPSON=0;try{localStorage.setItem('rpcc_fps','0')}catch(_){}fpsRender()}else fpsShow();d.remove();return}if(g!==GFX)gfxSet(g);else d.remove()});
  document.body.appendChild(d)}
 function phOpenApp(k){
  if(k=='box'){phClose();toBoxIn();return}
@@ -4309,7 +4342,12 @@ document.body.appendChild(FPSE);fpsRender();
 function fpsTick(){if(!FPSON)return;FPSS.n++;const t=performance.now();if(t-FPSS.t>=500){FPSS.v=Math.round(FPSS.n*1000/(t-FPSS.t));FPSS.n=0;FPSS.t=t;
  const col=FPSS.v>=50?'#7dff8a':FPSS.v>=30?'#ffd23a':'#ff5a4a';FPSE.style.color=col;FPSE.textContent=FPSS.v+' FPS'+(GP&&GP.dpr?' · '+Math.round(GP.dpr*100)+'%':'')}}
 window.fpsShow=()=>{FPSON=1;try{localStorage.setItem('rpcc_fps','1')}catch(_){}fpsRender()};
-(function loop(n){requestAnimationFrame(loop);fpsTick();const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
+let FPSCAP=0,LASTR=0;try{FPSCAP=+localStorage.getItem('rpcc_fpscap')||0}catch(_){}
+function fpsCapSet(v){FPSCAP=v;try{localStorage.setItem('rpcc_fpscap',String(v))}catch(_){}}
+(function loop(n){requestAnimationFrame(loop);
+ // limitador de quadros (ritmo estável: 30 ou 60 certinho é mais suave do que oscilar entre 40 e 60)
+ const cp=FPSCAP||GP.autoCap||0;if(cp){if(n-LASTR<1000/cp-2.5)return;LASTR=n}
+ fpsTick();const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
  if(GP.shEvery>1){if((GP.fc=(GP.fc||0)+1)%GP.shEvery===0)R.shadowMap.needsUpdate=true}
  if(GP.adapt){GP.ema=GP.ema?GP.ema*.94+fr*.06:fr;if(++GP.n%45===0&&n-(GP.tc||0)>2500){
   // ajuste automático v4.12: baixa rápido, sobe devagar e NÃO fica oscilando (cada troca de resolução causa um engasgo): se subir e cair de novo em 20 s, o nível anterior vira o teto por 60 s
@@ -4317,11 +4355,13 @@ window.fpsShow=()=>{FPSON=1;try{localStorage.setItem('rpcc_fps','1')}catch(_){}f
   const lo=GP.ema>1/38,hi=GP.ema<1/52;let d=GP.dpr,ch=0;
   if(lo){if(d>GP.dprMin+.01){if(GP.up&&n-GP.up<20000){GP.cap=GP.upFrom;GP.tcap=n}d=Math.max(GP.dprMin,d-.15);ch=1}
    else if(GP.lvl<2){GP.lvl++;ch=2;if(GP.lvl===1){GP.shEvery=GP.sh0+1;R.shadowMap.autoUpdate=false}else sun.castShadow=false;console.log('[gpu] economia de sombra nível '+GP.lvl)}}
-  else if(hi){if(GP.lvl>0&&d>=cap-.01){GP.lvl--;ch=2;if(GP.lvl===1)sun.castShadow=true;else{GP.shEvery=GP.sh0;R.shadowMap.autoUpdate=GP.sh0<=1}console.log('[gpu] economia de sombra nível '+GP.lvl)}
-   else if(d<cap-.01){GP.upFrom=d;GP.up=n;d=Math.min(cap,d+.15);ch=1}}
+  else if(hi&&n-(GP.tc||0)>9000){if(GP.lvl>0&&d>=cap-.01){GP.lvl--;ch=2;if(GP.lvl===1)sun.castShadow=true;else{GP.shEvery=GP.sh0;R.shadowMap.autoUpdate=GP.sh0<=1}console.log('[gpu] economia de sombra nível '+GP.lvl)}
+   else if(d<cap-.01){GP.upFrom=d;GP.up=n;d=Math.min(cap,d+.1);ch=1}}
   if(ch){GP.tc=n;if(ch===1&&Math.abs(d-GP.dpr)>.01){GP.dpr=d;R.setPixelRatio(d);R.setSize(innerWidth,innerHeight);console.log('[gpu] resolução '+d.toFixed(2)+'x (ema '+(GP.ema*1000).toFixed(1)+' ms)')}}}}
  R.render(S,C)})(last);
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
+setInterval(()=>{// aparelho fraco: já no nível mínimo e ainda abaixo de ~38 FPS por 20 s -> trava em 30 FPS (mais suave que oscilar)
+ if(!GP.adapt||FPSCAP||GP.autoCap||document.hidden)return;if(GP.lvl>=2&&GP.dpr<=GP.dprMin+.01&&GP.ema>1/38&&GP.ema<1/18){GP.lowT=(GP.lowT||0)+1;if(GP.lowT>=10){GP.autoCap=30;try{toast('⚙ Aparelho no limite: travado em 30 FPS para ficar estável')}catch(_){}}}else GP.lowT=0},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;GP.tc=performance.now();last=performance.now()}}); // voltar do app/aba não conta como 'jogo lento'
 </script><script src="config.js"></script><script src="multiplayer.js"></script><script src="atualizacoes.js"></script>
 <script>
@@ -4451,24 +4491,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
   const tl=T.map(x=>'<div class="tx">'+new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+({in:'recebeu',out:'doou',gen:'gerou',cv:'trocou por R$'}[x.k]||x.k)+' '+nf(x.v)+' 🪙'+(x.w?' · '+esc(x.w):'')+'</div>').join('');
   open('<h2>🪙 Moedas</h2><div class="bal">'+nf(b)+' 🪙</div><div class="tiny">'+(CEO?'👑 [CEO] — você pode gerar moedas ilimitadas e doar sem gastar saldo.':'Receba moedas de outros jogadores e troque por dinheiro do jogo.')+'</div>'+
   '<div class="cn"><label style="margin-top:0">Trocar moedas por R$ (1 🪙 = R$ '+nf(RATE)+')</label><div class="row"><input type="number" id="cvQ" min="1" step="1" placeholder="quantas moedas"><button class="b" id="cvGo">Trocar</button></div></div>'+
-  '<div class="cn"><label style="margin-top:0">Doar moedas</label>'+(us.length?'<select id="dnTo">'+us.map(x=>'<option value="'+esc(x.email)+'">'+esc(x.nome)+'</option>').join('')+'</select><div class="row"><input type="number" id="dnQ" min="1" step="1" placeholder="quantidade"><button class="b" id="dnGo">Enviar</button></div>':'<div class="tiny">Nenhum outro jogador cadastrado neste aparelho.</div>')+'<div class="tiny" style="margin-top:6px">As doações valem entre contas criadas neste mesmo aparelho/navegador (o jogo ainda não tem servidor online).</div></div>'+
-  (CEO?'<div class="cn"><label style="margin-top:0">👑 Gerar moedas na minha conta</label><div class="row"><input type="number" id="gnQ" min="1" step="1" placeholder="quantidade"><button class="b" id="gnGo">Gerar</button></div></div>':(u.nome.toLowerCase()==CEO_N?'<div class="cn"><div class="row" style="margin-top:0"><button class="b" id="ckGo">🔑 Ativar cargo CEO</button></div></div>':''))+
+  (u.online?((CEO||(window.MP&&MP.role==='ceo'))?'<div class="cn"><label style="margin-top:0">👑 Doar moedas a um jogador (servidor)</label><input type="text" id="gvN" maxlength="16" autocomplete="off" autocapitalize="off" placeholder="Nick do jogador" style="width:100%;margin-bottom:6px"><div class="row"><input type="number" id="gvQ" min="1" step="1" placeholder="quantidade"><button class="b" id="gvGo">Doar</button></div><div class="tiny" style="margin-top:6px">Funciona para qualquer conta online, mesmo desconectada. Pede confirmação.</div></div>':'<div class="cn"><div class="tiny">Contas online: o saldo de moedas fica no servidor e só o CEO distribui.</div></div>'):'<div class="cn"><label style="margin-top:0">Doar moedas</label>'+(us.length?'<select id="dnTo">'+us.map(x=>'<option value="'+esc(x.email)+'">'+esc(x.nome)+'</option>').join('')+'</select><div class="row"><input type="number" id="dnQ" min="1" step="1" placeholder="quantidade"><button class="b" id="dnGo">Enviar</button></div>':'<div class="tiny">Nenhum outro jogador cadastrado neste aparelho.</div>')+'<div class="tiny" style="margin-top:6px">As doações valem entre contas criadas neste mesmo aparelho/navegador (o jogo ainda não tem servidor online).</div></div>')+
+  ((CEO||(u.online&&window.MP&&MP.role==='ceo'))?'<div class="cn"><label style="margin-top:0">👑 Gerar moedas na minha conta</label><div class="row"><input type="number" id="gnQ" min="1" step="1" placeholder="quantidade"><button class="b" id="gnGo">Gerar</button></div></div>':(u.nome.toLowerCase()==CEO_N?'<div class="cn"><div class="row" style="margin-top:0"><button class="b" id="ckGo">🔑 Ativar cargo CEO</button></div></div>':''))+
   (tl?'<label>Últimas movimentações</label>'+tl:'')+'<div class="err '+(ok?'ok':'')+'" id="cnE">'+(msg||'')+'</div><div class="row"><button class="b s" id="cnC">Fechar</button></div>');
   $('cnC').onclick=close;const q=id=>Math.floor(+($(id).value||0)),bad=m=>{$('cnE').className='err';$('cnE').textContent=m};
-  $('cvGo').onclick=()=>{const n=q('cvQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(n>bal(u.email))return bad('Saldo de moedas insuficiente.');if(typeof SV=='undefined')return bad('Jogo ainda carregando.');
+  $('cvGo').onclick=()=>{const n=q('cvQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(u.online){if(!window.MP||!MP.on||!MP.coinSpend)return bad('Conecte-se ao servidor para trocar moedas.');MP.coinSpend(n).then(r=>{if(!r.ok)return bad(r.err||'Não foi possível trocar');SV.cash+=n*RATE;try{svSave();phCash()}catch(_){}tx(u.email,'cv',n,'+R$ '+nf(n*RATE));paint();say('💰 +R$ '+nf(n*RATE)+' (trocou '+nf(n)+' moedas)');viewCoins('Troca feita: +R$ '+nf(n*RATE),1)}).catch(e=>bad(e.message));return}
+   if(n>bal(u.email))return bad('Saldo de moedas insuficiente.');if(typeof SV=='undefined')return bad('Jogo ainda carregando.');
    if(!setBal(u.email,bal(u.email)-n))return bad('Não foi possível salvar.');SV.cash+=n*RATE;try{svSave();phCash()}catch(_){}tx(u.email,'cv',n,'+R$ '+nf(n*RATE));paint();say('💰 +R$ '+nf(n*RATE)+' (trocou '+nf(n)+' moedas)');viewCoins('Troca feita: +R$ '+nf(n*RATE),1)};
   if($('dnGo'))$('dnGo').onclick=()=>{const n=q('dnQ'),to=$('dnTo').value,r=rd(KU,{})[to];if(!r)return bad('Jogador não encontrado.');if(!(n>=1)||n>MAXQ)return bad('Digite uma quantidade válida.');
    if(!CEO&&n>bal(u.email))return bad('Saldo de moedas insuficiente.');
    if(!CEO&&!setBal(u.email,bal(u.email)-n))return bad('Não foi possível salvar.');
    const ib=rd(KI,{});(ib[to]=ib[to]||[]).push({de:DN(u),v:n,t:Date.now()});if(!wr(KI,ib)){if(!CEO)setBal(u.email,bal(u.email)+n);return bad('Não foi possível salvar.')}
    tx(u.email,'out',n,r.nome);paint();viewCoins('Enviado: '+nf(n)+' 🪙 para '+r.nome+'.',1)};
-  if($('gnGo'))$('gnGo').onclick=async()=>{if(!(await ceoCheck(u))){paint();return bad('Apenas o CEO pode gerar moedas.')}const n=q('gnQ');if(!(n>=1)||n>1e12)return bad('Digite uma quantidade válida.');
+  if($('gvGo'))$('gvGo').onclick=async()=>{const nk=($('gvN').value||'').trim(),qq=q('gvQ');if(!nk)return bad('Digite o nick do jogador.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gvGo').disabled=true;const r=await MP.coinGive(nk,qq);$('gvGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m)};
+  if($('gnGo'))$('gnGo').onclick=async()=>{if(u.online){const n=q('gnQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gnGo').disabled=true;const r=await MP.coinGive(u.nome,n);$('gnGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m);return}
+  if(!(await ceoCheck(u))){paint();return bad('Apenas o CEO pode gerar moedas.')}const n=q('gnQ');if(!(n>=1)||n>1e12)return bad('Digite uma quantidade válida.');
    if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();viewCoins('Geradas '+nf(n)+' 🪙',1)};
   if($('ckGo'))$('ckGo').onclick=()=>viewCeoKey()}
  $('lchCoin').onclick=()=>viewCoins();
- const COINS={login(u){CUR=u;ceoCheck(u).then(ok=>{paint();takeInbox(u);paint();let asked=0;try{asked=sessionStorage.getItem('rpcc_ceo_asked')}catch(_){}
+ const COINS={login(u){CUR=u;if(u.online&&window.MP&&MP.coins!==undefined&&MP.coins!==null)setBal(u.email,MP.coins);ceoCheck(u).then(ok=>{paint();takeInbox(u);paint();let asked=0;try{asked=sessionStorage.getItem('rpcc_ceo_asked')}catch(_){}
    if(!ok&&u.nome.toLowerCase()==CEO_N&&!asked){try{sessionStorage.setItem('rpcc_ceo_asked','1')}catch(_){}setTimeout(()=>viewCeoKey(),700)}})},logout(){CUR=null;CEO=false}};
- window.RPCOINS={get ceo(){return CEO}};
+ window.RPCOINS={get ceo(){return CEO},set(v){if(CUR&&CUR.online){setBal(CUR.email,v);paint()}}};
  // sessão salva
  try{const k=rd(KS,null)||(sessionStorage.getItem(KS)?{email:sessionStorage.getItem(KS)}:null);
   if(k){const u=rd(KU,{})[k.email];if(u)enter(u,!!rd(KS,null))}}catch(_){}

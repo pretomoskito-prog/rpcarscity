@@ -14,7 +14,9 @@ function mpModal(o){return new Promise(res=>{const d=document.createElement('div
  const i=()=>d.querySelector('#mpmI'),done=v=>{d.remove();res(v)};document.body.appendChild(d);
  d.querySelector('#mpmN').onclick=()=>done(o.input?null:false);d.querySelector('#mpmY').onclick=()=>done(o.input?(i().value||'').trim():true);
  ['keydown','keyup','keypress'].forEach(ev=>d.addEventListener(ev,e=>{e.stopPropagation();if(ev=='keydown'&&e.key=='Enter'&&o.input)done((i().value||'').trim())}));if(o.input)setTimeout(()=>i().focus(),60)})}
-function ui(){if(typeof PH!=='undefined'&&PH.open&&PH.app=='online'){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;phRefresh()}chatPaint()}
+// não redesenha o app Online enquanto a pessoa está tocando/digitando num campo (antes o campo "sumia" e o teclado fechava)
+document.addEventListener('pointerdown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))MP.tt=Date.now()},true);document.addEventListener('input',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))MP.tt=Date.now()},true);
+function ui(){if(typeof PH!=='undefined'&&PH.open&&PH.app=='online'){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(Date.now()-(MP.tt||0)<8000)return;phRefresh()}chatPaint()}
 // ---------- conta + salvamento no servidor ----------
 // Render grátis "dorme": o 1º acesso pode levar ~1 min. Acorda o servidor antes do login e mostra o aviso.
 async function wake(st){const t0=Date.now();let first=true;
@@ -72,7 +74,7 @@ function onMsg(m){switch(m.t){
  case 'on':if(MP.players[m.id])MP.players[m.id].on=1;ui();break;
  case 'car':if(MP.players[m.id])MP.players[m.id].car=m.car;break;
  case 'sn':onSnap(m);break;
- case 'pong':{const now=Date.now(),rtt=now-m.c;MP.rtt=MP.rtt?MP.rtt*.7+rtt*.3:rtt;MP.off=m.s-(m.c+rtt/2);if(MP.ns&&window.NPCON&&!NPCON.on)NPCON.build(MP.ns);ui();break}
+ case 'pong':{const now=Date.now(),rtt=now-m.c;MP.rtt=MP.rtt?MP.rtt*.7+rtt*.3:rtt;MP.off=m.s-(m.c+rtt/2);ui();break}
  case 'chat':MP.log.push({n:m.nome,m:m.m,me:m.id==MP.me,dm:m.dm});if(MP.log.length>60)MP.log.shift();if(!CH.open)MP.unread++;chatPaint();flash(m);break;
  case 'erro':if(m.m=='auth'){logoutOnline(true)}else toast('⚠️ '+m.m);break;
  case 'kick':kicked=1;MP.state='desconectado';MP.err=m.m;toast('⚠️ '+m.m);clearRemote();ui();break;
@@ -124,6 +126,7 @@ function remoteTick(dt){if(!RM.size)return;const now=performance.now(),list=[];
    const P=r.pg,av=Math.abs(r.tv),run=av>3.4;r.fph+=av*dt*(run?1.9:2.7);r.fsw+=((av>.25?(run?1:.6):0)-r.fsw)*(1-Math.exp(-10*dt));const sw=Math.sin(r.fph)*r.fsw;
    P.g.visible=true;P.g.position.set(r.px,r.py,r.pz);P.g.rotation.y=r.ph;P.g.rotation.x+=((run?-.12:0)-P.g.rotation.x)*(1-Math.exp(-8*dt));
    P.L[0].rotation.x=sw;P.L[1].rotation.x=-sw;P.A[0].rotation.x=-sw*(run?1.3:1);P.A[1].rotation.x=sw*(run?1.3:1);
+   if(!P.xl){if(typeof PEDX!=='undefined'&&PEDX.ok)pedClone(P,r.tag);else if(typeof pedGLB==='function')pedGLB()}if(P.X)pedDrive(P,dt,Math.abs(r.fsw),r.fph,run?1:0);
    list.push([Math.hypot(r.px-car.position.x,r.pz-car.position.z),r]);continue}
   if(r.pg&&r.pg.g.visible){r.pg.g.visible=false;if(r.tag.parent!==r.g){r.g.add(r.tag);r.tag.position.y=2.6}}
   r.cx=r.px;r.cy=r.py;r.cz=r.pz;r.ch=r.ph;// guarda onde o carro está, para deixá-lo estacionado se o jogador descer
@@ -187,6 +190,10 @@ const stripTag=n=>String(n||'').replace(/^\[\w+\]\s*/,'').toLowerCase();
 function admKeyOf(n){const m=LS('rpcc_admkeys')||{};if(m[n])return m[n];if(n=='moskitao'){try{const c=JSON.parse(localStorage.getItem('rpcc_ceo_v1')||'{}');return c['moskitao@online.rpcc']||Object.values(c)[0]||''}catch(e){}}return ''}
 async function admAuto(){const n=SEL?stripTag(SEL.nome):'';if(n!='moskitao'&&n!='mrduck')return;const k=admKeyOf(n);if(k)admLogin(k,1)}
 async function admLogin(k,silent){try{const r=await admReq({a:'auth',key:k});if(r.ok){MP.role=r.role;const m=LS('rpcc_admkeys')||{};m[stripTag(SEL.nome)]=k;LS('rpcc_admkeys',m);MP.admMsg='✅ Cargo ativo: '+r.role.toUpperCase();if(!silent)toast('✅ Cargo ativado')}else MP.admMsg='⚠ '+(r.m||'Falha')}catch(e){MP.admMsg='⚠ '+e.message}ui()}
+MP.coinGive=async(nome,n)=>{try{if(!MP.on)return{ok:0,m:'Sem conexão com o servidor'};if(!Number.isInteger(n)||n<1||n>1e9)return{ok:0,m:'Quantidade inválida (inteiro de 1 a 1.000.000.000)'};
+ if(MP.role!=='ceo'){const k=admKeyOf('moskitao');if(k)await admLogin(k,1);if(MP.role!=='ceo')return{ok:0,m:'Cargo CEO não ativo (entre com a conta Moskitao e digite a chave)'}}
+ if(!await mpModal({text:'🪙 Adicionar '+n.toLocaleString('pt-BR')+' moedas para "'+nome+'"?',ok:'DOAR'}))return{ok:0,m:'Cancelado'};
+ const r=await admReq({a:'coins',op:'add',nome,n,cf:1});return r.a=='coins'?{ok:1,m:'✅ '+r.m+' (saldo '+r.v.toLocaleString('pt-BR')+')'}:{ok:0,m:r.m}}catch(e){return{ok:0,m:e.message}}};
 function tpBox(por){let n=0;const go=()=>{if(typeof st!=='undefined'&&(st=='run'||MP.race)&&n++<40){setTimeout(go,1500);return}
   if(typeof toBoxIn==='function'){if(typeof st!=='undefined'&&st=='run')return;toBoxIn();toast('🛡️ '+(por||'Staff')+' levou você para o box')}};go()}
 async function admAct(a,id){const D=PH.srv=PH.srv||{},nome=(D.admN||'').trim();
@@ -238,7 +245,7 @@ window.phOnline=function(){const D=PH.srv=PH.srv||{},s=MP.state;
     '<button class="btn s" data-act="mpchat" style="margin-top:6px">💬 Abrir chat</button></div>'}
   if(/^(moskitao|mrduck)$/.test(stripTag(SEL.nome)))h+=admCard(D)}
  return h+'</div>'};
-window.MPact=async function(a,id){const D=PH.srv=PH.srv||{};
+window.MPact=async function(a,id){const D=PH.srv=PH.srv||{};MP.tt=0;
  try{
   if(a=='mpin'||a=='mpreg'){MP.err='';if(D.mpS!==undefined)LS('rpcc_srv',String(D.mpS).trim().replace(/\/+$/,''));kicked=0;await auth(a=='mpin'?'login':'register',(D.mpN||'').trim(),D.mpP||'')}
   else if(a=='mpout'){logoutOnline();toast('Modo local ativado')}

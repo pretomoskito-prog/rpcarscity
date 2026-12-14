@@ -20,6 +20,12 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
+
 /**
  * Arrancada 3D - RPcarsCity (Android).
  * O jogo fica DENTRO do APK (assets/www) e abre numa WebView em tela cheia, sem navegador e sem barra de endereço.
@@ -94,7 +100,41 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Bridge(), "RPCCApp");
         web.loadUrl(START);
+    }
+
+    /** Ponte para o jogo verificar atualização (sem CORS): só baixa texto de https://rpcarscity.vercel.app/ */
+    private class Bridge {
+        @android.webkit.JavascriptInterface
+        public void get(final String id, final String url) {
+            new Thread(() -> {
+                String out = "";
+                try {
+                    if (url != null && url.startsWith("https://rpcarscity.vercel.app/")) {
+                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setConnectTimeout(8000);
+                        c.setReadTimeout(10000);
+                        c.setUseCaches(false);
+                        c.setRequestProperty("Cache-Control", "no-cache");
+                        if (c.getResponseCode() == 200) {
+                            InputStream in = c.getInputStream();
+                            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                            byte[] buf = new byte[8192];
+                            int n, tot = 0;
+                            while ((n = in.read(buf)) > 0 && tot < 600000) { bo.write(buf, 0, n); tot += n; }
+                            in.close();
+                            out = bo.toString("UTF-8");
+                        }
+                        c.disconnect();
+                    }
+                } catch (Exception ignored) { }
+                final String r = out;
+                runOnUiThread(() -> {
+                    if (web != null) web.evaluateJavascript("window.__rpccGet&&window.__rpccGet(" + JSONObject.quote(id) + "," + JSONObject.quote(r) + ")", null);
+                });
+            }).start();
+        }
     }
 
     private void immersive() {
