@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -12,11 +11,9 @@
 <meta property="og:title" content="Baixar Arrancada 3D para Android">
 <meta property="og:description" content="Instalador APK oficial do RPcarsCity.">
 <meta property="og:image" content="/img/ref-carros.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
-
 <style>
 .dlw{max-width:980px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 60px}
 .dlh{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:center;background:linear-gradient(160deg,#17102a,#0b0813);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 0 0 1px #a93bff22,0 20px 60px #a93bff1f}
@@ -32,8 +29,7 @@
 .meta div{background:#ffffff08;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .meta small{display:block;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-size:12px}
 .meta b{font-size:18px;overflow-wrap:anywhere}
-.sec,.sec li,.sec p,.sec ul{text-transform:none;letter-spacing:0}
-.sec li,.sec p{font-size:17px;font-weight:500}
+.sec,.sec li,.sec p,.sec ul{text-transform:none;letter-spacing:0}.sec li,.sec p{font-size:17px;font-weight:500}
 .dlb{width:100%;font-size:22px;padding:18px 20px}
 .dlb[aria-disabled=true]{opacity:.5;pointer-events:none;filter:grayscale(.6)}
 .alert{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid;font-weight:600}
@@ -46,215 +42,98 @@
 .sec ol li{counter-increment:s;display:flex;gap:12px;margin:10px 0;align-items:flex-start}
 .sec ol li:before{content:counter(s);flex:0 0 30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--pur2),var(--pur));display:grid;place-items:center;font-weight:700}
 .sec ul{margin:6px 0 0;padding-left:20px}
-.hist{display:grid;gap:8px}
-.hist div{display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.hist{display:grid;gap:8px}.hist div{display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
 .back{display:inline-block;margin:6px 0 16px;text-decoration:none;font-weight:700}
 .hash{font:13px/1.4 ui-monospace,Consolas,monospace;background:#0b0813;border:1px solid var(--line);border-radius:8px;padding:8px 10px;word-break:break-all;margin-top:8px}
-@media(max-width:760px){
-  .dlh{grid-template-columns:1fr;padding:18px}
-  .dlh .cap{order:-1}
-  .meta{grid-template-columns:1fr 1fr}
-}
+@media(max-width:760px){.dlh{grid-template-columns:1fr;padding:18px}.dlh .cap{order:-1}.meta{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-
 <body>
 <header class="top">
   <a class="brand" href="/"><img src="/img/logo.png" alt="RPcarsCity"></a>
-  <nav class="tabs">
-    <a href="/">Início</a>
-    <a href="/#baixar">Baixar</a>
-    <a class="on" href="/download/android">Android</a>
-  </nav>
+  <nav class="tabs"><a href="/">Início</a><a href="/#baixar">Baixar</a><a class="on" href="/download/android">Android</a></nav>
 </header>
-
 <main class="dlw">
   <a class="back" href="/#baixar">← Voltar ao site</a>
-
   <section class="dlh" id="hero">
     <div>
       <img class="lg" src="/img/logo.png" alt="RPcarsCity">
       <h1>Arrancada 3D<br><span style="color:var(--neon)">RPcarsCity</span></h1>
       <p class="sub">Versão para Android — instalador APK oficial</p>
-
       <span class="badge wait" id="stBadge">⏳ Carregando…</span>
-
       <div class="meta">
         <div><small>Versão</small><b id="mVer">—</b></div>
         <div><small>Tamanho do APK</small><b id="mSize">—</b></div>
         <div><small>Atualizado em</small><b id="mDate">—</b></div>
         <div><small>Requer</small><b id="mReq">—</b></div>
       </div>
-
-      <a class="btn dl dlb" id="dlBtn" href="#" aria-disabled="true" rel="noopener noreferrer">⬇ BAIXAR APK</a>
+      <a class="btn dl dlb" id="dlBtn" href="#" aria-disabled="true" rel="noopener noreferrer">⬇ BAIXAR PARA ANDROID</a>
       <div id="dlMsg"></div>
     </div>
-
-    <div class="cap">
-      <img src="/img/ref-carros.jpg" alt="Arrancada 3D — RPcarsCity" width="800" height="500">
-    </div>
+    <div class="cap"><img src="/img/ref-carros.jpg" alt="Arrancada 3D — RPcarsCity" width="800" height="500"></div>
   </section>
 
   <div id="upd" class="alert up" hidden></div>
-
-  <div id="iosNote" class="alert wt" hidden>
-    📱 O arquivo APK só instala em aparelhos <b>Android</b>. No iPhone/iPad, volte ao site e use <b>Adicionar à Tela de Início</b> pelo Safari.
-  </div>
-
-  <div id="pcNote" class="alert wt" hidden>
-    💻 Você está no computador: abra esta página no <b>celular Android</b> para baixar e instalar, ou baixe aqui e transfira o arquivo para o celular.
-  </div>
+  <div id="iosNote" class="alert wt" hidden>📱 O arquivo APK só instala em aparelhos <b>Android</b>. No iPhone/iPad, volte ao site e use <b>Adicionar à Tela de Início</b> pelo Safari.</div>
+  <div id="pcNote" class="alert wt" hidden>💻 Você está no computador: abra esta página no <b>celular Android</b> para baixar e instalar, ou baixe aqui e transfira o arquivo para o celular.</div>
 
   <section class="sec" id="como">
     <h2>Como instalar</h2>
     <ol>
-      <li><div>Toque em <b>BAIXAR APK</b>. O MEGA abre em outra aba — toque em <b>Baixar</b> (ou “Download”) no MEGA.</div></li>
+      <li><div>Toque em <b>BAIXAR PARA ANDROID</b>. O MEGA abre em outra aba — toque em <b>Baixar</b> (ou “Download”) no MEGA.</div></li>
       <li><div>Aguarde terminar. O arquivo <code>.apk</code> fica na pasta <b>Downloads</b> do celular.</div></li>
       <li><div>Abra o arquivo (pelas notificações do navegador ou pelo app <b>Arquivos</b>).</div></li>
       <li><div>Se o Android avisar “instalação bloqueada”, toque em <b>Configurações</b> e ative <b>Permitir desta fonte</b> para o navegador que você usou. Volte e toque em <b>Instalar</b>.</div></li>
       <li><div>Pronto: abra <b>Arrancada 3D</b> pelo ícone na tela inicial.</div></li>
     </ol>
-
     <ul>
       <li>O instalador só pede a autorização de instalação de apps; o jogo não precisa de permissões extras para funcionar.</li>
       <li>Baixe somente por esta página oficial. Desconfie de APKs de outros sites.</li>
       <li>Para jogar online é preciso internet; o modo local funciona offline.</li>
     </ul>
-
-    <div id="hashBox" hidden>
-      <b>Conferir integridade (SHA-256):</b>
-      <div class="hash" id="hashV"></div>
-    </div>
+    <div id="hashBox" hidden><b>Conferir integridade (SHA-256):</b><div class="hash" id="hashV"></div></div>
   </section>
 
-  <section class="sec" id="novidades" hidden>
-    <h2>Novidades desta versão</h2>
-    <ul id="novL"></ul>
-  </section>
-
-  <section class="sec" id="histS" hidden>
-    <h2>Versões anteriores</h2>
-    <div class="hist" id="histL"></div>
-  </section>
-
-  <section class="sec">
-    <h2>Prefere não instalar o APK?</h2>
-    <p style="margin:0">Você também pode instalar o jogo direto pelo navegador (aplicativo web, sem APK): <a href="/#baixar">veja as opções no site</a>.</p>
-  </section>
+  <section class="sec" id="novidades" hidden><h2>Novidades desta versão</h2><ul id="novL"></ul></section>
+  <section class="sec" id="histS" hidden><h2>Versões anteriores</h2><div class="hist" id="histL"></div></section>
+  <section class="sec"><h2>Prefere não instalar o APK?</h2><p style="margin:0">Você também pode instalar o jogo direto pelo navegador (aplicativo web, sem APK): <a href="/#baixar">veja as opções no site</a>.</p></section>
 </main>
-
 <footer class="foot"><p>© RPcarsCity · Arrancada 3D</p></footer>
-
 <script src="/js/android-config.js"></script>
 <script>
 (function(){
 'use strict';
-
 var C=window.RPCC_ANDROID||{},$=function(i){return document.getElementById(i)};
 var MEGA=/^https:\/\/(www\.)?mega\.(nz|io|co\.nz)\/(file\/|folder\/|#!|#F!)/i;
-var ua=navigator.userAgent||'';
-var isIos=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-var isAnd=/Android/i.test(ua);
-
-function esc(s){
-  return String(s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-  });
-}
-
-function ls(k,v){
-  try{
-    if(v===undefined)return localStorage.getItem(k);
-    localStorage.setItem(k,v);
-  }catch(e){return null;}
-}
-
-var url=String(C.megaUrl||'').trim();
-var temUrl=!!url;
-var urlOk=MEGA.test(url);
-var ver=String(C.versao||'').trim();
+var ua=navigator.userAgent||'',isIos=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),isAnd=/Android/i.test(ua);
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var url=String(C.megaUrl||'').trim(),temUrl=!!url,urlOk=MEGA.test(url),ver=String(C.versao||'').trim();
 var pronto=urlOk&&!!ver;
-
 $('mVer').textContent=ver?('v'+ver):'a definir';
 $('mSize').textContent=C.tamanho||'a definir';
 $('mDate').textContent=C.data||'—';
 $('mReq').textContent=C.androidMinimo||'Android';
-
-var b=$('stBadge');
-var btn=$('dlBtn');
-var msg=$('dlMsg');
-
+var b=$('stBadge'),btn=$('dlBtn'),msg=$('dlMsg');
 if(pronto){
-  b.className='badge ok';
-  b.textContent='✔ RPcarsCity Android v'+ver;
-  btn.href=url;
-  btn.target='_blank';
-  btn.removeAttribute('aria-disabled');
-  btn.addEventListener('click',function(){
-    ls('rpcc_apk_seen',ver);
-  });
+  b.className='badge ok';b.textContent='✔ RPcarsCity Android v'+ver;
+  btn.href=url;btn.target='_blank';btn.removeAttribute('aria-disabled');
+  btn.addEventListener('click',function(){ls('rpcc_apk_seen',ver)});
 }else{
-  b.className='badge wait';
-  b.textContent='⏳ APK em preparação';
-  btn.textContent='⬇ DOWNLOAD EM BREVE';
-  btn.setAttribute('aria-disabled','true');
-  btn.addEventListener('click',function(e){
-    e.preventDefault();
-  });
-
-  if(temUrl&&!urlOk){
-    msg.innerHTML='<div class="alert er">⚠ O link configurado não é um link público válido do MEGA. Corrija <code>megaUrl</code> em <code>js/android-config.js</code>.</div>';
-  }else if(urlOk&&!ver){
-    msg.innerHTML='<div class="alert er">⚠ Falta informar a versão (<code>versao</code>) em <code>js/android-config.js</code>.</div>';
-  }else{
-    msg.innerHTML='<div class="alert wt">O instalador Android (APK) ainda está sendo preparado e será liberado aqui em breve. Enquanto isso, você pode <a href="/#baixar">instalar o jogo como aplicativo pelo navegador</a>.</div>';
-  }
+  b.className='badge wait';b.textContent='⏳ APK em preparação';
+  btn.textContent='⬇ DOWNLOAD EM BREVE';btn.setAttribute('aria-disabled','true');btn.addEventListener('click',function(e){e.preventDefault()});
+  if(temUrl&&!urlOk)msg.innerHTML='<div class="alert er">⚠ O link configurado não é um link público válido do MEGA. Corrija <code>megaUrl</code> em <code>js/android-config.js</code>.</div>';
+  else if(urlOk&&!ver)msg.innerHTML='<div class="alert er">⚠ Falta informar a versão (<code>versao</code>) em <code>js/android-config.js</code>.</div>';
+  else msg.innerHTML='<div class="alert wt">O instalador Android (APK) ainda está sendo preparado e será liberado aqui em breve. Enquanto isso, você pode <a href="/#baixar">instalar o jogo como aplicativo pelo navegador</a>.</div>';
 }
-
-if(C.sha256){
-  $('hashBox').hidden=false;
-  $('hashV').textContent=C.sha256;
-}
-
-if(C.novidades&&C.novidades.length){
-  $('novidades').hidden=false;
-  $('novL').innerHTML=C.novidades.map(function(n){
-    return '<li>'+esc(n)+'</li>';
-  }).join('');
-}
-
-if(C.historico&&C.historico.length){
-  $('histS').hidden=false;
-  $('histL').innerHTML=C.historico.map(function(h){
-    return '<div><b>v'+esc(h.versao||'')+'</b><span style="color:var(--mut)">'+esc(h.data||'')+'</span><span>'+esc(h.nota||'')+'</span></div>';
-  }).join('');
-}
-
-var q=new URLSearchParams(location.search).get('v');
-var seen=q||ls('rpcc_apk_seen');
-
-function cmp(a,b){
-  a=String(a).split('.');
-  b=String(b).split('.');
-  for(var i=0;i<Math.max(a.length,b.length);i++){
-    var x=+a[i]||0;
-    var y=+b[i]||0;
-    if(x!==y)return x<y?-1:1;
-  }
-  return 0;
-}
-
-if(pronto&&seen&&cmp(seen,ver)<0){
-  var u=$('upd');
-  u.hidden=false;
-  u.innerHTML='🔔 <b>Nova versão disponível: v'+esc(ver)+'.</b> Sua versão atual: v'+esc(seen)+'. Baixe a nova e instale por cima — seu progresso é mantido.';
-}
-
-if(isIos){
-  $('iosNote').hidden=false;
-}else if(!isAnd){
-  $('pcNote').hidden=false;
-}
+if(C.sha256){$('hashBox').hidden=false;$('hashV').textContent=C.sha256}
+if(C.novidades&&C.novidades.length){$('novidades').hidden=false;$('novL').innerHTML=C.novidades.map(function(n){return'<li>'+esc(n)+'</li>'}).join('')}
+if(C.historico&&C.historico.length){$('histS').hidden=false;$('histL').innerHTML=C.historico.map(function(h){return'<div><b>v'+esc(h.versao||'')+'</b><span style="color:var(--mut)">'+esc(h.data||'')+'</span><span>'+esc(h.nota||'')+'</span></div>'}).join('')}
+// aviso de atualização: versão informada pelo app (?v=1.0) ou a última baixada neste aparelho
+var q=new URLSearchParams(location.search).get('v'),seen=q||ls('rpcc_apk_seen');
+function cmp(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x<y?-1:1}return 0}
+if(pronto&&seen&&cmp(seen,ver)<0){var u=$('upd');u.hidden=false;u.innerHTML='🔔 <b>Nova versão disponível: v'+esc(ver)+'.</b> Sua versão atual: v'+esc(seen)+'. Baixe a nova e instale por cima — seu progresso é mantido.'}
+if(isIos)$('iosNote').hidden=false;else if(!isAnd)$('pcNote').hidden=false;
 })();
 </script>
 </body>
