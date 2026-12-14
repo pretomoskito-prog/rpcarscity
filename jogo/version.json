@@ -1,18 +1,18 @@
 {
- "version": "4.18",
+ "version": "4.19",
  "date": "2026-12-14",
- "notes": "luzes, freio de mao, abastecer, ios",
+ "notes": "menos memoria no celular",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4078001,
-   "h": "2fb10fe81814c1c3e4b0be436cc663ad1c215a11069060f3cc34c67ba2731728"
+   "s": 4078833,
+   "h": "e592ed9f237e92135824320a513038d37fe5519f5fc563beca3eb24cf6007e21"
   },
   {
    "p": "atualizacoes.js",
-   "s": 21975,
-   "h": "4cb799859b7b3370434e8d73da4075485a5a00df423f6d676f3c3358a8edac34"
+   "s": 22429,
+   "h": "8b8229d38b3c2cd63890a7c3439542ef815b866b8c59b50c89c68606a05e56f2"
   },
   {
    "p": "carros/GLTFLoader.js",
