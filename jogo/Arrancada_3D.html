@@ -300,7 +300,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.17";
+window.APP_VER="4.18";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -392,7 +392,15 @@ if(IS_MOB){const TXR=/Pressione [UB] |tecla [UB] dentro|[FT] — |— F |aperte 
 let GP=null; // perfil de GPU (definido logo após criar o renderizador)
 const MCAP=m=>(GP&&GP.envOK===false&&m&&m.isMeshStandardMaterial&&m.metalness>.12)?(m.metalness=.12):m&&m.metalness; // GPU sem mapa de reflexo (PMREM): metal sem ambiente fica preto, então limita o metal só nesses aparelhos
 // perfil gráfico escolhido pelo jogador: auto | low (LEVE) | mid (MÉDIO) | high (ALTO). #tier=... na URL tem prioridade.
-const GFX=(()=>{try{const v=localStorage.getItem('rpcc_gfx');return /^(low|mid|high)$/.test(v)?v:'auto'}catch(e){return'auto'}})();
+// proteção contra reinício por falta de memória (iOS/Android matam a página): se o jogo cair 2x seguidas sem fechar normalmente, baixa os gráficos sozinho
+const CRASHG=(()=>{if(!IS_MOB)return 0;try{const L=localStorage,now=Date.now();let n=+L.getItem('rpcc_crash')||0;const r=+L.getItem('rpcc_run')||0;
+ if(r&&now-r<900000)n=Math.min(5,n+1);else if(!r&&n>0&&now-(+L.getItem('rpcc_crt')||0)>86400000)n=0;
+ L.setItem('rpcc_crash',n);L.setItem('rpcc_crt',now);L.setItem('rpcc_run',now);
+ const clr=()=>{try{L.setItem('rpcc_run','0')}catch(e){}};addEventListener('pagehide',clr);document.addEventListener('visibilitychange',()=>{if(document.hidden)clr();else try{L.setItem('rpcc_run',Date.now())}catch(e){}});
+ setTimeout(()=>{try{L.setItem('rpcc_crash','0')}catch(e){}},240000);   // aguentou 4 min: estável
+ return n}catch(e){return 0}})();
+const GFX=(()=>{try{let v=localStorage.getItem('rpcc_gfx');v=/^(low|mid|high)$/.test(v)?v:'auto';if(CRASHG>=3&&v!=='low')return'low';if(CRASHG>=2&&(v==='auto'||v==='high'))return'mid';return v}catch(e){return'auto'}})();
+if(CRASHG>=2)setTimeout(()=>{try{toast('⚠️ O jogo reiniciou sozinho. Gráficos reduzidos automaticamente para economizar memória (⚙ GRÁFICOS para mudar)')}catch(e){}},5000);
 const GFXN={auto:'AUTOMÁTICO',low:'LEVE',mid:'MÉDIO',high:'ALTO'};
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='gfxChip')gfxMenu()});
 function gfxSet(v){try{localStorage.setItem('rpcc_gfx',v)}catch(e){}setTimeout(()=>location.reload(),150)}
@@ -1048,10 +1056,11 @@ function step(dt){
  rpm=EO.rpm;FX.pre(dt,th,br,lock,EO);
  if(auto&&!rv){if(rpm>EO.upRpm&&g<G.length-1)g++;else if(rpm<.35*RM&&g>0&&v<G[g-1].m*.85)g--}
  let a=rv?(th&&st!='stage'&&EO.drive&&v>-CS.rvm?-CS.rva:0):(th&&EO.drive&&st!='stage')?EO.a:0;a-=CS.drag*v*v+CS.roll*Math.sign(v)+(Math.abs(v)>.3?SU.xd*Math.sign(v):0);
- if(FX.burn)a=Math.min(a,0);v+=a*dt;
+ if(FX.burn||FX.hbT>.3)a=Math.min(a,0);v+=a*dt;   // freio de mão puxado: o motor não move o carro (a não ser no burnout)
  BRs+=((br?1:0)-BRs)*(1-Math.exp(-(br?9:14)*dt));
  if(BRs>.02){const bk=CS.brk*(.25+.75*BRs);if(v>.3)v=Math.max(0,v-bk*dt);else if(v<-.3)v=Math.min(0,v+bk*dt)}
  if(FX.hbT>.02){const hk=Math.min(CS.brk*.5,5.5)*FX.hbT;if(v>.3)v=Math.max(0,v-hk*dt);else if(v<-.3)v=Math.min(0,v+hk*dt)}
+ if(FX.hbT>.5&&Math.abs(v)<2.5)v*=Math.max(0,1-9*dt);
  const p=car.position,ox=p.x,oz=p.z;
  if(st=='run'){et+=dt;if(rt===null&&th)rt=lcGo?.2:et;
   if(ox>414){st='done';if(best===null||et<best)best=et;board('VOCÊ GANHOU!',et.toFixed(2)+' s');$('msg').innerHTML='🏁 VOCÊ GANHOU!<br>'+et.toFixed(2)+' s · '+(v*3.6|0)+' km/h'+prizeWin(et);msgT=6}}
@@ -1099,6 +1108,23 @@ const clT=CLN(128,64,g=>{for(let i=0;i<9;i++){const x=20+RND()*88,y=24+RND()*18,
 const clM=new THREE.SpriteMaterial({map:clT,fog:false,transparent:true,depthWrite:false}),CL=[];for(let i=0;i<18;i++){const c=new THREE.Sprite(clM),w=rr(160,300);c.scale.set(w,w*.42,1);c.position.set(rr(-500,700),rr(140,220),rr(-480,120));S.add(c);CL.push(c)}
 const RN=1800,RG=new THREE.BufferGeometry(),ra=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=rr(-40,40),y=rr(0,40),z=rr(-40,40),j=i*6;ra.set([x,y,z,x+.12,y-1.4,z+.04],j)}
 RG.setAttribute('position',new THREE.BufferAttribute(ra,3));const rainM=new THREE.LineSegments(RG,new THREE.LineBasicMaterial({color:0xcfd9e8,transparent:true,opacity:0,fog:false,depthWrite:false}));rainM.frustumCulled=false;S.add(rainM);
+// ---------- luzes do carro: lanternas/luz de freio e faróis (acendem sozinhos à noite, na chuva e no entardecer) ----------
+const CARLT=window.CARLT={
+ make(root,hw,hl,hgt,noPool){const g=new THREE.Group(),sm=c=>new THREE.SpriteMaterial({map:glowT,color:c,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}),
+  tm=sm(0xff1408),hm=sm(0xfff2cc),pm=new THREE.MeshBasicMaterial({map:glowT,color:0xfff0c0,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}),T=[],Hh=[];
+  for(const sx of[-1,1]){const t=new THREE.Sprite(tm);T.push(t);g.add(t);const q=new THREE.Sprite(hm);Hh.push(q);g.add(q)}
+  const pool=new THREE.Mesh(new THREE.PlaneGeometry(1,1),pm);pool.rotation.x=-PI/2;pool.renderOrder=2;g.add(pool);
+  const o={g,tm,hm,pm,T,H:Hh,pool,dim:null,np:!!noPool};root.add(g);CARLT.fit(o,hw,hl,hgt);return o},
+ fit(o,hw,hl,hgt){const k=o.T,h=o.H;[-1,1].forEach((sx,i)=>{k[i].position.set(sx*hw*.72,hgt*.5,hl*1.02);k[i].scale.set(.95,.95,1);h[i].position.set(sx*hw*.68,hgt*.4,-hl*1.02);h[i].scale.set(1.15,1.15,1)});
+  o.pool.scale.set(hw*3.4,15,1);o.pool.position.set(0,.14,-hl-6.5);o.dim=[hw,hl,hgt]},
+ upd(o,brake,lamp){const b=brake?1:0,l=Math.min(1,lamp||0),tOp=Math.max(b*1,l*.42),hOp=l*.95;
+  if(o.tm.opacity!==tOp)o.tm.opacity=tOp;if(o.hm.opacity!==hOp)o.hm.opacity=hOp;const po=l*.38;if(o.pm.opacity!==po)o.pm.opacity=po;
+  o.T[0].visible=o.T[1].visible=tOp>.02;o.H[0].visible=o.H[1].visible=hOp>.02;o.pool.visible=!o.np&&po>.02}};
+let CLO=null;
+function carLightsUpd(){const lamp=W.lamp,brake=!FT.on&&(BRK||FX.hbT>.3);
+ if(!CLO){if(lamp<.02&&!brake)return;CLO=CARLT.make(car,VH.hw,VH.hl,VH.hgt,true)}
+ const d=CLO.dim;if(d[0]!==VH.hw||d[1]!==VH.hl||d[2]!==VH.hgt)CARLT.fit(CLO,VH.hw,VH.hl,VH.hgt);
+ CARLT.upd(CLO,brake,lamp)}
 function nextWx(){wi=(wi+1)%3;wxBusy=3.5;$('wx').textContent=['☀️ Sol','🌧️ Chuva','🌇 Entardecer'][wi]}
 function anim(dt){tt+=dt;if((wxN-=dt)<=0){wxN=rr(55,90);nextWx()}const T=WXD[WK[wi]],k=1-Math.exp(-1.6*dt),p=FT.on?PED.g.position:car.position;
  NUM.forEach(n=>W[n]+=(T[n]-W[n])*k);COL.forEach(n=>W[n].lerp(TC[wi][n],k));W.sx+=(T.sp[0]-W.sx)*k;W.sy+=(T.sp[1]-W.sy)*k;W.sz+=(T.sp[2]-W.sz)*k;
@@ -1115,6 +1141,7 @@ function anim(dt){tt+=dt;if((wxN-=dt)<=0){wxN=rr(55,90);nextWx()}const T=WXD[WK[
  TRF.forEach(t=>{const q=t.c.position;if(t.stun>0)t.stun-=dt;else q.z+=t.d*t.sp*dt;if(t.d<0&&q.z<t.zb)q.z=t.za;if(t.d>0&&q.z>t.za)q.z=t.zb;vehTraffic(dt,t)});
  HLS.forEach(l=>l.intensity=W.lamp*1.8);
  BIR.forEach(b=>{b.g.visible=W.rain<.5;b.a+=b.w*dt;b.g.position.set(b.cx+b.r*Math.cos(b.a),b.y+Math.sin(tt*.8+b.ph)*1.5,b.cz+b.r*Math.sin(b.a));b.g.rotation.y=Math.atan2(b.w*Math.sin(b.a),-b.w*Math.cos(b.a));const f=Math.sin(tt*9+b.ph)*.7;b.W[0].rotation.z=f;b.W[1].rotation.z=-f});
+ try{carLightsUpd()}catch(e){}
  vehUpdate(dt);cam(dt);hud()}
 const HLS=[-.7,.7].map(x=>{const l=new THREE.SpotLight(0xfff2d0,0,60,.5,.6,1),tg=new THREE.Object3D();l.position.set(x,.9,-2);tg.position.set(x,.2,-20);car.add(l,tg);l.target=tg;return l});
 const BG=new THREE.ConeGeometry(.14,.7,6),WG=new THREE.BoxGeometry(.9,.03,.35),BM=M(0x2a2a30),BIR=[];
@@ -3490,7 +3517,7 @@ function ecuTry(id){
  if(Math.abs(v)>2){toast('Pare o carro para abrir a central FuelTech');return}
  if(PH.open)phClose();for(const k in K)K[k]=0;ECUUI.openFor(id||SV.cur)}
 function ecuFuel(){
- if(FT.on||st=='run')return;if(!ecuInPosto()){toast('Para abastecer, vá até o posto ou use a central FuelTech (U)');return}
+ if(FT.on){toast('⛽ Entre no carro (F) dentro do posto para abastecer');return}if(st=='run')return;if(!ecuInPosto()){toast('Para abastecer, vá até o posto ou use a central FuelTech (U)');return}
  if(Math.abs(v)>2){toast('Pare o carro para abastecer');return}
  const r=ECU.refuel(SV.cur);toast('⛽ '+r.msg+(r.ok?' · R$ '+Math.round(r.cost):''));phCash()}
 let ecuWT=0;
@@ -4192,6 +4219,7 @@ function touchBuild(){
  mk('ut u4','AUTO<br><small>CÂMBIO</small>',...tap('g'));
  mk('ut u5','RÉ',()=>{if(rv)fire('e');else if(g==0)fire('q');else toast('Reduza até a 1ª e pare para engatar a ré')},()=>{});
  mk('ut u6','📱<br><small>CELULAR</small>',...tap('p'));
+ mk('ut u7','⛽<br><small>ABASTECER</small>',...tap('b'));
  mk('ut u8','🏁<br><small>BOX</small>',...tap('t'));
  document.getElementById('hud').appendChild(tch);tch.querySelectorAll('button').forEach(b=>b.style.pointerEvents='auto')}
 // ---------- frame ----------

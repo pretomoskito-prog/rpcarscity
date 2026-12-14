@@ -34,6 +34,9 @@ async function syncSave(srvSave){
  if(srvSave&&srvSave.data){const known=LS('rpcc_rev_'+SEL.nome.toLowerCase());
   if(known!==srvSave.rev){LS('rpcc_rev_'+SEL.nome.toLowerCase(),srvSave.rev);MP.rev=srvSave.rev;
    try{localStorage.setItem(SAVE_KEY,JSON.stringify(srvSave.data))}catch(e){}
+   let rl=[];try{rl=JSON.parse(sessionStorage.getItem('rpcc_rl')||'[]').filter(t=>Date.now()-t<120000)}catch(e){}
+   if(rl.length>=2){MP.rev=srvSave.rev;return}   // evita laço de reinício (iOS): segue com o progresso atual
+   try{rl.push(Date.now());sessionStorage.setItem('rpcc_rl',JSON.stringify(rl))}catch(e){}
    applying=1;toast('☁️ Progresso carregado do servidor');setTimeout(()=>location.reload(),700);return}
   MP.rev=srvSave.rev}
  else if(!srvSave){await pushSave(true)}
@@ -41,12 +44,14 @@ async function syncSave(srvSave){
 async function pushSave(first){
  if(!SEL||applying)return;MP.sync='enviando';
  try{const j=await api('/api/save','PUT',{save:SV,base:first?null:(MP.rev===null?undefined:MP.rev)},SEL.token);MP.rev=j.rev;LS('rpcc_rev_'+SEL.nome.toLowerCase(),j.rev);MP.sync='ok'}
- catch(e){if(e.status==409&&e.j&&e.j.save){MP.sync='conflito';LS('rpcc_rev_'+SEL.nome.toLowerCase(),0);await syncSave(e.j.save)}
+ catch(e){if(e.status==409&&e.j&&e.j.save){MP.sync='conflito';
+   try{if(MP.phJ&&JSON.stringify(e.j.save.data)===MP.phJ){MP.rev=e.j.save.rev;LS('rpcc_rev_'+SEL.nome.toLowerCase(),e.j.save.rev);MP.phJ=null;MP.sync='ok';ui();return pushSave(false)}}catch(_){}
+   LS('rpcc_rev_'+SEL.nome.toLowerCase(),0);await syncSave(e.j.save)}
   else if(e.status==401){logoutOnline(true)}else MP.sync='falhou'}
  ui()}
 const _svSave=window.svSave;
 window.svSave=function(){_svSave();if(SEL&&!applying){clearTimeout(pushT);pushT=setTimeout(()=>pushSave(false),3500)}};
-addEventListener('pagehide',()=>{if(SEL&&!applying&&MP.rev!==null)try{fetch(url()+'/api/save',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+SEL.token},body:JSON.stringify({save:SV,base:MP.rev})})}catch(e){}});
+addEventListener('pagehide',()=>{if(SEL&&!applying&&MP.rev!==null)try{const nm=SEL.nome.toLowerCase();MP.phJ=JSON.stringify(SV);fetch(url()+'/api/save',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+SEL.token},body:JSON.stringify({save:SV,base:MP.rev})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rev!==undefined){MP.rev=j.rev;LS('rpcc_rev_'+nm,j.rev)}}).catch(()=>{})}catch(e){}});
 MP.auth=auth;MP.wake=wake;MP.session=()=>SEL;MP.logout=()=>logoutOnline();MP.url=()=>url();
 // ---------- WebSocket ----------
 function connect(){if(!SEL||!url()||kicked)return;clearTimeout(rt);MP.state='conectando';
@@ -100,7 +105,7 @@ function rBuild(r){const p=MP.players[r.id];if(!p)return;const cid=CARSPEC[p.car
  const mk=()=>{const cur=MP.players[r.id];const want=cur&&CARSPEC[cur.car]?cur.car:'chevette';
   if(r.car===want&&r.m&&!r.hold)return;if(r.m){r.g.remove(r.m.root);r.m=null}
   r.car=want;
-  if(CARDATA[want]){const m=vehBuild(want,false);m.root.scale.setScalar(CAR_SC);r.m=m;r.hold=0;r.g.add(m.root)}
+  if(CARDATA[want]){const m=vehBuild(want,false);m.root.scale.setScalar(CAR_SC);r.m=m;r.hold=0;r.g.add(m.root);try{if(r.lt){r.g.remove(r.lt.g);r.lt=null}const dd=CARDATA[want];if(dd&&window.CARLT)r.lt=CARLT.make(r.g,dd.hw*CAR_SC,dd.hl*CAR_SC,dd.hgt*CAR_SC)}catch(e){}}
   else{const ph=holder(r.id);r.m={root:ph,wheels:[]};r.hold=1;r.g.add(ph)}};
  try{mk()}catch(e){console.warn('mp carro',e)}
  if(!ready&&typeof vehLoad==='function')vehLoad(cid).then(()=>{try{r.car=null;mk()}catch(e){console.warn('mp carro',e)}}).catch(()=>{})}
@@ -108,7 +113,7 @@ function getR(id){let r=RM.get(id);if(!r){r={id,g:new THREE.Group(),seen:0,init:
 function onSnap(m){const now=performance.now();MP.recv++;for(const a of m.a){const id=a[0];
   if(!MP.players[id]){MP.players[id]={id,nome:'Jogador '+id,car:'chevette',on:1};if(MP.room&&now-MP.resync>4000){MP.resync=now;send({t:'room',code:MP.room.code})}}
   const r=getR(id);
-  r.tx=a[1];r.tz=a[2];r.th=a[3];r.tv=a[4];r.ty=a[5];r.tp=a[6]|0;r.t0=now;r.seen=now;
+  if(r.tv!==undefined&&a[4]<r.tv-.25&&r.tv>.8)r.bt=now+450;r.tx=a[1];r.tz=a[2];r.th=a[3];r.tv=a[4];r.ty=a[5];r.tp=a[6]|0;r.t0=now;r.seen=now;
   if(!r.init){r.init=1;r.px=r.tx;r.pz=r.tz;r.ph=r.th;r.py=r.ty;rBuild(r)}
   else if(MP.players[id].car!==r.car&&!(r.hold&&r.car===(CARSPEC[MP.players[id].car]?MP.players[id].car:'chevette')))rBuild(r)}}
 function dropRemote(id){const r=RM.get(id);if(!r)return;if(r.pg)S.remove(r.pg.g);S.remove(r.g);RM.delete(id)}
@@ -130,7 +135,7 @@ function remoteTick(dt){if(!RM.size)return;const now=performance.now(),list=[];
    list.push([Math.hypot(r.px-car.position.x,r.pz-car.position.z),r]);continue}
   if(r.pg&&r.pg.g.visible){r.pg.g.visible=false;if(r.tag.parent!==r.g){r.g.add(r.tag);r.tag.position.y=2.6}}
   r.cx=r.px;r.cy=r.py;r.cz=r.pz;r.ch=r.ph;// guarda onde o carro está, para deixá-lo estacionado se o jogador descer
-  r.g.position.set(r.px,r.py,r.pz);r.g.rotation.y=r.ph;r.g.visible=true;
+  r.g.position.set(r.px,r.py,r.pz);r.g.rotation.y=r.ph;r.g.visible=true;if(r.lt&&typeof W!=='undefined')CARLT.upd(r.lt,now<(r.bt||0),W.lamp);
   const w=r.m&&r.m.wheels;if(w&&w.length)for(const q of w){if(q.spin)q.spin.rotation.x-=r.tv*dt/(q.r||.35)}
   list.push([Math.hypot(r.px-car.position.x,r.pz-car.position.z),r])}
  if(list.length>MAXDET){list.sort((a,b)=>a[0]-b[0]);for(let i=MAXDET;i<list.length;i++)if(list[i][1].m)list[i][1].m.root.visible=false;for(let i=0;i<MAXDET;i++)if(list[i][1].m)list[i][1].m.root.visible=true}}
