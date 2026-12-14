@@ -1,6 +1,6 @@
 (function(){
 if(!window.RPCCApp||!window.RPCCApp.get)return;
-var BASE='https://rpcarscity.vercel.app/',cbs={},n=0;
+var BASE='https://rpcarscity-eta.vercel.app/',cbs={},n=0;
 window.__rpccGet=function(id,t){var f=cbs[id];delete cbs[id];if(f)f(t)};
 function get(u){return new Promise(function(res){var id='g'+(++n);cbs[id]=res;setTimeout(function(){if(cbs[id]){delete cbs[id];res('')}},15000);try{RPCCApp.get(id,u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now())}catch(e){res('')}})}
 function vn(s){return String(s||'').split('.').map(function(x){return parseInt(x)||0})}
