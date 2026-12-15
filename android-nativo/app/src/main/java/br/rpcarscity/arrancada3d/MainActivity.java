@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         web.loadUrl(START);
     }
 
-    /** Ponte para o jogo verificar atualização (sem CORS): só baixa texto de https://rpcarscity.vercel.app/ */
+    /** Ponte para o jogo verificar atualização (sem CORS): só baixa texto de https://rpcarscity-eta.vercel.app/ */
     private class Bridge {
         @android.webkit.JavascriptInterface
         public void get(final String id, final String url) {
@@ -117,7 +117,9 @@ public class MainActivity extends Activity {
                         c.setReadTimeout(10000);
                         c.setUseCaches(false);
                         c.setRequestProperty("Cache-Control", "no-cache");
-                        if (c.getResponseCode() == 200) {
+                        int rc = c.getResponseCode();
+                        if (rc != 200) out = "ERR:" + rc;
+                        if (rc == 200) {
                             InputStream in = c.getInputStream();
                             ByteArrayOutputStream bo = new ByteArrayOutputStream();
                             byte[] buf = new byte[8192];
@@ -128,7 +130,7 @@ public class MainActivity extends Activity {
                         }
                         c.disconnect();
                     }
-                } catch (Exception ignored) { }
+                } catch (Exception e) { out = "ERR:net"; }
                 final String r = out;
                 runOnUiThread(() -> {
                     if (web != null) web.evaluateJavascript("window.__rpccGet&&window.__rpccGet(" + JSONObject.quote(id) + "," + JSONObject.quote(r) + ")", null);
