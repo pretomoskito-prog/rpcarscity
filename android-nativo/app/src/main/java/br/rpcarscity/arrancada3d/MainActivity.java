@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 String out = "";
                 try {
-                    if (url != null && url.startsWith("https://rpcarscity-eta.vercel.app/")) {
+                    if (url != null && (url.startsWith("https://rpcarscity-eta.vercel.app/") || url.startsWith("https://rpcarscity.vercel.app/") || url.startsWith("https://rpcarscity.onrender.com/"))) {
                         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                         c.setConnectTimeout(8000);
                         c.setReadTimeout(10000);
