@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.19";
+window.APP_VER="4.20";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -319,11 +319,16 @@ U.onChange=f=>U.listeners.push(f);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();U.prompt=e;U.emit()});
 addEventListener('appinstalled',()=>{U.prompt=null;U.emit()});
 if(U.supported&&'serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})}
+U.err='';
 U.check=async function(){
  if(!U.supported)return null;
- try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);U.remote=await r.json();U.offline=false}
- catch(e){U.remote=null;U.offline=true;U.emit();return null}
- U.available=U.remote.version!==U.installed();U.emit();return U.remote};
+ let why='';
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)why='o site respondeu erro '+r.status+' para version.json'+(r.status==404?' (o arquivo version.json não está na pasta do jogo no site)':'');
+  else{let j=null;try{j=await r.json()}catch(e){why='version.json veio inválido (parece página de erro do site, não o arquivo do jogo)'}
+   if(j&&(!j.version||!j.files))why='version.json inválido (sem versão/arquivos)';else if(j){U.remote=j;U.offline=false;U.err='';U.available=U.remote.version!==U.installed();U.emit();return U.remote}}}
+ catch(e){why='sem rede ou site fora do ar ('+((e&&e.message)||'falha de conexão')+')'}
+ U.remote=null;U.offline=true;U.err=why;U.emit();return null};
 const CT={html:'text/html;charset=utf-8',js:'text/javascript;charset=utf-8',json:'application/json',png:'image/png',webmanifest:'application/manifest+json',jpg:'image/jpeg',svg:'image/svg+xml',css:'text/css'};
 const ctOf=p=>CT[(p.split('.').pop()||'').toLowerCase()]||'application/octet-stream';
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -333,7 +338,7 @@ U.run=async function(cb){
  if(!U.supported)throw new Error('Este modo não permite atualização automática (abra o jogo pelo endereço https).');
  if(U.busy)return;U.busy=true;
  try{
-  const rm=U.remote||await U.check();if(!rm)throw new Error('Sem conexão com o servidor de atualização.');
+  const rm=U.remote||await U.check();if(!rm)throw new Error('Não consegui verificar: '+(U.err||'sem conexão com o servidor')+'.');
   const man=rd(MAN)||{},names=await caches.keys();const oldName=await (async()=>{const m=await caches.open(META),a=await m.match('active');return a?await a.text():names.find(n=>n.startsWith(OK))})();
   const dlName=OK+rm.version;for(const n of names)if(n.startsWith(DL))await caches.delete(n);
   const old=oldName&&oldName!==dlName?await caches.open(oldName):null;
@@ -4450,7 +4455,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
   const draw=()=>{if(!alive)return;
    const inst=U.installed(),rm=U.remote;let w='';
    if(!U.supported)w='<div class="atzW">⚠ A atualização automática funciona quando o jogo é aberto por um endereço https (jogo publicado), não direto do arquivo no computador. Veja o LEIA-ME_PUBLICAR.txt.</div>';
-   else if(U.offline)w='<div class="atzW">Sem conexão com o servidor de atualização. O jogo continua funcionando com a versão instalada.</div>';
+   else if(U.offline)w='<div class="atzW">Não consegui verificar a atualização: '+esc(U.err||'sem conexão com o servidor')+'. O jogo continua funcionando com a versão instalada.</div>';
    const st=!U.supported?'—':U.available?(inst?'🔔 Nova versão disponível!':'Baixe o jogo para jogar offline e receber atualizações'):'Você está na versão mais recente ✔';
    open('<h2>Atualizar / Instalar</h2>'+w+'<div class="atzV"><span>Instalada: <b>'+esc(inst||'—')+'</b></span><span>Disponível: <b>'+esc(rm?rm.version:'—')+'</b></span></div><div id="atzS">'+st+'</div><div class="pb"><i id="atzP"></i></div><div class="atzT" id="atzT"></div>'+(rm&&rm.notes?'<div class="atzN">'+esc(rm.notes)+'</div>':'')+
     '<div class="row"><button class="b s" id="atzC">Fechar</button><button class="b g" id="atzGo">ATUALIZAR</button></div><div class="row" style="margin-top:8px"><button class="b s" id="atzNv">Novidades</button><button class="b" id="atzIn">📲 INSTALAR APP</button></div>');
@@ -4468,7 +4473,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
     b.disabled=true;T('Procurando atualização…');
     try{
      await U.check();
-     if(!U.remote)throw new Error('Sem conexão com o servidor de atualização.');
+     if(!U.remote)throw new Error('Não consegui verificar: '+(U.err||'sem conexão com o servidor')+'.');
      if(!U.available){$('atzS').textContent='Você já está na versão mais recente ✔';T('Versão '+U.installed());P(1);b.disabled=false;return}
      $('atzS').textContent='Baixando versão '+U.remote.version+'…';
      await U.run(x=>{P(x.pct);T(Math.round(x.pct*100)+'% · '+(x.done/1048576).toFixed(1)+' / '+(x.total/1048576).toFixed(1)+' MB'+(x.speed?' · '+(x.speed/1048576).toFixed(1)+' MB/s · faltam ~'+(x.eta>90?Math.ceil(x.eta/60)+' min':Math.ceil(x.eta)+' s'):'')+' · '+x.text)});

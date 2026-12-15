@@ -1,18 +1,23 @@
 {
- "version": "4.19",
+ "version": "4.20",
  "date": "2026-12-14",
- "notes": "menos memoria no celular",
+ "notes": "atualizador mostra o motivo do erro",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4078833,
-   "h": "e592ed9f237e92135824320a513038d37fe5519f5fc563beca3eb24cf6007e21"
+   "s": 4079385,
+   "h": "317cb461c9c31be4b4011ec301ee67745bdaa55dd5e8f09dda5cf15902a25199"
+  },
+  {
+   "p": "apk.json",
+   "s": 118,
+   "h": "f1450bd5fe2e41b3bdd6d1a1c37e34ad52f3a8c49218ea90427d4f31d12ce843"
   },
   {
    "p": "atualizacoes.js",
-   "s": 22429,
-   "h": "8b8229d38b3c2cd63890a7c3439542ef815b866b8c59b50c89c68606a05e56f2"
+   "s": 22745,
+   "h": "faa658b36ebf89ed4f5d0f15e6e98b8b4dab44f1cbcaf9e8f9dced334a376667"
   },
   {
    "p": "carros/GLTFLoader.js",
