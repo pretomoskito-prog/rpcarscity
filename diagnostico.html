@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico do site — RPcarsCity</title>
+<style>body{background:#0b0813;color:#fff;font:16px/1.45 system-ui,Arial;margin:0;padding:16px}h1{font-size:22px}
+.r{border-radius:10px;padding:10px 12px;margin:8px 0;border:1px solid #fff3;background:#ffffff0a;word-break:break-all}
+.ok{border-color:#27d36b;background:#27d36b18}.er{border-color:#ff4a4a;background:#ff4a4a18}.av{border-color:#ffb400;background:#ffb40018}
+small{color:#cfd3e0;display:block}#res{font-weight:800;font-size:18px;margin:14px 0}</style></head><body>
+<h1>Diagnóstico do site (RPcarsCity)</h1>
+<p>Mostra se os arquivos do jogo e do atualizador estão no site. Abra no celular e me mande um print.</p>
+<div id="res">Testando…</div><div id="l"></div>
+<script>
+(async function(){
+var L=document.getElementById('l'),errs=0,B=location.origin;
+function row(cls,t,s){var d=document.createElement('div');d.className='r '+cls;d.innerHTML='<b>'+t+'</b>'+(s?'<small>'+s+'</small>':'');L.appendChild(d);if(cls==='er')errs++}
+async function g(p){try{var r=await fetch(p+'?t='+Date.now(),{cache:'no-store'});var t=await r.text();return{s:r.status,t:t,ct:r.headers.get('content-type')||''}}catch(e){return{s:0,t:'',ct:'',e:String(e&&e.message||e)}}}
+var V=null,AV=null;
+var j=await g('/jogo/version.json');
+if(j.s===200){try{V=JSON.parse(j.t);row('ok','✔ /jogo/version.json','versão '+V.version+' · '+V.files.length+' arquivos')}catch(e){row('er','✘ /jogo/version.json não é JSON válido','o site devolveu uma página de erro no lugar do arquivo')}}
+else row('er','✘ /jogo/version.json — '+(j.s?'erro '+j.s:'sem rede ('+j.e+')'),'Esse é o arquivo que o botão ATUALIZAR do jogo lê. Envie a pasta "jogo" inteira para a Vercel.');
+var h=await g('/jogo/Arrancada_3D.html');
+if(h.s===200){var m=h.t.match(/window\.APP_VER="([^"]*)"/);AV=m&&m[1];row(AV&&V&&AV!==V.version?'av':'ok','✔ /jogo/Arrancada_3D.html','versão dentro do jogo: '+(AV||'?')+(V&&AV&&AV!==V.version?' — DIFERENTE do version.json ('+V.version+'). Envie os 4 arquivos da mesma versão.':''))}
+else row('er','✘ /jogo/Arrancada_3D.html — erro '+h.s);
+var names=['/jogo/atualizacoes.js','/jogo/multiplayer.js','/jogo/config.js','/jogo/sw.js','/jogo/apk.json','/js/android-config.js','/download/android/index.html'];
+for(var i=0;i<names.length;i++){var x=await g(names[i]);
+ if(x.s===200&&!(/text\/html/.test(x.ct)&&!/\.html$/.test(names[i])))row('ok','✔ '+names[i],'ok ('+x.t.length+' caracteres)');
+ else row(names[i]==='/jogo/apk.json'||names[i]==='/jogo/config.js'?'av':'er','✘ '+names[i]+' — '+(x.s?'erro '+x.s:'sem rede'),names[i]==='/jogo/apk.json'?'Opcional: segundo endereço do atualizador do Android.':names[i]==='/js/android-config.js'?'O app Android lê este arquivo para saber se há APK novo.':'')}
+var a=await g('/js/android-config.js');if(a.s===200){var v=(a.t.match(/versao:\s*'([^']*)'/)||[])[1],u=(a.t.match(/megaUrl:\s*'([^']*)'/)||[])[1];row(u&&/^https:\/\/mega\.nz\//.test(u)?'ok':'er','APK no MEGA: versão '+(v||'?'),u||'megaUrl vazio')}
+document.getElementById('res').textContent=errs?('❌ '+errs+' problema(s) — veja os itens vermelhos'):'✅ Tudo certo no site';
+})();
+</script></body></html>
