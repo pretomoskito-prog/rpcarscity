@@ -1,6 +1,6 @@
 (function(){
 if(!window.RPCCApp||!window.RPCCApp.get)return;
-var BASE='https://rpcarscity-eta.vercel.app/',cbs={},n=0;
+var BASES=['https://rpcarscity.onrender.com/','https://rpcarscity.vercel.app/','https://rpcarscity-eta.vercel.app/'],PATHS=['js/android-config.js','apk.json','jogo/apk.json'],cbs={},n=0;
 window.__rpccGet=function(id,t){var f=cbs[id];delete cbs[id];if(f)f(t)};
 function get(u){return new Promise(function(res){var id='g'+(++n);cbs[id]=res;setTimeout(function(){if(cbs[id]){delete cbs[id];res('')}},15000);try{RPCCApp.get(id,u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now())}catch(e){res('')}})}
 function vn(s){return String(s||'').split('.').map(function(x){return parseInt(x)||0})}
@@ -17,8 +17,8 @@ function show(v,url,cur,url2){
 }
 function launcherOpen(){var e=document.getElementById('lch');return !!e&&getComputedStyle(e).display!=='none'}
 async function check(manual){
- var t=await get(BASE+'js/android-config.js'),bad=function(x){return !x||x.indexOf('ERR:')===0};
- if(bad(t)){var t2=await get(BASE+'jogo/apk.json');if(!bad(t2)){t=t2}}   // 2º endereço: vem junto com os arquivos do jogo
+ var bad=function(x){return !x||x.indexOf('ERR:')===0},t='';
+ search:for(var bi=0;bi<BASES.length;bi++)for(var pi=0;pi<PATHS.length;pi++){var r=await get(BASES[bi]+PATHS[pi]);if(!bad(r)&&/versao/.test(r)){t=r;break search}if(!bad(r))r='ERR:404';t=r;if(r==='ERR:net')break search}   // tenta os dois endereços do site; só desiste cedo se não houver rede
  if(bad(t)){if(manual)toast(t==='ERR:404'?'Arquivo de atualização não encontrado no site (erro 404). Avise o administrador.':(t&&t!=='ERR:net'?'O site de atualização respondeu com erro ('+t.slice(4)+')':'Sem conexão com a internet para verificar a atualização'));return}
  var v=(t.match(/["']?versao["']?\s*:\s*["']([^"']*)["']/)||[])[1],m=(t.match(/["']?megaUrl["']?\s*:\s*["'](https:\/\/mega\.nz\/[^"']*)["']/)||[])[1],m2=(t.match(/["']?megaUrl2["']?\s*:\s*["'](https:\/\/mega\.nz\/[^"']*)["']/)||[])[1],cur=window.APP_VER||'0';
  if(!v||!m){if(manual)toast('Não foi possível ler a versão disponível');return}
