@@ -1,6 +1,6 @@
 (function(){
 if(!window.RPCCApp||!window.RPCCApp.get)return;
-var BASE='https://rpcarscity.vercel.app/',cbs={},n=0;
+var BASE='https://rpcarscity-eta.vercel.app/',cbs={},n=0;
 window.__rpccGet=function(id,t){var f=cbs[id];delete cbs[id];if(f)f(t)};
 function get(u){return new Promise(function(res){var id='g'+(++n);cbs[id]=res;setTimeout(function(){if(cbs[id]){delete cbs[id];res('')}},15000);try{RPCCApp.get(id,u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now())}catch(e){res('')}})}
 function vn(s){return String(s||'').split('.').map(function(x){return parseInt(x)||0})}
@@ -17,9 +17,10 @@ function show(v,url,cur,url2){
 }
 function launcherOpen(){var e=document.getElementById('lch');return !!e&&getComputedStyle(e).display!=='none'}
 async function check(manual){
- var t=await get(BASE+'js/android-config.js');
- if(!t){if(manual)toast('Sem conexão com a internet para verificar a atualização');return}
- var v=(t.match(/versao:\s*'([^']*)'/)||[])[1],m=(t.match(/megaUrl:\s*'(https:\/\/mega\.nz\/[^']*)'/)||[])[1],m2=(t.match(/megaUrl2:\s*'(https:\/\/mega\.nz\/[^']*)'/)||[])[1],cur=window.APP_VER||'0';
+ var t=await get(BASE+'js/android-config.js'),bad=function(x){return !x||x.indexOf('ERR:')===0};
+ if(bad(t)){var t2=await get(BASE+'jogo/apk.json');if(!bad(t2)){t=t2}}   // 2º endereço: vem junto com os arquivos do jogo
+ if(bad(t)){if(manual)toast(t==='ERR:404'?'Arquivo de atualização não encontrado no site (erro 404). Avise o administrador.':(t&&t!=='ERR:net'?'O site de atualização respondeu com erro ('+t.slice(4)+')':'Sem conexão com a internet para verificar a atualização'));return}
+ var v=(t.match(/["']?versao["']?\s*:\s*["']([^"']*)["']/)||[])[1],m=(t.match(/["']?megaUrl["']?\s*:\s*["'](https:\/\/mega\.nz\/[^"']*)["']/)||[])[1],m2=(t.match(/["']?megaUrl2["']?\s*:\s*["'](https:\/\/mega\.nz\/[^"']*)["']/)||[])[1],cur=window.APP_VER||'0';
  if(!v||!m){if(manual)toast('Não foi possível ler a versão disponível');return}
  if(newer(v,cur)){
   if(!manual){var sk=(ls('rpcc_updskip')||'').split('|');if(sk[0]===v&&Date.now()-(+sk[1]||0)<6*3600e3)return;if(!launcherOpen())return}
