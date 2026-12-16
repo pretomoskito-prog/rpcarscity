@@ -1,5 +1,5 @@
 /* Service worker do SITE (não mexe no jogo: /jogo/ tem o próprio service worker e sistema de atualização). */
-const V='site-v1.0.0';
+const V='site-v1.0.1';
 const SHELL=['./','index.html','css/site.css','js/site.js','js/data.js','manifest.webmanifest','icons/favicon.png','icons/icon-192.png','img/logo.png','img/ref-carros.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('site-')&&k!==V)await caches.delete(k);await self.clients.claim()})())});
