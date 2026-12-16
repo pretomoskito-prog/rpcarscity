@@ -1,13 +1,13 @@
 {
- "version": "4.20",
- "date": "2026-12-14",
- "notes": "atualizador mostra o motivo do erro",
+ "version": "4.21",
+ "date": "2026-12-16",
+ "notes": "FPS no box e na cidade (celular)",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4079385,
-   "h": "317cb461c9c31be4b4011ec301ee67745bdaa55dd5e8f09dda5cf15902a25199"
+   "s": 4086474,
+   "h": "4e990676da6e0f09823a4a34fd300d9d9cc0438b1b69643c426af141a9820dc9"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 22745,
-   "h": "faa658b36ebf89ed4f5d0f15e6e98b8b4dab44f1cbcaf9e8f9dced334a376667"
+   "s": 23187,
+   "h": "9cb834d768db6cef40c0f01e80dada9d048229c12f8af6106c8d30e63077ccf4"
   },
   {
    "p": "carros/GLTFLoader.js",

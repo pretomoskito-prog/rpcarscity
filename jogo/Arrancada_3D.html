@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.20";
+window.APP_VER="4.21";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -3501,7 +3501,7 @@ let WARM=0;
 // os demais carregam quando você abre o app de loja/celular. Antes carregava TODOS de uma vez, mesmo dirigindo -> memória cheia, textura bugada e FPS caindo.
 function vehWarm(all){if(IS_MOB&&!all&&WARM>=1)return;if(WARM>=2||(WARM>=1&&!IS_MOB))return;WARM=IS_MOB&&!all?1:2;
  const sh=new Set(SHOW.map(x=>x.id)),q=CAR_IDS.filter(i=>!CARDATA[i]&&(!IS_MOB||all||sh.has(i)));if(!q.length)return;toast('🚗 Carregando carros da concessionária…');
- const next=()=>{if(!q.length)return;if(IS_MOB&&(typeof st!=='undefined'&&st==='run'||Math.abs(v)>4)){setTimeout(next,2500);return}const i=q.shift();vehLoad(i).then(d=>{if(d){showFill();vehThumb(i)}setTimeout(next,IS_MOB?2000:350)})};setTimeout(next,IS_MOB?1200:200)}
+ const next=()=>{if(!q.length)return;if(IS_MOB&&(typeof st!=='undefined'&&st==='run'||Math.abs(v)>4)){setTimeout(next,2500);return}const i=q.shift();vehLoad(i).then(d=>{if(d){showFill();vehThumb(i);if(IS_MOB&&!q.length&&!window.NOMERGE){setTimeout(()=>{try{if(st!=='run'&&Math.abs(v)<4)R.compile(S,C)}catch(_){}},900)}}setTimeout(next,IS_MOB?2000:350)})};setTimeout(next,IS_MOB?1200:200)}
 
 // ---------- troca do carro do jogador ----------
 const FB_DIM={hw:.85,hl:2.13,hgt:1.4};
@@ -4367,7 +4367,66 @@ const DL=(function(){
 
 function exhCycle(){}
 
-let ready=false;const go=()=>{if(ready)return;ready=true;env();R.compile(S,C);const l=$('load');if(l)l.remove();setTimeout(()=>CAR_IDS.forEach(vehThumb),300)};LD.push(vehInit());Promise.all(LD).then(go);setTimeout(go,30000);
+// v4.21 — junta objetos FIXOS do cenário que usam o mesmo material (menos chamadas de desenho = mais FPS no celular; visual idêntico)
+const STM={on:0,before:0,after:0,dyn:new Set(),lod:[],k:0,
+ lodTick(){const f=C.projectionMatrix.elements[5]*innerHeight/2,cp=C.position;for(const q of this.lod){const m=q.m;if(!m.parent)continue;const d=Math.max(.5,q.c.distanceTo(cp)),px=2*q.r*f/d;if(m.visible){if(px<1.9)m.visible=false}else if(px>2.4)m.visible=true}},
+ lodBuild(root){// peças MUITO detalhadas e pequenas (rodas/escapamentos de vitrine): somem só quando ocupariam ~2 pixels na tela
+  const keep=new Set([car,PED&&PED.g,...(SHOW||[]).map(s=>s.g),...BIR.map(b=>b.g),...NPS.map(n=>n.g)].filter(Boolean));S.updateMatrixWorld(true);const v=new THREE.Vector3();
+  for(const o of S.children){if(keep.has(o)||!(o.isGroup||o.isMesh))continue;o.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||Array.isArray(m.material)||Object.keys(m.userData).length)return;const g=m.geometry;if(!g||!g.attributes.position)return;const t=g.index?g.index.count/3:g.attributes.position.count/3;if(t<1200)return;if(!g.boundingSphere)g.computeBoundingSphere();const r=g.boundingSphere.radius*m.matrixWorld.getMaxScaleOnAxis();if(r>6)return;m.userData.lod=1;this.lod.push({m,r,c:v.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld).clone()})})}},
+
+ skip:new Set(),
+ fillDyn(){const dyn=this.dyn;['LBM','GLO','PGLO','PPOOL','PNEON','POOL','GLS','INT','ROAD','ASP','clM'].forEach(k=>{try{const v=eval(k);if(v)dyn.add(v)}catch(e){}});try{FM.forEach(m=>dyn.add(m))}catch(e){}try{TL3.forEach(m=>dyn.add(m))}catch(e){}},
+ cand(){ // lista [mesh, raiz] de malhas candidatas (parada, opaca, sem userData)
+  STM.fillDyn();S.updateMatrixWorld(true);const out=[],keep=new Set([car,PED&&PED.g,...(SHOW||[]).map(s=>s.g),...BIR.map(b=>b.g),...NPS.map(n=>n.g),...TRF.map(t=>t.c)].filter(Boolean));
+  const ok=m=>m.isMesh&&!m.isSkinnedMesh&&!m.isInstancedMesh&&m.visible&&!Array.isArray(m.material)&&m.material&&(!m.material.transparent||!STM.dyn.has(m.material))&&!m.userData.free&&!Object.keys(m.userData).length&&m.geometry&&m.geometry.attributes.position&&!m.geometry.morphAttributes.position&&m.children.length===0&&!m.isSprite;
+  const bad=g=>{let b=0;g.traverse(o=>{if(o.isLight||o.isSprite||o.isPoints||o.isLine||o.isSkinnedMesh||o.isCamera||o.isInstancedMesh)b=1});return b};
+  for(const o of S.children){if(keep.has(o)||o===S.fog)continue;
+   if(o.isMesh){if(ok(o))out.push([o,null]);continue}
+   if(o.isGroup&&o.children.length>=1&&o.visible&&!Object.keys(o.userData).length&&!bad(o)){
+    const spin=new Set(window.SHSP||[]);const w=g=>{for(const c of g.children){if(spin.has(c))continue;if(c.isMesh){if(ok(c))out.push([c,null])}else if(c.isGroup&&c.visible&&!Object.keys(c.userData).length)w(c)}};w(o)}}
+  return out},
+ run(){if(this.on)return;this.on=1;const t0=performance.now();let b0=0,b1=0;
+  try{this.lodBuild();const C0=this.cand();this.before=C0.length;
+   const dyn=STM.dyn;
+   const rep=new Map(),matKey=m=>{if(dyn.has(m)||(m.userData&&Object.keys(m.userData).length))return m.uuid;
+    const c=x=>x?x.getHex():'-',k=[m.type,c(m.color),c(m.emissive),c(m.specular),m.map?m.map.uuid:'-',m.emissiveMap?m.emissiveMap.uuid:'-',m.normalMap?m.normalMap.uuid:'-',m.envMap?m.envMap.uuid:'-',m.roughness,m.metalness,m.shininess,m.envMapIntensity,m.side,m.flatShading,m.vertexColors,m.fog,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.wireframe,m.emissiveIntensity,m.reflectivity,m.combine].join('/');
+    return 'v'+k};
+   const B=new Map(),inv=new THREE.Matrix4(),mt=new THREE.Matrix4(),nm=new THREE.Matrix3();
+   for(const [m,root] of C0){const g=m.geometry;
+    const a=g.attributes,ks=Object.keys(a).sort().join(',');
+    let cell='r';if(!root){const p=new THREE.Vector3().setFromMatrixPosition(m.matrixWorld);cell=Math.floor(p.x/120)+'_'+Math.floor(p.z/120)}
+    const key=(root?root.uuid:'S'+cell)+'|'+matKey(m.material)+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+ks+'|'+m.renderOrder+'|'+(g.index?1:0);
+    let e=B.get(key);if(!e){e={root,list:[],mat:m.material,cs:m.castShadow,rs:m.receiveShadow,ks,ro:m.renderOrder,vc:0};B.set(key,e)}
+    e.list.push(m);}
+   const mk=(e,items)=>{if(items.length<2)return 0;
+    const root=e.root;let nv=0,ni=0;items.forEach(m=>{nv+=m.geometry.attributes.position.count;ni+=m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count});
+    const names=e.ks.split(',');const arr={};names.forEach(n=>arr[n]=new Float32Array(nv*items[0].geometry.attributes[n].itemSize));
+    const idx=new Uint32Array(ni);let vo=0,io=0;
+    if(root)inv.copy(root.matrixWorld).invert();else inv.identity();
+    for(const m of items){const g=m.geometry,P=g.attributes.position,n=P.count;
+     mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0;
+     for(const k of names){const A=g.attributes[k],s=A.itemSize,out=arr[k],o=vo*s;
+      if(k==='position'){const v=new THREE.Vector3();for(let i=0;i<n;i++){v.fromBufferAttribute(A,i).applyMatrix4(mt);out[o+i*3]=v.x;out[o+i*3+1]=v.y;out[o+i*3+2]=v.z}}
+      else if(k==='normal'){const v=new THREE.Vector3();for(let i=0;i<n;i++){v.fromBufferAttribute(A,i).applyMatrix3(nm).normalize();out[o+i*3]=v.x;out[o+i*3+1]=v.y;out[o+i*3+2]=v.z}}
+      else{for(let i=0;i<n;i++)for(let j=0;j<s;j++)out[o+i*s+j]=A.getComponent?A.getComponent(i,j):A.array[i*s+j]}}
+     const I=g.index;const c=I?I.count:n;
+     for(let i=0;i<c;i+=3){let a0=I?I.getX(i):i,a1=I?I.getX(i+1):i+1,a2=I?I.getX(i+2):i+2;if(flip){const t=a1;a1=a2;a2=t}idx[io+i]=a0+vo;idx[io+i+1]=a1+vo;idx[io+i+2]=a2+vo}
+     io+=c;vo+=n}
+    const G=new THREE.BufferGeometry();names.forEach(k=>G.setAttribute(k,new THREE.BufferAttribute(arr[k],items[0].geometry.attributes[k].itemSize)));
+    G.setIndex(new THREE.BufferAttribute(nv<65000?new Uint16Array(idx):idx,1));G.computeBoundingSphere();G.computeBoundingBox();
+    const M2=new THREE.Mesh(G,e.mat);M2.castShadow=e.cs;M2.receiveShadow=e.rs;M2.renderOrder=e.ro;M2.userData.merged=1;
+    if(!root){M2.matrixAutoUpdate=false;M2.updateMatrix()}
+    (root||S).add(M2);
+    for(const m of items){if(m.parent)m.parent.remove(m)}
+    const gs=new Set(items.map(m=>m.geometry));gs.forEach(g=>g.dispose());return 1};
+   for(const e of B.values()){// quebra em pedaços de até ~60 mil vértices
+    let cur=[],vc=0;for(const m of e.list){const n=m.geometry.attributes.position.count;if(vc+n>60000&&cur.length){mk(e,cur);cur=[];vc=0}cur.push(m);vc+=n}
+    if(cur.length)mk(e,cur)}
+   this.after=this.cand().length}
+  catch(err){console.warn('[merge] falhou, cenário original mantido',err);this.err=String(err)}
+  console.log('[merge] '+this.before+' objetos fixos juntados em '+(this.before-this.after>0?'lotes':'-')+' ('+Math.round(performance.now()-t0)+' ms)');
+ }};
+let ready=false;const go=()=>{if(ready)return;ready=true;env();try{if(IS_MOB&&!window.NOMERGE)STM.run()}catch(e){console.warn('[merge]',e)}R.compile(S,C);const l=$('load');if(l)l.remove();setTimeout(()=>CAR_IDS.forEach(vehThumb),300)};LD.push(vehInit());Promise.all(LD).then(go);setTimeout(go,30000);
 let last=performance.now(),acc=0;GP.n=0;
 
 // ---- contador de FPS (canto da tela; toque para ocultar/mostrar)
@@ -4385,7 +4444,7 @@ function fpsCapSet(v){FPSCAP=v;try{localStorage.setItem('rpcc_fpscap',String(v))
 (function loop(n){requestAnimationFrame(loop);
  // limitador de quadros (ritmo estável: 30 ou 60 certinho é mais suave do que oscilar entre 40 e 60)
  const cp=FPSCAP||GP.autoCap||0;if(cp){if(n-LASTR<1000/cp-2.5)return;LASTR=n}
- fpsTick();const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
+ fpsTick();const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(STM.lod.length&&++STM.k%8===0)STM.lodTick();if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
  if(GP.shEvery>1){if((GP.fc=(GP.fc||0)+1)%GP.shEvery===0)R.shadowMap.needsUpdate=true}
  if(GP.adapt){GP.ema=GP.ema?GP.ema*.94+fr*.06:fr;if(++GP.n%45===0&&n-(GP.tc||0)>2500){
   // ajuste automático v4.12: baixa rápido, sobe devagar e NÃO fica oscilando (cada troca de resolução causa um engasgo): se subir e cair de novo em 20 s, o nível anterior vira o teto por 60 s
