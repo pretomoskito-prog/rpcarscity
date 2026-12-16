@@ -1,10 +1,11 @@
 
-window.RPCC_ANDROID = {
-  megaUrl: 'https://mega.nz/file/y6YmRbCC#gCRLfMdgTWLPOeEareFGxjYaJN_xNVj9f2Ygx59tkKM',
 
-  versao: '4.17',
+window.RPCC_ANDROID = {
+  megaUrl: 'https://mega.nz/file/O7YiWLKD#MZ66VdWItkMrcCv_YeNwQd9Bn-pXb4EqgEYir7UoEp4',
+
+  versao: '4.21',
   tamanho: '',
-  data: '13/12/2026',
+  data: '16/12/2026',
   pacote: 'br.rpcarscity.arrancada3d',
   androidMinimo: 'Android 8.0 ou superior',
   sha256: '',
