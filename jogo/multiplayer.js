@@ -187,7 +187,7 @@ function chatPaint(){cb.style.display=(MP.on&&MP.room)?'flex':'none';if(!MP.on&&
 function flash(m){if(CH.open)return;const d=document.createElement('div');d.innerHTML='<b>'+esc(m.nome)+':</b> '+esc(m.m);fl.appendChild(d);while(fl.children.length>4)fl.removeChild(fl.firstChild);setTimeout(()=>d.remove(),6200)}
 // ---------- moedas do servidor, cargos (MOD/CEO) e teleporte ----------
 const pend={};let rq=0;
-function sreq(o,cb){return new Promise((ok,no)=>{if(!MP.on)return no(new Error('Sem conexão com o servidor'));const r=++rq;o.r=r;pend[r]=ok;setTimeout(()=>{if(pend[r]){delete pend[r];no(new Error('O servidor não respondeu'))}},10000);send(o)})}
+function sreq(o,cb){return new Promise((ok,no)=>{if(!MP.on)return no(new Error('Sem conexão com o servidor'));const r=++rq;o.r=r;pend[r]=ok;setTimeout(()=>{if(pend[r]){delete pend[r];if(o.t==='adm'&&MP.on)MP.srvOk=false;no(new Error(o.t==='adm'?'O servidor do Render está com o server.js ANTIGO (não conhece o painel CEO). Troque o server.js por o da v4.17 e reinicie o servidor.':'O servidor não respondeu'))}},10000);send(o)})}
 MP.coinSpend=n=>sreq({t:'cspend',n});
 function coinSet(v){MP.coins=v;try{if(window.RPCOINS&&RPCOINS.set)RPCOINS.set(v)}catch(e){}}
 const admReq=o=>{o.t='adm';return sreq(o)};
@@ -265,4 +265,9 @@ window.MPact=async function(a,id){const D=PH.srv=PH.srv||{};MP.tt=0;
  ui()};
 // ---------- início ----------
 if(SEL&&url()){MP.state='conectando';connect();api('/api/save','GET',null,SEL.token).then(j=>syncSave(j.save)).catch(e=>{if(e.status==401)logoutOnline(true)})}
+
+// ---- quantidade de jogadores online (selo no canto, atualiza a cada 20 s enquanto a conta está logada) ----
+(function(){const B=document.createElement('div');B.id='onCnt';B.style.cssText='position:fixed;left:calc(50% + 74px);top:2px;z-index:2147482000;background:#000a;color:#7dff8a;font:700 11px/1.2 ui-monospace,Menlo,Consolas,monospace;padding:2px 7px;border-radius:7px;border:1px solid #ffffff33;white-space:nowrap;display:none;pointer-events:none';document.body.appendChild(B);
+ async function poll(){try{if(document.hidden||!SEL||!url()){B.style.display='none';return}const r=await fetch(url()+'/health',{cache:'no-store'});const j=await r.json();const n=(j.jogando!==undefined?j.jogando:j.online);if(typeof n==='number'){MP.nOn=n;B.textContent='🟢 '+n+' online';B.style.display='block'}}catch(_){B.style.display='none'}}
+ MP.countNow=poll;setInterval(poll,20000);setTimeout(poll,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})})();
 })();

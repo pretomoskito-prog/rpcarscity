@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.21";
+window.APP_VER="4.22";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -1132,7 +1132,7 @@ function carLightsUpd(){const lamp=W.lamp,brake=!FT.on&&(BRK||FX.hbT>.3);
  if(!CLO){if(lamp<.02&&!brake)return;CLO=CARLT.make(car,VH.hw,VH.hl,VH.hgt,true)}
  const d=CLO.dim;if(d[0]!==VH.hw||d[1]!==VH.hl||d[2]!==VH.hgt)CARLT.fit(CLO,VH.hw,VH.hl,VH.hgt);
  CARLT.upd(CLO,brake,lamp)}
-function nextWx(){wi=(wi+1)%3;wxBusy=3.5;$('wx').textContent=['☀️ Sol','🌧️ Chuva','🌇 Entardecer'][wi]}
+function nextWx(){wi=wi===0?2:0;wxBusy=3.5;$('wx').textContent=['☀️ Sol','🌧️ Chuva','🌇 Entardecer'][wi]}
 function anim(dt){tt+=dt;if((wxN-=dt)<=0){wxN=rr(55,90);nextWx()}const T=WXD[WK[wi]],k=1-Math.exp(-1.6*dt),p=FT.on?PED.g.position:car.position;
  NUM.forEach(n=>W[n]+=(T[n]-W[n])*k);COL.forEach(n=>W[n].lerp(TC[wi][n],k));W.sx+=(T.sp[0]-W.sx)*k;W.sy+=(T.sp[1]-W.sy)*k;W.sz+=(T.sp[2]-W.sz)*k;
  S.background.copy(W.bg);S.fog.color.copy(W.fg);S.fog.near=W.fa*(GP.fogK||1);S.fog.far=W.fb*(GP.fogK||1);HL.intensity=W.hemi;HL.color.copy(W.top).lerp(WH,.6);sun.intensity=W.sun;sun.color.copy(W.sunC);
@@ -4436,15 +4436,16 @@ const FPSS={n:0,t:performance.now(),v:0,mn:999};
 function fpsRender(){FPSE.style.display=FPSON?'block':'none'}
 FPSE.addEventListener('pointerdown',e=>{e.stopPropagation();FPSON=0;try{localStorage.setItem('rpcc_fps','0')}catch(_){}fpsRender()});
 document.body.appendChild(FPSE);fpsRender();
-function fpsTick(){if(!FPSON)return;FPSS.n++;const t=performance.now();if(t-FPSS.t>=500){FPSS.v=Math.round(FPSS.n*1000/(t-FPSS.t));FPSS.n=0;FPSS.t=t;
- const col=FPSS.v>=50?'#7dff8a':FPSS.v>=30?'#ffd23a':'#ff5a4a';FPSE.style.color=col;FPSE.textContent=FPSS.v+' FPS'+(GP&&GP.dpr?' · '+Math.round(GP.dpr*100)+'%':'')}}
+{const D=document.createElement('a');D.id='dcBtn';D.href='https://discord.gg/X9jUx2skC';D.target='_blank';D.rel='noopener noreferrer';D.textContent='💬 DISCORD';D.style.cssText='position:fixed;right:calc(50% + 74px);top:2px;z-index:2147482000;background:#5865F2;color:#fff;font:800 11px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:4px 9px;border-radius:8px;border:1px solid #ffffff55;text-decoration:none;letter-spacing:.3px;box-shadow:0 2px 8px #0008;-webkit-tap-highlight-color:transparent';D.addEventListener('pointerdown',e=>e.stopPropagation());D.addEventListener('click',e=>e.stopPropagation());document.body.appendChild(D)}
+function fpsTick(n){if(!FPSON)return;const t=n||performance.now(),q=FPSS.q||(FPSS.q=[]);q.push(t);while(q.length>2&&t-q[0]>1000)q.shift();
+ if(t-FPSS.t>=500){FPSS.t=t;if(q.length>=3){const v=Math.round((q.length-1)*1000/(t-q[0]));FPSS.v=v;const col=v>=50?'#7dff8a':v>=30?'#ffd23a':'#ff5a4a';FPSE.style.color=col;FPSE.textContent=v+' FPS'+(GP&&GP.dpr?' · '+Math.round(GP.dpr*100)+'%':'')}}}
 window.fpsShow=()=>{FPSON=1;try{localStorage.setItem('rpcc_fps','1')}catch(_){}fpsRender()};
 let FPSCAP=0,LASTR=0;try{FPSCAP=+localStorage.getItem('rpcc_fpscap')||0}catch(_){}
 function fpsCapSet(v){FPSCAP=v;try{localStorage.setItem('rpcc_fpscap',String(v))}catch(_){}}
 (function loop(n){requestAnimationFrame(loop);
  // limitador de quadros (ritmo estável: 30 ou 60 certinho é mais suave do que oscilar entre 40 e 60)
- const cp=FPSCAP||GP.autoCap||0;if(cp){if(n-LASTR<1000/cp-2.5)return;LASTR=n}
- fpsTick();const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(STM.lod.length&&++STM.k%8===0)STM.lodTick();if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
+ const cp=FPSCAP||GP.autoCap||0;if(cp){const iv=1000/cp;if(n-LASTR<iv-2.5)return;LASTR=(n-LASTR>iv*2)?n:LASTR+iv}
+ fpsTick(n);const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(STM.lod.length&&++STM.k%8===0)STM.lodTick();if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
  if(GP.shEvery>1){if((GP.fc=(GP.fc||0)+1)%GP.shEvery===0)R.shadowMap.needsUpdate=true}
  if(GP.adapt){GP.ema=GP.ema?GP.ema*.94+fr*.06:fr;if(++GP.n%45===0&&n-(GP.tc||0)>2500){
   // ajuste automático v4.12: baixa rápido, sobe devagar e NÃO fica oscilando (cada troca de resolução causa um engasgo): se subir e cair de novo em 20 s, o nível anterior vira o teto por 60 s
@@ -4584,14 +4585,27 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
   $('ckC').onclick=close;const go=async()=>{const k=$('ckK').value.trim();if(!k)return;if(await hash(k,'rpcc-ceo')!==CEO_H){$('ckE').textContent='Chave incorreta.';return}
    const kc=rd(KC,{});kc[CUR.email]=k;wr(KC,kc);await ceoCheck(CUR);paint();viewCoins('Cargo [CEO] ativado!',1)};
   $('ckOk').onclick=go;$('ckK').addEventListener('keydown',e=>{if(e.key=='Enter')go()})}
+ function viewGen(msg,ok){const u=CUR;if(!u)return;
+  const stT=()=>{const M=window.MP||{};return !u.online?'🟢 Modo local: as moedas ficam neste aparelho':!M.on?'⏳ Conectando ao servidor online… (o Render pode levar 1 min para acordar)':M.srvOk===false?'⚠ Servidor com versão antiga: só dá para gerar para você, neste aparelho':(M.role==='ceo'?'🟢 Servidor pronto · cargo CEO ativo':'🟡 Servidor conectado · o cargo CEO é ativado ao gerar')};
+  open('<h2>👑 Gerador CEO</h2><div class="tiny" id="gmS">'+stT()+'</div><label>Para quem</label><input type="text" id="gmN" maxlength="16" autocomplete="off" autocapitalize="off" value="'+esc(u.nome)+'" style="width:100%"><div class="row"><button class="b s" id="gmMe">Eu mesmo</button></div><label>Quantidade</label><input type="number" id="gmQ" min="1" step="1" placeholder="quantidade" style="width:100%"><div class="row"><button class="b s gq" data-q="1000">1 mil</button><button class="b s gq" data-q="10000">10 mil</button><button class="b s gq" data-q="100000">100 mil</button><button class="b s gq" data-q="1000000">1 milhão</button></div><div class="row"><button class="b" id="gmGo">GERAR MOEDAS</button></div><div class="err '+(ok?'ok':'')+'" id="gmE">'+(msg||'')+'</div><div class="row"><button class="b s" id="gmC">Fechar</button></div>');
+  const $$=id=>$(id),bad=m=>{const e=$('gmE');if(e){e.className='err';e.textContent=m}},tm=setInterval(()=>{const e=$('gmS');if(!e)return clearInterval(tm);e.textContent=stT()},1000);
+  $('gmC').onclick=()=>{clearInterval(tm);close()};$('gmMe').onclick=()=>{$('gmN').value=u.nome};
+  document.querySelectorAll('.gq').forEach(b=>b.onclick=()=>{$('gmQ').value=b.dataset.q});
+  $('gmGo').onclick=async()=>{const nk=($('gmN').value||'').trim(),n=Math.floor(+($('gmQ').value||0));if(!nk)return bad('Digite o nick do jogador.');if(!(n>=1)||n>1e9)return bad('Digite uma quantidade válida (1 a 1.000.000.000).');
+   const self=nk.toLowerCase()===u.nome.toLowerCase();$('gmGo').disabled=true;
+   try{if(u.online&&window.MP&&MP.coinGive&&MP.srvOk!==false){const r=await MP.coinGive(nk,n);if(r.ok){clearInterval(tm);viewGen(r.m,1);return}if(MP.srvOk!==false){bad(r.m);return}}
+    if(!self)return bad(u.online?'Servidor antigo: só dá para gerar para você mesmo. Atualize o server.js no Render.':'Sem servidor online: só dá para gerar na sua própria conta.');
+    if(!(await ceoCheck(u))){paint();return bad('Apenas o CEO pode gerar moedas.')}
+    if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();clearInterval(tm);viewGen('✅ Geradas '+nf(n)+' 🪙 (só neste aparelho)',1)}
+   catch(e){bad(e.message)}finally{const g=$('gmGo');if(g)g.disabled=false}}}
  function viewCoins(msg,ok){const u=CUR;if(!u)return;takeInbox(u);paint();const us=Object.values(rd(KU,{})).filter(x=>x.email!=u.email),b=bal(u.email),T=(rd(KT,{})[u.email]||[]).slice(0,5);
   const tl=T.map(x=>'<div class="tx">'+new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+({in:'recebeu',out:'doou',gen:'gerou',cv:'trocou por R$'}[x.k]||x.k)+' '+nf(x.v)+' 🪙'+(x.w?' · '+esc(x.w):'')+'</div>').join('');
   open('<h2>🪙 Moedas</h2><div class="bal">'+nf(b)+' 🪙</div><div class="tiny">'+(CEO?'👑 [CEO] — você pode gerar moedas ilimitadas e doar sem gastar saldo.':'Receba moedas de outros jogadores e troque por dinheiro do jogo.')+'</div>'+
-  '<div class="cn"><label style="margin-top:0">Trocar moedas por R$ (1 🪙 = R$ '+nf(RATE)+')</label><div class="row"><input type="number" id="cvQ" min="1" step="1" placeholder="quantas moedas"><button class="b" id="cvGo">Trocar</button></div></div>'+
+  ((CEO||(u.online&&window.MP&&MP.role==='ceo'))?'<div class="cn"><div class="row" style="margin-top:0"><button class="b" id="gmOpen">👑 ABRIR GERADOR CEO</button></div></div>':'')+'<div class="cn"><label style="margin-top:0">Trocar moedas por R$ (1 🪙 = R$ '+nf(RATE)+')</label><div class="row"><input type="number" id="cvQ" min="1" step="1" placeholder="quantas moedas"><button class="b" id="cvGo">Trocar</button></div></div>'+
   (u.online?((CEO||(window.MP&&MP.role==='ceo'))?'<div class="cn"><label style="margin-top:0">👑 Doar moedas a um jogador (servidor)</label><input type="text" id="gvN" maxlength="16" autocomplete="off" autocapitalize="off" placeholder="Nick do jogador" style="width:100%;margin-bottom:6px"><div class="row"><input type="number" id="gvQ" min="1" step="1" placeholder="quantidade"><button class="b" id="gvGo">Doar</button></div><div class="tiny" style="margin-top:6px">Funciona para qualquer conta online, mesmo desconectada. Pede confirmação.</div></div>':'<div class="cn"><div class="tiny">Contas online: o saldo de moedas fica no servidor e só o CEO distribui.</div></div>'):'<div class="cn"><label style="margin-top:0">Doar moedas</label>'+(us.length?'<select id="dnTo">'+us.map(x=>'<option value="'+esc(x.email)+'">'+esc(x.nome)+'</option>').join('')+'</select><div class="row"><input type="number" id="dnQ" min="1" step="1" placeholder="quantidade"><button class="b" id="dnGo">Enviar</button></div>':'<div class="tiny">Nenhum outro jogador cadastrado neste aparelho.</div>')+'<div class="tiny" style="margin-top:6px">As doações valem entre contas criadas neste mesmo aparelho/navegador (o jogo ainda não tem servidor online).</div></div>')+
   ((CEO||(u.online&&window.MP&&MP.role==='ceo'))?'<div class="cn"><label style="margin-top:0">👑 Gerar moedas na minha conta</label><div class="row"><input type="number" id="gnQ" min="1" step="1" placeholder="quantidade"><button class="b" id="gnGo">Gerar</button></div></div>':(u.nome.toLowerCase()==CEO_N?'<div class="cn"><div class="row" style="margin-top:0"><button class="b" id="ckGo">🔑 Ativar cargo CEO</button></div></div>':''))+
   (tl?'<label>Últimas movimentações</label>'+tl:'')+'<div class="err '+(ok?'ok':'')+'" id="cnE">'+(msg||'')+'</div><div class="row"><button class="b s" id="cnC">Fechar</button></div>');
-  $('cnC').onclick=close;const q=id=>Math.floor(+($(id).value||0)),bad=m=>{$('cnE').className='err';$('cnE').textContent=m};
+  $('cnC').onclick=close;if($('gmOpen'))$('gmOpen').onclick=()=>viewGen();const q=id=>Math.floor(+($(id).value||0)),bad=m=>{$('cnE').className='err';$('cnE').textContent=m};
   $('cvGo').onclick=()=>{const n=q('cvQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(u.online){if(!window.MP||!MP.on||!MP.coinSpend)return bad('Conecte-se ao servidor para trocar moedas.');MP.coinSpend(n).then(r=>{if(!r.ok)return bad(r.err||'Não foi possível trocar');SV.cash+=n*RATE;try{svSave();phCash()}catch(_){}tx(u.email,'cv',n,'+R$ '+nf(n*RATE));paint();say('💰 +R$ '+nf(n*RATE)+' (trocou '+nf(n)+' moedas)');viewCoins('Troca feita: +R$ '+nf(n*RATE),1)}).catch(e=>bad(e.message));return}
    if(n>bal(u.email))return bad('Saldo de moedas insuficiente.');if(typeof SV=='undefined')return bad('Jogo ainda carregando.');
    if(!setBal(u.email,bal(u.email)-n))return bad('Não foi possível salvar.');SV.cash+=n*RATE;try{svSave();phCash()}catch(_){}tx(u.email,'cv',n,'+R$ '+nf(n*RATE));paint();say('💰 +R$ '+nf(n*RATE)+' (trocou '+nf(n)+' moedas)');viewCoins('Troca feita: +R$ '+nf(n*RATE),1)};
@@ -4601,7 +4615,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
    const ib=rd(KI,{});(ib[to]=ib[to]||[]).push({de:DN(u),v:n,t:Date.now()});if(!wr(KI,ib)){if(!CEO)setBal(u.email,bal(u.email)+n);return bad('Não foi possível salvar.')}
    tx(u.email,'out',n,r.nome);paint();viewCoins('Enviado: '+nf(n)+' 🪙 para '+r.nome+'.',1)};
   if($('gvGo'))$('gvGo').onclick=async()=>{const nk=($('gvN').value||'').trim(),qq=q('gvQ');if(!nk)return bad('Digite o nick do jogador.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gvGo').disabled=true;const r=await MP.coinGive(nk,qq);$('gvGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m)};
-  if($('gnGo'))$('gnGo').onclick=async()=>{if(u.online&&!(window.MP&&MP.srvOk===false)){const n=q('gnQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gnGo').disabled=true;const r=await MP.coinGive(u.nome,n);$('gnGo').disabled=false;if(r.ok)viewCoins(r.m,1);else bad(r.m);return}
+  if($('gnGo'))$('gnGo').onclick=async()=>{if(u.online&&!(window.MP&&MP.srvOk===false)){const n=q('gnQ');if(!(n>=1))return bad('Digite uma quantidade válida.');if(!window.MP||!MP.coinGive)return bad('Online indisponível.');$('gnGo').disabled=true;const r=await MP.coinGive(u.nome,n);$('gnGo').disabled=false;if(r.ok){viewCoins(r.m,1);return}if(MP.srvOk!==false){bad(r.m);return}toast('⚠ Servidor antigo: gerando moedas só neste aparelho')}
   if(!(await ceoCheck(u))){paint();return bad('Apenas o CEO pode gerar moedas.')}const n=q('gnQ');if(!(n>=1)||n>1e12)return bad('Digite uma quantidade válida.');
    if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();viewCoins('Geradas '+nf(n)+' 🪙',1)};
   if($('ckGo'))$('ckGo').onclick=()=>viewCeoKey()}
