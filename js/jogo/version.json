@@ -1,18 +1,23 @@
 {
- "version": "4.17",
- "date": "2026-12-13",
- "notes": "NPCs online, chat mobile, cargos, premios",
+ "version": "4.21",
+ "date": "2026-12-16",
+ "notes": "FPS no box e na cidade (celular)",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4074434,
-   "h": "5b11d3364cf23ef7f53c8365921c8f814f16e2054cd3d7ac4c3000ae02728db9"
+   "s": 4089516,
+   "h": "688a6d4df50a11d0c36c9a23e4ae5c990fbf65452d56655bc5fee93d27a07a2e"
+  },
+  {
+   "p": "apk.json",
+   "s": 118,
+   "h": "f1450bd5fe2e41b3bdd6d1a1c37e34ad52f3a8c49218ea90427d4f31d12ce843"
   },
   {
    "p": "atualizacoes.js",
-   "s": 21430,
-   "h": "aca3f0724fee8c07e1deab8e6e927b39b0b68e5edd506b2805f5c55d489247c8"
+   "s": 23187,
+   "h": "9cb834d768db6cef40c0f01e80dada9d048229c12f8af6106c8d30e63077ccf4"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -121,8 +126,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 34514,
-   "h": "4dd061aba9dfc4669bc4c10d499c14a52fd61fdae6d41a8e5717209c493d7c58"
+   "s": 36159,
+   "h": "4f7d650fac050f9dcc381a0c07528cae93b4ce29f8c0d1626fa38a2750d6de5c"
   }
  ],
  "ext": [
