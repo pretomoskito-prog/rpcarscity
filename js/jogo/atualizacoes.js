@@ -34,4 +34,3 @@ window.ATUALIZACOES=[
  {data:"19/11/2026",versao:"1.0",titulo:"Lançamento do launcher",texto:"Cadastro e login de jogador.\nCâmera livre: arraste para olhar para os lados.\nPosto de gasolina novo, preto e azul, com iluminação.\nCalçadas corrigidas: o carro sobe na altura certa."},
  {data:"18/11/2026",versao:"0.9",titulo:"Carros com textura",texto:"BMW M5, BMW E34 e VW Voyage com texturas.\nVidros das BMW sem insulfilm."}
 ];
-
