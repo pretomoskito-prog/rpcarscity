@@ -1,6 +1,6 @@
 
 window.RPCC_ANDROID = {
-  megaUrl: 'https://mega.nz/file/O7YiWLKD#MZ66VdWItkMrcCv_YeNwQd9Bn-pXb4EqgEYir7UoEp4',
+  megaUrl: 'https://mega.nz/file/LzpQEagR#lSAsAfrg57piF02aIuVoQxuas08jlh0eakktcu9RjkQ',
   megaUrl2: '',
   versao: '4.21',
   tamanho: '',
@@ -9,7 +9,7 @@ window.RPCC_ANDROID = {
   androidMinimo: 'Android 8.0 ou superior',
   sha256: '',
   novidades: [
-    'Versão 4.20'
+    'Versão 4.21'
   ],
   historico: []
 };
