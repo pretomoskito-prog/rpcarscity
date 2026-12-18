@@ -1,3 +1,47 @@
 plugins {
-    id 'com.android.application' version '8.5.2' apply false
+    id 'com.android.application'
+}
+
+android {
+    namespace 'br.rpcarscity.arrancada3d'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.rpcarscity.arrancada3d'
+        minSdk 26
+        targetSdk 34
+        // versão do APK = versão do jogo (scripts/prepare-assets.js grava app/appver.properties a partir do APP_VER do Arrancada_3D.html)
+        def vp = new Properties()
+        def vf = file('appver.properties')
+        if (vf.exists()) { vf.withInputStream { vp.load(it) } }
+        versionCode (vp.getProperty('versionCode') ? vp.getProperty('versionCode').toInteger() : 4000000)
+        versionName (vp.getProperty('versionName') ?: '4.0.0')
+    }
+
+    // Assinatura de lançamento: só se as variáveis KS_FILE/KS_PASS/KEY_ALIAS/KEY_PASS existirem (o workflow cria a partir dos "secrets").
+    signingConfigs {
+        release {
+            if (System.getenv('KS_FILE')) {
+                storeFile file(System.getenv('KS_FILE'))
+                storePassword System.getenv('KS_PASS')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KS_FILE')) { signingConfig signingConfigs.release }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
 }
