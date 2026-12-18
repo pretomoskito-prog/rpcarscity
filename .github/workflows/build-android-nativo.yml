@@ -1,4 +1,5 @@
 
+
 name: APK Android (nativo, sem Capacitor)
 
 on:
@@ -57,11 +58,13 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: latest
-          accept-android-sdk-licenses: true
-          packages: |
-            platform-tools
-            platforms;android-34
-            build-tools;34.0.0
+
+      - name: Instalar pacotes Android SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-34"
+          sdkmanager "build-tools;34.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -82,7 +85,7 @@ jobs:
             echo "KEY_PASS=$KEY_PASSWORD" >> $GITHUB_ENV
             echo "TASK=assembleRelease" >> $GITHUB_ENV
           else
-            echo "::error::Chave de assinatura fixa não configurada. Não gere APK para distribuição sem preservar a assinatura anterior."
+            echo "::error::Chave de assinatura fixa não configurada. Não gere APK para distribuição."
             exit 1
           fi
 
