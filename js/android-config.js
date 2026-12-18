@@ -1,6 +1,6 @@
 
 window.RPCC_ANDROID = {
-  megaUrl: 'https://mega.nz/file/SnAnQJoJ#lSAsAfrg57piF02aIuVoQxuas08jlh0eakktcu9RjkQ',
+  megaUrl: 'https://mega.nz/file/i7ZXlIbY#lSAsAfrg57piF02aIuVoQxuas08jlh0eakktcu9RjkQ',
   megaUrl2: '',
   versao: '4.22',
   tamanho: '',
