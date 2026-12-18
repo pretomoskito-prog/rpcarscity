@@ -9,7 +9,7 @@ window.RPCC_ANDROID = {
   androidMinimo: 'Android 8.0 ou superior',
   sha256: '',
   novidades: [
-    'Versão 4.21'
+    'Versão 4.22'
   ],
   historico: []
 };
