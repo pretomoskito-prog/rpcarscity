@@ -44,6 +44,14 @@ jobs:
             echo "KEY_PASS=${{ secrets.ANDROID_KEY_PASSWORD }}" >> $GITHUB_ENV
             echo "TASK=assembleRelease" >> $GITHUB_ENV
           else echo "TASK=assembleDebug" >> $GITHUB_ENV; echo "::warning title=APK sem chave fixa::Sem os secrets ANDROID_KEYSTORE_*, cada APK sai com assinatura diferente e o Android NAO instala por cima do anterior (pede para desinstalar e perde os dados locais). Veja LEIA-ME_ATUALIZACAO_ANDROID.txt"; fi
+      - name: Garantir arquivos raiz do Gradle (corrige build.gradle copiado no lugar errado)
+        working-directory: android-nativo
+        run: |
+          printf "plugins {\n    id 'com.android.application' version '8.5.2' apply false\n}\n" > build.gradle
+          printf "pluginManagement {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories { google(); mavenCentral() }\n}\nrootProject.name = 'Arrancada3D'\ninclude ':app'\n" > settings.gradle
+          head -3 app/build.gradle | grep -q "com.android.application" || { echo "::error::android-nativo/app/build.gradle esta errado"; exit 1; }
+          grep -q "appver.properties" app/build.gradle || { echo "::error::android-nativo/app/build.gradle e a versao ANTIGA (sem appver.properties). Use o do zip."; exit 1; }
+          cat build.gradle settings.gradle
       - name: Compilar
         working-directory: android-nativo
         run: gradle $TASK --no-daemon --stacktrace
