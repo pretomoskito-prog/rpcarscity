@@ -1,13 +1,13 @@
 {
- "version": "4.22",
- "date": "2026-12-16",
- "notes": "FPS no box e na cidade (celular)",
+ "version": "4.23",
+ "date": "2026-12-17",
+ "notes": "Banco Sparco em todos os carros",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4089516,
-   "h": "688a6d4df50a11d0c36c9a23e4ae5c990fbf65452d56655bc5fee93d27a07a2e"
+   "s": 4096694,
+   "h": "0435d86e2be75c459c6a0dab6f95888b29cab4e8f1c503c250d8fbf56b982200"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 23187,
-   "h": "9cb834d768db6cef40c0f01e80dada9d048229c12f8af6106c8d30e63077ccf4"
+   "s": 23936,
+   "h": "996c2a651be298dab7563af3b5c91e255a87766a231bfc6eea6711289e42ecee"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -80,6 +80,11 @@
    "h": "499db056ecbb668c205c4b3c5b41995649783af217c3cf769311ed1cfcd18ed1"
   },
   {
+   "p": "carros/sparco.js",
+   "s": 832474,
+   "h": "dd7780e440102f9944ba54e4da97ab5d0e0ceb97687d9420cb324b974718d7f2"
+  },
+  {
    "p": "carros/voyage.js",
    "s": 11493326,
    "h": "efbfc383f3f4ed33f0a6135d9dd9957440899f31c9f5266bff3e24a53eb31a01"
@@ -126,8 +131,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 36159,
-   "h": "4f7d650fac050f9dcc381a0c07528cae93b4ce29f8c0d1626fa38a2750d6de5c"
+   "s": 37142,
+   "h": "24f27adc10e08960d37f923e7a4944bdfc0b971d0762b21a1d9de132b225adfa"
   }
  ],
  "ext": [

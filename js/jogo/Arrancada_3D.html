@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.21";
+window.APP_VER="4.23";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -915,7 +915,7 @@ function pedIK(b0,b1,b2,T,pole){const A=b0.getWorldPosition(new THREE.Vector3())
  const pp=pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir)));if(pp.lengthSq()<1e-6)pp.set(0,1,0);pp.normalize();
  const E=A.clone().addScaledVector(dir,x).addScaledVector(pp,hh);pedAim(b0,b1,E);pedAim(b1,b2,A.clone().addScaledVector(dir,d))}
 window.SEATCAL=window.SEATCAL||{a3:{wz:.1,wy:.04,dy:-.05,dz:-.04},p206:{dy:-.05,dz:.02}};const SCD={dz:.1,dy:-.03,dx:0,rec:.05,wz:0,wy:0,pz:0};
-function seatCal(){return Object.assign({},SCD,SEATCAL[VH.id]||{})}
+function seatCal(){const o=Object.assign({},SCD,SEATCAL[VH.id]||{}),d=window.CARDATA&&CARDATA[VH.id],pd=d&&d.spk&&d.spk.pd;if(pd){o.dy+=pd.dy;o.dx+=pd.dx}return o}
 function pedSitPose(){const B=PEDX.B,sc=PEDX.sc;if(!sc)return;const SC=seatCal();
  ['Hips','Spine','Spine1','Spine2','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].forEach(n=>{if(B[n])B[n].o.quaternion.copy(B[n].q0)});
  pedPose('Spine',SC.rec);sc.updateMatrixWorld(true);car.updateMatrixWorld(true);
@@ -1132,7 +1132,7 @@ function carLightsUpd(){const lamp=W.lamp,brake=!FT.on&&(BRK||FX.hbT>.3);
  if(!CLO){if(lamp<.02&&!brake)return;CLO=CARLT.make(car,VH.hw,VH.hl,VH.hgt,true)}
  const d=CLO.dim;if(d[0]!==VH.hw||d[1]!==VH.hl||d[2]!==VH.hgt)CARLT.fit(CLO,VH.hw,VH.hl,VH.hgt);
  CARLT.upd(CLO,brake,lamp)}
-function nextWx(){wi=(wi+1)%3;wxBusy=3.5;$('wx').textContent=['☀️ Sol','🌧️ Chuva','🌇 Entardecer'][wi]}
+function nextWx(){wi=wi===0?2:0;wxBusy=3.5;$('wx').textContent=['☀️ Sol','🌧️ Chuva','🌇 Entardecer'][wi]}
 function anim(dt){tt+=dt;if((wxN-=dt)<=0){wxN=rr(55,90);nextWx()}const T=WXD[WK[wi]],k=1-Math.exp(-1.6*dt),p=FT.on?PED.g.position:car.position;
  NUM.forEach(n=>W[n]+=(T[n]-W[n])*k);COL.forEach(n=>W[n].lerp(TC[wi][n],k));W.sx+=(T.sp[0]-W.sx)*k;W.sy+=(T.sp[1]-W.sy)*k;W.sz+=(T.sp[2]-W.sz)*k;
  S.background.copy(W.bg);S.fog.color.copy(W.fg);S.fog.near=W.fa*(GP.fogK||1);S.fog.far=W.fb*(GP.fogK||1);HL.intensity=W.hemi;HL.color.copy(W.top).lerp(WH,.6);sun.intensity=W.sun;sun.color.copy(W.sunC);
@@ -3421,11 +3421,65 @@ function glbShrink(sc,mx){ // celular: reduz texturas grandes (memória de víde
  seen.forEach((c,im)=>{if(im&&im.close)try{im.close()}catch(e){}});return n}
 // base64 -> ArrayBuffer sem travar a tela: o decodificador nativo (fetch de data:) é assíncrono e não gera 17 milhões de iterações em JS
 function glbBuf(b64){return fetch('data:application/octet-stream;base64,'+b64).then(r=>r.arrayBuffer()).catch(()=>{const bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return u.buffer})}
+// ============ BANCO ESPORTIVO SPARCO (motorista) ============
+// Modelo: "SPARCO" de Muhammad Seno Aji (Sketchfab) — licença CC-BY 4.0 (https://sketchfab.com/3d-models/sparco-9cf97437e7284a6895ff121d2fd0c5ef)
+// Cada carro é ajustado individualmente: o banco original do motorista é recortado (só triângulos inteiros dentro da caixa do banco) e o Sparco é encaixado na posição do piloto.
+// SPFIT[id] = ajustes individuais (unidades do modelo): dx,dy,dz (deslocamento), s (escala), p (inclinação em graus), cut=[x0,x1,y0,y1,z0,z1] (caixa relativa ao quadril)
+// Carros novos sem entrada em SPFIT usam o ajuste automático padrão (posição do piloto + caixa padrão).
+window.SPFIT=window.SPFIT||{};
+const SPK={p:null,ld:null,off:/nosparco/.test(location.hash)};
+SPK.load=()=>SPK.ld||(SPK.ld=new Promise(res=>{if(SPK.off)return res(null);
+ const s=document.createElement('script');s.src='carros/sparco.js';
+ s.onload=()=>{const b64=window.GLBPK&&GLBPK.sparco;s.remove();if(!b64)return res(null);
+  glbBuf(b64).then(buf=>new THREE.GLTFLoader().parse(buf,'',gl=>{try{glbFixMats(gl.scene);gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});SPK.p=gl.scene;res(gl.scene)}catch(e){console.warn('sparco',e);res(null)}},()=>res(null))).catch(()=>res(null))};
+ s.onerror=()=>res(null);document.head.appendChild(s)}));
+// ancora do banco (modelo): ponto de apoio do quadril = (0, .10, -.32); banco "olha" para +z, então gira 180° para olhar para a frente do carro (-z)
+const SPA={x:0,y:.10,z:-.32};
+function sparcoCut(id,sc,hips,F){ // recorta o banco original do motorista (somente triângulos inteiros dentro da caixa)
+ const c=F.cut||[-.33,.33,-.33,.72,-.50,.42],H=hips,bx=[H[0]+c[0],H[0]+c[1],H[1]+c[2],H[1]+c[3],H[2]+c[4],H[2]+c[5]];
+ sc.updateMatrixWorld(true);let rem=0;const v=new THREE.Vector3();
+ sc.traverse(m=>{if(!m.isMesh||!m.geometry||m.isSkinnedMesh)return;for(let a=m;a;a=a.parent)if(a.name&&/^WHEEL_/.test(a.name))return;
+  const mt=m.material;if(!mt||Array.isArray(mt)||mt.transparent||/glass|vidro|window|paint|pintura|body|chrom|light|lamp|mirror|espelho|wheel|tire|tyre|rim/i.test(mt.name||''))return;
+  const g=m.geometry,P=g.attributes.position;if(!P)return;const I=g.index,n=I?I.count:P.count,M=m.matrixWorld;
+  const inside=i=>{v.fromBufferAttribute(P,i).applyMatrix4(M);return v.x>=bx[0]&&v.x<=bx[1]&&v.y>=bx[2]&&v.y<=bx[3]&&v.z>=bx[4]&&v.z<=bx[5]};
+  const keep=[];let k0=0;for(let t=0;t<n;t+=3){const a=I?I.getX(t):t,b=I?I.getX(t+1):t+1,d=I?I.getX(t+2):t+2;if(inside(a)&&inside(b)&&inside(d)){k0++;continue}keep.push(a,b,d)}
+  if(!k0)return;rem+=k0;const ng=new THREE.BufferGeometry();for(const k in g.attributes)ng.setAttribute(k,g.attributes[k]);
+  ng.setIndex(new THREE.BufferAttribute(P.count>65535?new Uint32Array(keep):new Uint16Array(keep),1));if(g.boundingSphere)ng.boundingSphere=g.boundingSphere.clone();if(g.boundingBox)ng.boundingBox=g.boundingBox.clone();m.geometry=ng});
+ return rem}
+function sparcoProbe(sc,hips){ // mede o interior ao redor do piloto (modelo): piso, parede da porta (esq.), túnel (dir.), teto. Nulos quando não acha
+ const o={floor:null,wl:null,wr:null,roof:null};
+ try{const ms=[];sc.traverse(m=>{if(!m.isMesh||!m.visible||!m.material||Array.isArray(m.material)||m.material.transparent)return;for(let a=m;a;a=a.parent)if(a.name&&/^WHEEL_/.test(a.name))return;ms.push(m)});
+  const rc=new THREE.Raycaster(),V=(x,y,z)=>new THREE.Vector3(x,y,z),med=a=>{if(a.length<2)return null;a.sort((p,q)=>p-q);return a[a.length>>1]};
+  const shoot=(pos,dir,far,fn)=>{rc.set(pos,dir);rc.far=far;const h=rc.intersectObjects(ms,false);return h.length?fn(h[0].point):null};
+  const H=hips,fl=[];for(const q of [[0,0],[.15,0],[-.15,0],[0,-.2],[0,.15],[.15,-.2],[-.15,-.2]]){const y=shoot(V(H[0]+q[0],H[1]-.05,H[2]+q[1]),V(0,-1,0),.8,p=>p.y);if(y!==null)fl.push(y)}o.floor=med(fl);
+  const wl=[],wr=[];for(const dy of [.12,.22,.32])for(const dz of [-.1,.05,.2]){const a=shoot(V(H[0],H[1]+dy,H[2]+dz),V(-1,0,0),.9,p=>p.x),b=shoot(V(H[0],H[1]+dy,H[2]+dz),V(1,0,0),.9,p=>p.x);if(a!==null)wl.push(a);if(b!==null)wr.push(b)}
+  o.wl=med(wl);o.wr=med(wr);
+  const rf=[];for(const dz of [.1,.25])for(const dx of [-.05,.05]){const y=shoot(V(H[0]+dx,H[1]+.45,H[2]+dz),V(0,1,0),1.2,p=>p.y);if(y!==null)rf.push(y)}o.roof=med(rf)}catch(e){}
+ return o}
+function sparcoFit(id,sc,d){if(!SPK.p)return;
+ const hw=d.hw,hy0=Math.max(.3,Math.min(.52,(d.hgt*CAR_SC||1.4)-.93)),SC=Object.assign({dz:.1,dy:-.03,dx:0},SEATCAL[id]||{});
+ const hips=[-(hw)*.47+(SC.dx||0)/CAR_SC,(hy0+(SC.dy||0))/CAR_SC,(.14+(SC.dz||0))/CAR_SC];   // quadril do piloto (modelo) = onde o boneco senta
+ const F=Object.assign({dx:0,dy:0,dz:0,s:.92,p:0},SPFIT[id]||{}),hasAuto=!(SPFIT[id]&&SPFIT[id].auto===0);
+ const rem=sparcoCut(id,sc,hips,F),P=d.spProbe=sparcoProbe(sc,hips);
+ const W0=.59,Hh=.97,BO=.008;let s0=F.s,hx=hips[0]+F.dx,hy=hips[1]-.09/CAR_SC+F.dy,hz=hips[2]+F.dz,cx=hx,bot;
+ if(hasAuto){ // ajuste automático: piso, porta/túnel e teto
+  const lo=P.wl!==null?P.wl+.02:-9,hi=P.wr!==null?P.wr-.02:9;
+  if(hi-lo<W0*s0)s0=Math.max(.8,(hi-lo)/W0);
+  if(P.roof!==null){const fl=P.floor!==null?P.floor+.012:hy-SPA.y*s0-.0;const t=(P.roof-.02-fl)/Hh;if(t<s0)s0=Math.max(.8,t)}
+  const w=W0*s0;cx=Math.min(Math.max(cx,lo+w/2),hi-w/2);
+  bot=P.floor!==null?Math.min(P.floor+.012,hy-SPA.y*s0+.15):hy-SPA.y*s0;bot=Math.max(bot,hy-SPA.y*s0-.14);
+  hy=bot+SPA.y*s0;}
+ else bot=hy-SPA.y*s0;
+ const pr=F.p*Math.PI/180,q=new THREE.Quaternion().setFromEuler(new THREE.Euler(pr,Math.PI,0,'YXZ')),a=new THREE.Vector3(SPA.x*s0,SPA.y*s0,SPA.z*s0).applyQuaternion(q);
+ const pos=new THREE.Vector3(cx,hy,hz).sub(a);
+ d.spk={pos:pos.toArray(),q:q.toArray(),s:s0,hips:hips,pd:{dx:(cx-hips[0])*CAR_SC,dy:(hy+.09/CAR_SC-hips[1])*CAR_SC}};
+ console.log('[sparco] '+id+': '+rem+' triângulos do banco original recortados; escala '+s0.toFixed(2)+', piso '+(P.floor===null?'?':P.floor.toFixed(2)));}
+function sparcoAdd(d,body){if(!d.spk||!SPK.p)return null;const s=SPK.p.clone(true);s.name='SPARCO_DRIVER';s.position.fromArray(d.spk.pos);s.quaternion.fromArray(d.spk.q);s.scale.setScalar(d.spk.s);body.add(s);return s}
 function glbDecode(id){
  return new Promise((res,rej)=>{
   const b64=window.GLBPK&&GLBPK[id];if(!b64)return rej(new Error('pacote vazio'));
   const bp=glbBuf(b64);delete GLBPK[id];
-  bp.then(buf=>new THREE.GLTFLoader().parse(buf,'',gl=>{try{
+  Promise.all([bp,SPK.load()]).then(([buf])=>new THREE.GLTFLoader().parse(buf,'',gl=>{try{
    const sc=gl.scene,rt=sc.getObjectByName('CARROOT');if(!rt)throw new Error('CARROOT ausente');
    const ws=[],NM=['FL','FR','RL','RR'];
    if(!/nofix/.test(location.hash))glbFixMats(sc);glbTint(id,sc);{const sh=glbShrink(sc,/hightex/.test(location.hash)?0:(/lowtex/.test(location.hash)?512:GP.tex));if(sh)console.log('[textura] '+id+': '+sh+' imagem(ns) reduzida(s) para 512 px')}if(!/noopt/.test(location.hash))glbOptimize(rt);
@@ -3447,10 +3501,11 @@ function glbDecode(id){
     if(id!=='r35'&&id!=='gtrn'&&a>b*1.18){const k=Math.max(.5,b*1.08/a);fw.forEach(q=>{q.sx=k;q.wd=q.wd*k});console.log('[roda] '+id+': pneu dianteiro estreitado '+a.toFixed(2)+' → '+(a*k).toFixed(2)+' (traseiro '+b.toFixed(2)+')')}}}
    const bb=new THREE.Box3().setFromObject(rt),sz=bb.getSize(new THREE.Vector3());
    const d={glb:true,proto:sc,len:sz.z,wid:sz.x,hgt:sz.y,wheels:ws,tail:[],head:[]};d.hw=d.wid/2;d.hl=d.len/2;
+   if(SPK.p){try{sparcoFit(id,sc,d)}catch(e){console.warn('sparco '+id,e)}}
    CARDATA[id]=d;res(d)}catch(e){rej(e)}},e=>rej(e))).catch(rej)})}
 function vehBuildGLB(id,player){
  const d=CARDATA[id],root=new THREE.Group(),body=new THREE.Group();root.add(body);
- const sc=d.proto.clone(true);body.add(sc);if(player)root.scale.setScalar(CAR_SC);
+ const sc=d.proto.clone(true);body.add(sc);if(player)root.scale.setScalar(CAR_SC);try{sparcoAdd(d,body)}catch(e){console.warn('sparco',e)}
  root.updateMatrixWorld(true);
  const wheels=[];
  d.wheels.forEach(dw=>{const node=sc.getObjectByName(dw.nm);if(!node)return;
@@ -4436,15 +4491,16 @@ const FPSS={n:0,t:performance.now(),v:0,mn:999};
 function fpsRender(){FPSE.style.display=FPSON?'block':'none'}
 FPSE.addEventListener('pointerdown',e=>{e.stopPropagation();FPSON=0;try{localStorage.setItem('rpcc_fps','0')}catch(_){}fpsRender()});
 document.body.appendChild(FPSE);fpsRender();
-function fpsTick(){if(!FPSON)return;FPSS.n++;const t=performance.now();if(t-FPSS.t>=500){FPSS.v=Math.round(FPSS.n*1000/(t-FPSS.t));FPSS.n=0;FPSS.t=t;
- const col=FPSS.v>=50?'#7dff8a':FPSS.v>=30?'#ffd23a':'#ff5a4a';FPSE.style.color=col;FPSE.textContent=FPSS.v+' FPS'+(GP&&GP.dpr?' · '+Math.round(GP.dpr*100)+'%':'')}}
+{const D=document.createElement('a');D.id='dcBtn';D.href='https://discord.gg/X9jUx2skC';D.target='_blank';D.rel='noopener noreferrer';D.textContent='💬 DISCORD';D.style.cssText='position:fixed;right:calc(50% + 74px);top:2px;z-index:2147482000;background:#5865F2;color:#fff;font:800 11px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:4px 9px;border-radius:8px;border:1px solid #ffffff55;text-decoration:none;letter-spacing:.3px;box-shadow:0 2px 8px #0008;-webkit-tap-highlight-color:transparent';D.addEventListener('pointerdown',e=>e.stopPropagation());D.addEventListener('click',e=>e.stopPropagation());document.body.appendChild(D)}
+function fpsTick(n){if(!FPSON)return;const t=n||performance.now(),q=FPSS.q||(FPSS.q=[]);q.push(t);while(q.length>2&&t-q[0]>1000)q.shift();
+ if(t-FPSS.t>=500){FPSS.t=t;if(q.length>=3){const v=Math.round((q.length-1)*1000/(t-q[0]));FPSS.v=v;const col=v>=50?'#7dff8a':v>=30?'#ffd23a':'#ff5a4a';FPSE.style.color=col;FPSE.textContent=v+' FPS'+(GP&&GP.dpr?' · '+Math.round(GP.dpr*100)+'%':'')}}}
 window.fpsShow=()=>{FPSON=1;try{localStorage.setItem('rpcc_fps','1')}catch(_){}fpsRender()};
 let FPSCAP=0,LASTR=0;try{FPSCAP=+localStorage.getItem('rpcc_fpscap')||0}catch(_){}
 function fpsCapSet(v){FPSCAP=v;try{localStorage.setItem('rpcc_fpscap',String(v))}catch(_){}}
 (function loop(n){requestAnimationFrame(loop);
  // limitador de quadros (ritmo estável: 30 ou 60 certinho é mais suave do que oscilar entre 40 e 60)
- const cp=FPSCAP||GP.autoCap||0;if(cp){if(n-LASTR<1000/cp-2.5)return;LASTR=n}
- fpsTick();const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(STM.lod.length&&++STM.k%8===0)STM.lodTick();if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
+ const cp=FPSCAP||GP.autoCap||0;if(cp){const iv=1000/cp;if(n-LASTR<iv-2.5)return;LASTR=(n-LASTR>iv*2)?n:LASTR+iv}
+ fpsTick(n);const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(STM.lod.length&&++STM.k%8===0)STM.lodTick();if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
  if(GP.shEvery>1){if((GP.fc=(GP.fc||0)+1)%GP.shEvery===0)R.shadowMap.needsUpdate=true}
  if(GP.adapt){GP.ema=GP.ema?GP.ema*.94+fr*.06:fr;if(++GP.n%45===0&&n-(GP.tc||0)>2500){
   // ajuste automático v4.12: baixa rápido, sobe devagar e NÃO fica oscilando (cada troca de resolução causa um engasgo): se subir e cair de novo em 20 s, o nível anterior vira o teto por 60 s
