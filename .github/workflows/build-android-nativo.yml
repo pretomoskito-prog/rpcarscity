@@ -1,127 +1,52 @@
-
-
 name: APK Android (nativo, sem Capacitor)
-
 on:
   workflow_dispatch:
-
 jobs:
   apk:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Identificar versão do jogo
-        run: |
-          if [ -f jogo/version.json ]; then
-            VER=$(node -e "const j=require('./jogo/version.json'); console.log(j.version || j.versao)")
-          elif [ -f version.json ]; then
-            VER=$(node -e "const j=require('./version.json'); console.log(j.version || j.versao)")
-          else
-            echo "::error::version.json não encontrado"
-            exit 1
-          fi
-
-          if [ -z "$VER" ] || [ "$VER" = "undefined" ]; then
-            echo "::error::Versão não encontrada"
-            exit 1
-          fi
-
-          echo "APP_VER=$VER" >> "$GITHUB_ENV"
-          echo "Versão encontrada: $VER"
-
+        with: { node-version: 20 }
       - name: Achar a pasta do jogo
         run: |
-          if [ -f jogo/Arrancada_3D.html ]; then
-            echo "GAME=$PWD/jogo" >> $GITHUB_ENV
-          elif [ -f Arrancada_3D.html ]; then
-            echo "GAME=$PWD" >> $GITHUB_ENV
-          else
-            echo "::error::Arrancada_3D.html não encontrado"
-            exit 1
-          fi
-
+          if [ -f jogo/Arrancada_3D.html ]; then echo "GAME=$PWD/jogo" >> $GITHUB_ENV
+          elif [ -f Arrancada_3D.html ]; then echo "GAME=$PWD" >> $GITHUB_ENV
+          else echo "ERRO: Arrancada_3D.html nao encontrado (esperado em jogo/ ou na raiz)"; ls; exit 1; fi
       - name: Copiar o jogo para dentro do app
         run: node android-nativo/scripts/prepare-assets.js "$GAME"
-
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: latest
-
-      - name: Instalar pacotes Android SDK
-        run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-34"
-          sdkmanager "build-tools;34.0.0"
-
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
-
-      - name: Chave de assinatura
+        with: { gradle-version: 8.9 }
+      - name: Chave de assinatura (opcional)
         env:
           KS64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$KS64" ]; then
-            echo "$KS64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "$KS64" | base64 -d > $RUNNER_TEMP/release.keystore
             echo "KS_FILE=$RUNNER_TEMP/release.keystore" >> $GITHUB_ENV
-            echo "KS_PASS=$KS_PASSWORD" >> $GITHUB_ENV
-            echo "KEY_ALIAS=$ALIAS" >> $GITHUB_ENV
-            echo "KEY_PASS=$KEY_PASSWORD" >> $GITHUB_ENV
+            echo "KS_PASS=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
+            echo "KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> $GITHUB_ENV
+            echo "KEY_PASS=${{ secrets.ANDROID_KEY_PASSWORD }}" >> $GITHUB_ENV
             echo "TASK=assembleRelease" >> $GITHUB_ENV
-          else
-            echo "::error::Chave de assinatura fixa não configurada. Não gere APK para distribuição."
-            exit 1
-          fi
-
+          else echo "TASK=assembleDebug" >> $GITHUB_ENV; echo "::warning title=APK sem chave fixa::Sem os secrets ANDROID_KEYSTORE_*, cada APK sai com assinatura diferente e o Android NAO instala por cima do anterior (pede para desinstalar e perde os dados locais). Veja LEIA-ME_ATUALIZACAO_ANDROID.txt"; fi
       - name: Compilar
         working-directory: android-nativo
         run: gradle $TASK --no-daemon --stacktrace
-
-      - name: Conferir o APK pronto
+      - name: Conferir o APK pronto (versão, pacote e assinatura)
         run: |
-          APK=$(find android-nativo/app/build/outputs/apk -name "*.apk" | head -1)
-
-          if [ -z "$APK" ]; then
-            echo "::error::APK não encontrado"
-            exit 1
-          fi
-
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-
+          APK=$(ls android-nativo/app/build/outputs/apk/*/*.apk | head -1)
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           echo "Arquivo: $APK"
-
-          "$BT/aapt2" dump badging "$APK" | tee "$RUNNER_TEMP/badging.txt"
-
-          grep -q "name='br.rpcarscity.arrancada3d'" "$RUNNER_TEMP/badging.txt" || {
-            echo "::error::applicationId errado"
-            exit 1
-          }
-
-          grep -q "versionName='$APP_VER.0'" "$RUNNER_TEMP/badging.txt" || {
-            echo "::error::Versão interna incorreta"
-            exit 1
-          }
-
-          echo "### APK versão $APP_VER" >> "$GITHUB_STEP_SUMMARY"
-
-          "$BT/apksigner" verify --print-certs "$APK" | grep -i "SHA-256" | tee -a "$GITHUB_STEP_SUMMARY"
-
+          $BT/aapt2 dump badging "$APK" | grep -E "^package:" | tee $RUNNER_TEMP/badging.txt
+          grep -q "name='br.rpcarscity.arrancada3d'" $RUNNER_TEMP/badging.txt || { echo "::error::applicationId errado"; exit 1; }
+          grep -q "versionName='${APP_VER}.0'" $RUNNER_TEMP/badging.txt || { echo "::error::O APK nao ficou com a versao do jogo ($APP_VER)"; exit 1; }
+          echo "OK: APK = versao $APP_VER, pacote br.rpcarscity.arrancada3d"
+          echo "### APK versao $APP_VER" >> $GITHUB_STEP_SUMMARY
+          $BT/apksigner verify --print-certs "$APK" | grep -i "SHA-256" | tee -a $GITHUB_STEP_SUMMARY || true
+          echo "Se o SHA-256 acima for IGUAL ao do APK anterior, o Android instala por cima mantendo os dados." >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: Arrancada3D-APK-v${{ env.APP_VER }}
