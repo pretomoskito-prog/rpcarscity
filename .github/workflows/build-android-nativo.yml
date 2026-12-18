@@ -17,7 +17,19 @@ jobs:
         run: node android-nativo/scripts/prepare-assets.js "$GAME"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK (o runner já traz; só aceita licenças e garante plataforma 34)
+        shell: bash
+        run: |
+          set +e
+          SDKM=$(ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1
+          for i in 1 2 3; do
+            yes | "$SDKM" "platforms;android-34" "build-tools;34.0.0" "platform-tools" && break
+            echo "tentativa $i falhou, repetindo..."; sleep 10
+          done
+          ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools
+          exit 0
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.9 }
       - name: Chave de assinatura (opcional)
