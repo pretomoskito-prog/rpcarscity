@@ -10,8 +10,12 @@ android {
         applicationId 'br.rpcarscity.arrancada3d'
         minSdk 26
         targetSdk 34
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ? (1000 + System.getenv('GITHUB_RUN_NUMBER').toInteger()) : 417)
-        versionName '4.17.0'
+        // versão do APK = versão do jogo (scripts/prepare-assets.js grava app/appver.properties a partir do APP_VER do Arrancada_3D.html)
+        def vp = new Properties()
+        def vf = file('appver.properties')
+        if (vf.exists()) { vf.withInputStream { vp.load(it) } }
+        versionCode (vp.getProperty('versionCode') ? vp.getProperty('versionCode').toInteger() : 4000000)
+        versionName (vp.getProperty('versionName') ?: '4.0.0')
     }
 
     // Assinatura de lançamento: só se as variáveis KS_FILE/KS_PASS/KEY_ALIAS/KEY_PASS existirem (o workflow cria a partir dos "secrets").
