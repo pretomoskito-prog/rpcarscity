@@ -106,6 +106,14 @@ public class MainActivity extends Activity {
 
     /** Ponte para o jogo verificar atualização (sem CORS): só baixa texto de https://rpcarscity-eta.vercel.app/ */
     private class Bridge {
+        /** Versão REAL do app instalado (versionName do APK, ex.: 4.22.0). O aviso de "Nova versão" compara com isto. */
+        @android.webkit.JavascriptInterface
+        public String ver() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) { return ""; }
+        }
+
         @android.webkit.JavascriptInterface
         public void get(final String id, final String url) {
             new Thread(() -> {
