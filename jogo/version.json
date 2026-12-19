@@ -1,23 +1,23 @@
 {
- "version": "4.22",
- "date": "2026-12-17",
- "notes": "FPS estável, online, sem chuva, Discord",
+ "version": "4.24",
+ "date": "2026-12-19",
+ "notes": "Loja VIP, gerador do CEO, online",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4090281,
-   "h": "db35146b5cb126976c2271ef933707d4e4bb7ac106f884971f0ffe2a3bd38a50"
+   "s": 4101319,
+   "h": "9e08aecffa45e88247e6167fd5202d2016542a26e19db72e8247eb43d3534570"
   },
   {
    "p": "apk.json",
    "s": 118,
-   "h": "f1450bd5fe2e41b3bdd6d1a1c37e34ad52f3a8c49218ea90427d4f31d12ce843"
+   "h": "4700bf636bb7de81bb4b7fcd3bc316c249efefd9b4c959478b353fcf0aeebb43"
   },
   {
    "p": "atualizacoes.js",
-   "s": 23502,
-   "h": "4c21e4b6c77ef1ccafa237aa536361089e048a045c7818c515d81794796b63d7"
+   "s": 24412,
+   "h": "3235347e4bf7e223638827c393622cffb2a014ccdf145bd3ab761140866f8900"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -80,6 +80,11 @@
    "h": "499db056ecbb668c205c4b3c5b41995649783af217c3cf769311ed1cfcd18ed1"
   },
   {
+   "p": "carros/sparco.js",
+   "s": 832474,
+   "h": "dd7780e440102f9944ba54e4da97ab5d0e0ceb97687d9420cb324b974718d7f2"
+  },
+  {
    "p": "carros/voyage.js",
    "s": 11493326,
    "h": "efbfc383f3f4ed33f0a6135d9dd9957440899f31c9f5266bff3e24a53eb31a01"
@@ -126,8 +131,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 37142,
-   "h": "24f27adc10e08960d37f923e7a4944bdfc0b971d0762b21a1d9de132b225adfa"
+   "s": 39906,
+   "h": "1679fa09357a038875b95cc8b3180e76fbbbdc61bdcd916f563c0d19503c950a"
   }
  ],
  "ext": [
