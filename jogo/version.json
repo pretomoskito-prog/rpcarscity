@@ -1,13 +1,13 @@
 {
  "version": "4.25",
  "date": "2026-12-19",
- "notes": "Servidor online atualizado",
+ "notes": "Loja VIP, gerador do CEO, online",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
    "s": 4101401,
-   "h": "580779860d01607852c498649453d4577ee080a03a207169481e352a669a6353"
+   "h": "6b768c38a46de58ae01f474d77a2f5e0bc89dca03c9bd7567c15211ed9464e2d"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 24628,
-   "h": "19a7664cb171cd72b3a22d746e3c14bc99b9458d94116e3834c316b9971ee38c"
+   "s": 24412,
+   "h": "3235347e4bf7e223638827c393622cffb2a014ccdf145bd3ab761140866f8900"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -96,8 +96,8 @@
   },
   {
    "p": "config.js",
-   "s": 294,
-   "h": "5ce0088d5c448e5b9267ebf2e6a9759d6546bc78e63599b950fcba326cf41beb"
+   "s": 290,
+   "h": "5c30f97ba255200de972c610f6889c3ca57c7eed4dde175c8335d5eb10ac00dd"
   },
   {
    "p": "icons/apple-touch-icon.png",
@@ -131,8 +131,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 40026,
-   "h": "7e59fa7ae33fb14a31a0564eec581b1651381068604a153baa69df86994958b1"
+   "s": 39906,
+   "h": "1679fa09357a038875b95cc8b3180e76fbbbdc61bdcd916f563c0d19503c950a"
   }
  ],
  "ext": [
