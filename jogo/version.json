@@ -1,13 +1,13 @@
 {
- "version": "4.24",
+ "version": "4.25",
  "date": "2026-12-19",
- "notes": "Loja VIP, gerador do CEO, online",
+ "notes": "Servidor online atualizado",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
    "s": 4101401,
-   "h": "6b768c38a46de58ae01f474d77a2f5e0bc89dca03c9bd7567c15211ed9464e2d"
+   "h": "580779860d01607852c498649453d4577ee080a03a207169481e352a669a6353"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 24412,
-   "h": "3235347e4bf7e223638827c393622cffb2a014ccdf145bd3ab761140866f8900"
+   "s": 24628,
+   "h": "19a7664cb171cd72b3a22d746e3c14bc99b9458d94116e3834c316b9971ee38c"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -131,8 +131,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 39908,
-   "h": "9d515e12f69ba4a9da385a15560663b8ce3f43925f0abd54eebe9a90cbae7f48"
+   "s": 40026,
+   "h": "7e59fa7ae33fb14a31a0564eec581b1651381068604a153baa69df86994958b1"
   }
  ],
  "ext": [
