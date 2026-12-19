@@ -30,7 +30,7 @@ function detect(){
 const DEV=detect();
 
 /* =============== Navegação por abas =============== */
-const PAGES=['inicio','garagem','fueltech','video','baixar'];
+const PAGES=['inicio','garagem','fueltech','video','loja','baixar'];
 function go(p,push){
   if(!PAGES.includes(p))p='inicio';
   PAGES.forEach(k=>{const el=$('#p-'+k);if(el)el.hidden=k!==p});
