@@ -6,8 +6,8 @@
 window.RPCC_ANDROID = {
   // 1) Link público do MEGA (botão "Obter link" > "Link com chave"). Ex.: 'https://mega.nz/file/AbCdEf12#chaveDoArquivo'
   //    Enquanto estiver vazio, a página mostra "APK em preparação" e o botão fica desativado.
-  megaUrl: 'https://mega.nz/folder/fnpCDIJC#zTHaUoahAsIsm_R9d0W8Lg',   // parte 1
-  megaUrl2: 'https://mega.nz/folder/KjAFGI4K#tc-MSzFy10ZIqgh8sbOIJA',  // parte 2 (mesma atualização; deixe '' se não houver)
+  megaUrl: 'https://mega.nz/file/fuwDxYqC#0PyS-KqKLUlDugduhFqgcjwIZUNqrO-eVQeep2Q59V8',   // parte 1
+  megaUrl2: 'https://mega.nz/file/fuwDxYqC#0PyS-KqKLUlDugduhFqgcjwIZUNqrO-eVQeep2Q59V8',  // parte 2 (mesma atualização; deixe '' se não houver)
 
   // 2) Dados da versão disponível (mostrados na página)
   versao: '4.17',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
