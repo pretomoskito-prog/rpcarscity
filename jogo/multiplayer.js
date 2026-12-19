@@ -4,7 +4,7 @@ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))
 const MP=window.MP={on:false,room:null,me:null,players:{},log:[],unread:0,state:'local',err:'',race:null,rtt:0,off:0,rev:null,sync:'',sent:0,recv:0,resync:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let SEL=LS('rpcc_online')||null,ws=null,tries=0,seq=0,kicked=0,rt=0,pushT=0,applying=0;
-const SERVER='https://rpcarscity-server.onrender.com';// endereço interno do servidor (o jogador não digita nada)
+const SERVER='https://rpcarscity-server-1.onrender.com';// endereço interno do servidor (o jogador não digita nada)
 const url=()=>String(((LS('rpcc_srv')||window.RPCC_SERVER||SERVER)+'')).trim().replace(/\/+$/,'');
 const wsUrl=()=>url().replace(/^http/,'ws')+'/ws?token='+encodeURIComponent(SEL.token);
 async function api(p,m,b,tk){const r=await fetch(url()+p,{method:m||'GET',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}
