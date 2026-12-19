@@ -4,8 +4,8 @@ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))
 const MP=window.MP={on:false,room:null,me:null,players:{},log:[],unread:0,state:'local',err:'',race:null,rtt:0,off:0,rev:null,sync:'',sent:0,recv:0,resync:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let SEL=LS('rpcc_online')||null,ws=null,tries=0,seq=0,kicked=0,rt=0,pushT=0,applying=0;
-const SERVER='https://rpcarscity-server.onrender.com';// endereço interno do servidor (o jogador não digita nada)
-const url=()=>String(((LS('rpcc_srv')||window.RPCC_SERVER||SERVER)+'')).trim().replace(/\/+$/,'');
+const SERVER='https://rpcarscity-server-1.onrender.com';// endereço interno do servidor (o jogador não digita nada)
+const url=()=>{let s=String(LS('rpcc_srv')||'').trim().replace(/\/+$/,'');if(/^https?:\/\/rpcarscity-server\.onrender\.com$/i.test(s))s='';return String((s||window.RPCC_SERVER||SERVER)+'').trim().replace(/\/+$/,'')};
 const wsUrl=()=>url().replace(/^http/,'ws')+'/ws?token='+encodeURIComponent(SEL.token);
 async function api(p,m,b,tk){const r=await fetch(url()+p,{method:m||'GET',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:b?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const e=new Error(j.erro||('Erro '+r.status));e.status=r.status;e.j=j;throw e}return j}
@@ -67,6 +67,8 @@ function ping(){send({t:'ping',c:Date.now()});clearTimeout(ping.t);ping.t=setTim
 function logoutOnline(expired){if(window.NPCON)NPCON.drop();kicked=0;SEL=null;LS('rpcc_online',null);try{ws&&ws.close()}catch(e){}ws=null;MP.on=false;MP.state='local';MP.room=null;MP.players={};clearRemote();if(expired)toast('Sessão online expirada. Entre de novo.');ui()}
 function onMsg(m){switch(m.t){
  case 'hello':MP.me=m.id;MP.ns=m.ns||0;MP.role=null;MP.srvOk=m.moedas!==undefined;if(m.moedas!==undefined)coinSet(m.moedas);admAuto();break;
+ case 'vip':vipApply(m.v);break;
+ case 'vipcash':vipCash(m);break;
  case 'nm':if(MP.players[m.id])MP.players[m.id].nome=m.nome;break;
  case 'tp':tpBox(m.por);break;
  case 'ban':kicked=1;toast('🚫 '+m.m);logoutOnline();MP.err=m.m;ui();break;
@@ -195,10 +197,20 @@ const stripTag=n=>String(n||'').replace(/^\[\w+\]\s*/,'').toLowerCase();
 function admKeyOf(n){const m=LS('rpcc_admkeys')||{};if(m[n])return m[n];if(n=='moskitao'){try{const c=JSON.parse(localStorage.getItem('rpcc_ceo_v1')||'{}');return c['moskitao@online.rpcc']||Object.values(c)[0]||''}catch(e){}}return ''}
 async function admAuto(){const n=SEL?stripTag(SEL.nome):'';if(n!='moskitao'&&n!='mrduck')return;const k=admKeyOf(n);if(k)admLogin(k,1)}
 async function admLogin(k,silent){try{const r=await admReq({a:'auth',key:k});if(r.ok){MP.role=r.role;const m=LS('rpcc_admkeys')||{};m[stripTag(SEL.nome)]=k;LS('rpcc_admkeys',m);MP.admMsg='✅ Cargo ativo: '+r.role.toUpperCase();if(!silent)toast('✅ Cargo ativado')}else MP.admMsg='⚠ '+(r.m||'Falha')}catch(e){MP.admMsg='⚠ '+e.message}ui()}
-MP.coinGive=async(nome,n)=>{try{if(!MP.on){try{toast('⏳ Acordando o servidor online… (pode levar até 1 min)')}catch(_){}for(let i=0;i<60&&!MP.on;i++){if(i%15===14&&SEL&&url())try{connect()}catch(_){}await new Promise(r=>setTimeout(r,1000))}if(!MP.on)return{ok:0,m:'Servidor online não respondeu. Entre no modo Online (conta Moskitao), espere aparecer ONLINE e tente de novo.'}}if(!Number.isInteger(n)||n<1||n>1e9)return{ok:0,m:'Quantidade inválida (inteiro de 1 a 1.000.000.000)'};
- if(MP.role!=='ceo'){const k=admKeyOf('moskitao');if(k)await admLogin(k,1);if(MP.role!=='ceo')return{ok:0,m:(MP.srvOk===false?'O servidor online está com versão antiga (suba o server.js v4.17 no Render)':(MP.admMsg||'Cargo CEO não ativo')+' — entre com a conta Moskitao e use o Painel 🛡️ no app Online para digitar a chave')}}
+async function ceoReady(){try{if(!MP.on){
+  if(!SEL)return 'Você não está logado no modo Online. Entre com a conta Moskitao (botão ONLINE), espere aparecer ONLINE e tente de novo.';
+  const wm=MP.wakeMax;MP.wakeMax=120000;try{await wake(sec=>{MP.genStat='⏳ Acordando o servidor… '+sec+'s (até 2 min)';try{MP.onGenStat&&MP.onGenStat(MP.genStat)}catch(_){}})}catch(e){MP.wakeMax=wm;MP.genStat='';return 'O servidor não respondeu em 2 minutos. Endereço tentado: '+url()+'/health — abra esse endereço no navegador; se não carregar, o servidor do Render está parado/fora do ar ou o endereço está errado.'}MP.wakeMax=wm;MP.genStat='';
+  for(let i=0;i<40&&!MP.on;i++){if(i%10===0&&SEL&&url())try{connect()}catch(_){}await new Promise(r=>setTimeout(r,1000))}
+  if(!MP.on)return 'O servidor acordou, mas a conexão online não abriu. Saia e entre de novo na conta Moskitao (ONLINE) e tente outra vez.'}
+ if(MP.role!=='ceo'){const k=admKeyOf('moskitao');if(k)await admLogin(k,1);if(MP.role!=='ceo')return (MP.srvOk===false?'O servidor online está com versão antiga (suba o server.js v4.17 no Render)':(MP.admMsg||'Cargo CEO não ativo')+' — entre com a conta Moskitao e use o Painel 🛡️ no app Online para digitar a chave')}
+return ''}catch(e){return e.message}}
+MP.ceoReady=ceoReady;
+MP.coinGive=async(nome,n)=>{try{const er=await ceoReady();if(er)return{ok:0,m:er};if(!Number.isInteger(n)||n<1||n>1e9)return{ok:0,m:'Quantidade inválida (inteiro de 1 a 1.000.000.000)'};
  if(!await mpModal({text:'🪙 Adicionar '+n.toLocaleString('pt-BR')+' moedas para "'+nome+'"?',ok:'DOAR'}))return{ok:0,m:'Cancelado'};
  const r=await admReq({a:'coins',op:'add',nome,n,cf:1});return r.a=='coins'?{ok:1,m:'✅ '+r.m+' (saldo '+r.v.toLocaleString('pt-BR')+')'}:{ok:0,m:r.m}}catch(e){return{ok:0,m:e.message}}};
+MP.vipAdm=async(op,nome,tier,car)=>{try{const er=await ceoReady();if(er)return{ok:0,m:er};
+ if(op!=='get'&&!await mpModal({text:(op==='rem'?'Remover o VIP de':'Liberar '+tier.toUpperCase()+' para')+' "'+nome+'"?',ok:'CONFIRMAR'}))return{ok:0,m:'Cancelado'};
+ const r=await admReq({a:'vip',op,nome,tier,car,cf:1});return r.a=='vip'?{ok:1,m:r.m||'',v:r.v,nome:r.nome}:{ok:0,m:r.m}}catch(e){return{ok:0,m:e.message}}};
 function tpBox(por){let n=0;const go=()=>{if(typeof st!=='undefined'&&(st=='run'||MP.race)&&n++<40){setTimeout(go,1500);return}
   if(typeof toBoxIn==='function'){if(typeof st!=='undefined'&&st=='run')return;toBoxIn();toast('🛡️ '+(por||'Staff')+' levou você para o box')}};go()}
 async function admAct(a,id){const D=PH.srv=PH.srv||{},nome=(D.admN||'').trim();
@@ -270,4 +282,19 @@ if(SEL&&url()){MP.state='conectando';connect();api('/api/save','GET',null,SEL.to
 (function(){const B=document.createElement('div');B.id='onCnt';B.style.cssText='position:fixed;left:calc(50% + 74px);top:2px;z-index:2147482000;background:#000a;color:#7dff8a;font:700 11px/1.2 ui-monospace,Menlo,Consolas,monospace;padding:2px 7px;border-radius:7px;border:1px solid #ffffff33;white-space:nowrap;display:none;pointer-events:none';document.body.appendChild(B);
  async function poll(){try{if(document.hidden||!SEL||!url()){B.style.display='none';return}const r=await fetch(url()+'/health',{cache:'no-store'});const j=await r.json();const n=(j.jogando!==undefined?j.jogando:j.online);if(typeof n==='number'){MP.nOn=n;B.textContent='🟢 '+n+' online';B.style.display='block'}}catch(_){B.style.display='none'}}
  MP.countNow=poll;setInterval(poll,20000);setTimeout(poll,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})})();
+
+
+// ---------- VIP (vem do servidor; o CEO libera pelo nick) ----------
+function vipApply(v){try{MP.vip=v||null;if(typeof SV==='undefined'||!v)return;let ch=0;SV.vipTmp=SV.vipTmp||{};
+ const act=v.active?v.cars||[]:[];
+ for(const id of act){if(typeof CARSPEC!=='undefined'&&!CARSPEC[id])continue;if(!SV.own.includes(id)){SV.own.push(id);ch=1;if(!v.perm)SV.vipTmp[id]=1}else if(v.perm&&SV.vipTmp[id]){delete SV.vipTmp[id]}}
+ for(const id of Object.keys(SV.vipTmp)){if(v.perm&&act.includes(id)){delete SV.vipTmp[id];continue}
+  if(!act.includes(id)){delete SV.vipTmp[id];const k=SV.own.indexOf(id);if(k>=0&&SV.own.length>1){SV.own.splice(k,1);ch=1;if(SV.cur===id)SV.cur=SV.own[0]}}}
+ if(ch){svSave();try{typeof phRefresh==='function'&&phRefresh()}catch(e){}toast(v.active?'💎 '+v.n+': carro VIP na sua garagem!':'⌛ Seu VIP acabou: o carro VIP saiu da garagem')}
+ if(v.cash>0)send({t:'vipclaim'})}catch(e){console.warn('vip',e)}}
+function vipCash(m){try{if(typeof SV==='undefined')return;SV.vipDone=SV.vipDone||[];
+ if(!SV.vipDone.includes(m.id)&&m.n>0){SV.cash+=m.n;SV.vipDone.push(m.id);if(SV.vipDone.length>20)SV.vipDone.shift();svSave();try{typeof phCash==='function'&&phCash()}catch(e){}toast('💎 VIP: +R$ '+Math.floor(m.n).toLocaleString('pt-BR')+' na sua conta')}
+ send({t:'vipack',id:m.id})}catch(e){console.warn('vipc',e)}}
+// pré-aquecimento: o Render grátis dorme; ao abrir o jogo já "cutuca" o servidor para ele ir acordando enquanto a pessoa navega.
+setTimeout(()=>{try{const u=url();if(u&&/^https:\/\//.test(u))fetch(u+'/health',{cache:'no-store',mode:'no-cors'}).catch(()=>{})}catch(_){}},2500);
 })();

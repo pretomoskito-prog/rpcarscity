@@ -1,23 +1,23 @@
 {
- "version": "4.24",
+ "version": "4.25",
  "date": "2026-12-19",
- "notes": "Banco Sparco em todos os carros",
+ "notes": "Servidor online atualizado",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4096694,
-   "h": "0435d86e2be75c459c6a0dab6f95888b29cab4e8f1c503c250d8fbf56b982200"
+   "s": 4101401,
+   "h": "580779860d01607852c498649453d4577ee080a03a207169481e352a669a6353"
   },
   {
    "p": "apk.json",
    "s": 118,
-   "h": "f1450bd5fe2e41b3bdd6d1a1c37e34ad52f3a8c49218ea90427d4f31d12ce843"
+   "h": "d5d5e570e3fb0f2a3bd97243b67baec1caeab1ae7eb4aeb772d554ed5241b47b"
   },
   {
    "p": "atualizacoes.js",
-   "s": 23936,
-   "h": "996c2a651be298dab7563af3b5c91e255a87766a231bfc6eea6711289e42ecee"
+   "s": 24628,
+   "h": "19a7664cb171cd72b3a22d746e3c14bc99b9458d94116e3834c316b9971ee38c"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -96,8 +96,8 @@
   },
   {
    "p": "config.js",
-   "s": 290,
-   "h": "5c30f97ba255200de972c610f6889c3ca57c7eed4dde175c8335d5eb10ac00dd"
+   "s": 294,
+   "h": "5ce0088d5c448e5b9267ebf2e6a9759d6546bc78e63599b950fcba326cf41beb"
   },
   {
    "p": "icons/apple-touch-icon.png",
@@ -131,8 +131,8 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 37142,
-   "h": "24f27adc10e08960d37f923e7a4944bdfc0b971d0762b21a1d9de132b225adfa"
+   "s": 40026,
+   "h": "7e59fa7ae33fb14a31a0564eec581b1651381068604a153baa69df86994958b1"
   }
  ],
  "ext": [
