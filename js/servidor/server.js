@@ -7,7 +7,7 @@ fs.mkdirSync(DATA,{recursive:true});
 // ---------- armazenamento ----------
 const FILE=path.join(DATA,'db.json');let DB={users:{},saves:{}};
 try{DB=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(e){}
-DB.bans=DB.bans||{};DB.coins=DB.coins||{};DB.log=DB.log||[];DB.users=DB.users||{};DB.saves=DB.saves||{};
+DB.bans=DB.bans||{};DB.vip=DB.vip||{};DB.coins=DB.coins||{};DB.log=DB.log||[];DB.users=DB.users||{};DB.saves=DB.saves||{};
 process.on('uncaughtException',e=>console.error('[erro]',e&&e.stack||e));
 let dirty=0;function flush(){if(!dirty)return;dirty=0;const t=FILE+'.tmp';fs.writeFileSync(t,JSON.stringify(DB));fs.renameSync(t,FILE)}
 setInterval(flush,3000).unref();process.on('SIGTERM',()=>{flush();process.exit(0)});process.on('SIGINT',()=>{flush();process.exit(0)});
@@ -33,12 +33,23 @@ setInterval(()=>{const n=Date.now();for(const [k,a] of rl)if(!a.length||n-a[a.le
 // ---------- HTTP ----------
 function body(req){return new Promise((ok,no)=>{let b='';req.on('data',c=>{b+=c;if(b.length>2e6){no(new Error('grande'));req.destroy()}});req.on('end',()=>{try{ok(b?JSON.parse(b):{})}catch(e){no(e)}});req.on('error',no)})}
 function send(res,c,o){res.writeHead(c,{'Content-Type':'application/json','Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'Content-Type,Authorization','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS','Cache-Control':'no-store'});res.end(JSON.stringify(o))}
+// ---------- VIP (liberado SÓ pelo CEO, validado aqui no servidor) ----------
+// Prata: +R$20 mil/dia + carro VIP enquanto durar (30 dias). Ouro: +R$100 mil/dia + carro especial por 30 dias.
+// Diamante: R$1 milhão na conta (uma vez) + 1 carro premium PERMANENTE + tag [VIP] no nick.
+const CARIDS=['chevette','voyage','civic','z370','p206','a3','r35','r8','lambo','r34','gtrn','m517','divo'];
+const VIPS={prata:{n:'VIP Prata',daily:20000,days:30,cars:['civic']},ouro:{n:'VIP Ouro',daily:100000,days:30,cars:['r35']},diamante:{n:'VIP Diamante',daily:0,days:0,cash:1000000,cars:['lambo']}};
+const dayKey=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,10);// dia de Brasília
+function vipAct(k){const v=DB.vip[k];return v&&(!v.ate||v.ate>Date.now())?v:null}
+function vipPub(k){const v=DB.vip[k];if(!v)return null;const a=!!vipAct(k);return{tier:v.tier,n:(VIPS[v.tier]||{}).n||v.tier,active:a,ate:v.ate||0,perm:v.ate?0:1,cars:a?v.cars:[],cash:(v.cashDue||0)+(v.fl?v.fl.n:0)}}
+function vipDaily(k){const v=vipAct(k);if(!v)return;const d=(VIPS[v.tier]||{}).daily||0;if(d&&v.last!==dayKey()){v.last=dayKey();v.cashDue=(v.cashDue||0)+d;dirty=1}}
+function vipPush(p){if(p&&p.ws&&p.ws.open){vipDaily(p.k);const v=vipPub(p.k);if(v)p.ws.send({t:'vip',v})}}
+setInterval(()=>{for(const p of PLAYERS.values())vipPush(p)},5*60*1000).unref();
 const srv=http.createServer(async(req,res)=>{
  const ip=req.headers['x-forwarded-for']?String(req.headers['x-forwarded-for']).split(',')[0].trim():req.socket.remoteAddress;
  if(req.method=='OPTIONS')return send(res,204,{});
  const u=req.url.split('?')[0];
  try{
-  if(u=='/'||u=='/health')return send(res,200,{ok:1,nome:'RPcarsCity',adm:1,v:'4.22',jogando:[...PLAYERS.values()].filter(q=>q.ws&&q.ws.open).length,online:[...ROOMS.values()].reduce((a,r)=>a+r.m.size,0),salas:ROOMS.size});
+  if(u=='/'||u=='/health')return send(res,200,{ok:1,nome:'RPcarsCity',adm:1,v:'4.24',jogando:[...PLAYERS.values()].filter(q=>q.ws&&q.ws.open).length,online:[...ROOMS.values()].reduce((a,r)=>a+r.m.size,0),salas:ROOMS.size});
   if(u=='/api/register'&&req.method=='POST'){
    if(limit(ip,10))return send(res,429,{erro:'Muitas tentativas, aguarde 1 minuto'});
    const b=await body(req),n=String(b.nome||'').trim(),p=String(b.senha||'');
@@ -93,7 +104,7 @@ const ROOMS=new Map(),PLAYERS=new Map();// PLAYERS: user key -> player
 let NID=1;
 function room(code){let r=ROOMS.get(code);if(!r){r={code,pub:code=='CIDADE',m:new Map(),races:new Map()};ROOMS.set(code,r)}return r}
 function bc(r,o,except){const s=JSON.stringify(o);for(const p of r.m.values())if(p!==except&&p.ws&&p.ws.open)p.ws.send(s)}
-function dn(p){const u=DB.users[p.k];return (u&&u.role?TAG[u.role]:'')+p.nome}
+function dn(p){const u=DB.users[p.k],v=vipAct(p.k);return (u&&u.role?TAG[u.role]:(v&&v.tier=='diamante'?'[VIP] ':''))+p.nome}
 function roster(r){return [...r.m.values()].map(p=>({id:p.id,nome:dn(p),car:p.car,on:p.ws&&p.ws.open?1:0}))}
 function code(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(;;){let c='';for(let i=0;i<5;i++)c+=A[crypto.randomInt(A.length)];if(!ROOMS.has(c))return c}}
 function joinRoom(p,c){
@@ -119,7 +130,7 @@ function newConn(ws,token,sid){
  ws.onmsg=t=>onMsg(p,ws,t);
  ws.onclose=()=>{if(p.ws!==ws)return;p.ws=null;if(p.room)bc(p.room,{t:'off',id:p.id},p);
   p.hold=setTimeout(()=>{if(!p.ws){leaveRoom(p);PLAYERS.delete(p.k)}},HOLD)};
- ws.send({t:'hello',id:p.id,nome:dn(p),re:re?1:0,srvT:Date.now(),ns:NPCSEED,moedas:DB.coins[k]||0});
+ ws.send({t:'hello',id:p.id,nome:dn(p),re:re?1:0,srvT:Date.now(),ns:NPCSEED,moedas:DB.coins[k]||0});vipPush(p);
  if(p.room){// reconexão: volta pra mesma sala
   p.room.m.set(p.k,p);ws.send({t:'room',code:p.room.code,pub:p.room.pub,eu:p.id,players:roster(p.room),re:1});bc(p.room,{t:'on',id:p.id},p)}
  else joinRoom(p,'CIDADE')}
@@ -139,6 +150,10 @@ function onMsg(p,ws,txt){
   case 'cspend':{const n=Math.floor(+m.n);const cur=DB.coins[p.k]||0;
    if(!(n>=1)||n>1e9||n>cur){ws.send({t:'coin',v:cur,r:m.r,err:'Saldo de moedas insuficiente'});break}
    DB.coins[p.k]=cur-n;dirty=1;ws.send({t:'coin',v:cur-n,r:m.r,ok:1,sp:n});break}
+  case 'vip?':vipPush(p);break;
+  case 'vipclaim':{const v=DB.vip[p.k];if(!v)break;if(!v.fl&&(v.cashDue||0)>0){v.fl={id:crypto.randomBytes(6).toString('hex'),n:v.cashDue};v.cashDue=0;dirty=1}
+   if(v.fl)ws.send({t:'vipcash',id:v.fl.id,n:v.fl.n});break}
+  case 'vipack':{const v=DB.vip[p.k];if(v&&v.fl&&v.fl.id===m.id){v.fl=null;dirty=1}vipPush(p);break}
   case 'coin?':ws.send({t:'coin',v:DB.coins[p.k]||0});break;
   case 'ping':ws.send({t:'pong',c:m.c,s:now});break;
   case 'room':{const e=joinRoom(p,m.code);if(e)ws.send({t:'erro',m:e});break}
@@ -188,6 +203,18 @@ function onAdm(p,ws,m){
    if(m.op=='add'){if(m.cf!==1)return rep({a:'err',m:'Confirmação necessária'});const n=m.n;if(!Number.isInteger(n)||n<1||n>1e9)return rep({a:'err',m:'Quantidade inválida (1 a 1.000.000.000)'});
     const nv=Math.min(1e12,cur+n);DB.coins[tk]=nv;dirty=1;logA(p,'moedas+',T.nome,String(n));
     const q=PLAYERS.get(tk);if(q&&q.ws)q.ws.send({t:'coin',v:nv,rec:n,de:dn(p)});return rep({a:'coins',nome:T.nome,v:nv,m:'+'+n+' moedas para '+T.nome})}
+   return rep({a:'err',m:'Operação inválida'})}
+  case 'vip':{if(!isC)return rep({a:'err',m:'Apenas o CEO libera VIP'});if(!T)return rep({a:'err',m:'Jogador não encontrado'});
+   const old=DB.vip[tk];
+   if(m.op=='get')return rep({a:'vip',nome:T.nome,v:vipPub(tk)});
+   if(m.cf!==1)return rep({a:'err',m:'Confirmação necessária'});
+   const notify=()=>{const q=PLAYERS.get(tk);if(q&&q.ws){vipPush(q);if(q.room)bc(q.room,{t:'nm',id:q.id,nome:dn(q)})}};
+   if(m.op=='rem'){if(!old)return rep({a:'err',m:T.nome+' não tem VIP'});old.ate=1;old.cars=[];dirty=1;logA(p,'vip-remover',T.nome,old.tier);notify();return rep({a:'vip',nome:T.nome,v:vipPub(tk),m:'VIP de '+T.nome+' removido'})}
+   if(m.op=='set'){const tier=String(m.tier||''),D=VIPS[tier];if(!D)return rep({a:'err',m:'Plano inválido (prata, ouro ou diamante)'});
+    const car=m.car?String(m.car):D.cars[0];if(!CARIDS.includes(car))return rep({a:'err',m:'Carro inválido'});
+    const keep=old&&vipAct(tk)&&old.tier==tier;let ate=0;if(D.days){const b=keep&&old.ate?Math.max(Date.now(),old.ate):Date.now();ate=b+D.days*864e5}
+    DB.vip[tk]={tier,ate,cars:[car],last:'',cashDue:(old?old.cashDue||0:0)+(D.cash||0),fl:old&&old.fl||null};dirty=1;
+    logA(p,'vip+',T.nome,tier+' '+car);notify();return rep({a:'vip',nome:T.nome,v:vipPub(tk),m:'✅ '+D.n+' liberado para '+T.nome+(ate?' até '+new Date(ate).toLocaleDateString('pt-BR'):' (permanente)')})}
    return rep({a:'err',m:'Operação inválida'})}
   case 'log':{if(!isC)return rep({a:'err',m:'Apenas o CEO vê o registro'});return rep({a:'log',l:DB.log.slice(-40).reverse()})}
  }}
