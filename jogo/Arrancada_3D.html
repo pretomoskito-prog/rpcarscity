@@ -4686,9 +4686,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
    if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();viewCoins('Geradas '+nf(n)+' 🪙',1)};
   if($('ckGo'))$('ckGo').onclick=()=>viewCeoKey()}
  $('lchCoin').onclick=()=>viewCoins();
- const COINS={login(u){CUR=u;if(u.online&&window.MP&&MP.coins!==undefined&&MP.coins!==null)setBal(u.email,MP.coins);ceoCheck(u).then(ok=>{paint();takeInbox(u);paint();let asked=0;try{asked=sessionStorage.getItem('rpcc_ceo_asked')}catch(_){}
+ const COINS={login(u){CUR=u;if((u.online||(window.MP&&MP.session&&MP.session()))&&window.MP&&MP.coins!==undefined&&MP.coins!==null)setBal(u.email,MP.coins);ceoCheck(u).then(ok=>{paint();takeInbox(u);paint();let asked=0;try{asked=sessionStorage.getItem('rpcc_ceo_asked')}catch(_){}
    if(!ok&&u.nome.toLowerCase()==CEO_N&&!asked){try{sessionStorage.setItem('rpcc_ceo_asked','1')}catch(_){}setTimeout(()=>viewCeoKey(),700)}})},logout(){CUR=null;CEO=false}};
- window.RPCOINS={get ceo(){return CEO},set(v){if(CUR&&CUR.online){setBal(CUR.email,v);paint()}}};
+ window.RPCOINS={get ceo(){return CEO},set(v){if(CUR&&(CUR.online||(window.MP&&MP.session&&MP.session()))){setBal(CUR.email,v);paint()}}};
  // sessão salva
  try{const k=rd(KS,null)||(sessionStorage.getItem(KS)?{email:sessionStorage.getItem(KS)}:null);
   if(k){const u=rd(KU,{})[k.email];if(u)enter(u,!!rd(KS,null))}}catch(_){}
