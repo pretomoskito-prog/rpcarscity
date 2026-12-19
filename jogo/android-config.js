@@ -10,7 +10,7 @@ window.RPCC_ANDROID = {
   megaUrl2: '',  // opcional: segunda parte (deixe vazio se o APK for um arquivo só)
 
   // 2) Dados da versão disponível (mostrados na página)
-  versao: '4.24',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
+  versao: '4.25',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
   tamanho: '',           // ex.: '128 MB'  -> use o tamanho REAL do arquivo APK
   data: '19/12/2026',              // ex.: '12/12/2026'
   pacote: 'br.rpcarscity.arrancada3d',   // ID do pacote do aplicativo (confira no APK gerado)
