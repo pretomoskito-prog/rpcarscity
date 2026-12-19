@@ -10,7 +10,7 @@ window.RPCC_ANDROID = {
   megaUrl2: '',  // opcional: segunda parte (deixe vazio se o APK for um arquivo só)
 
   // 2) Dados da versão disponível (mostrados na página)
-  versao: '4.24',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
+  versao: '4.25',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
   tamanho: '',           // ex.: '128 MB'  -> use o tamanho REAL do arquivo APK
   data: '19/12/2026',              // ex.: '12/12/2026'
   pacote: 'br.rpcarscity.arrancada3d',   // ID do pacote do aplicativo (confira no APK gerado)
@@ -18,7 +18,7 @@ window.RPCC_ANDROID = {
   sha256: '',            // opcional: hash SHA-256 do APK para o jogador conferir
 
   // 3) Novidades desta versão (lista)
-  novidades: ['Loja VIP (Prata, Ouro e Diamante)','Banco esportivo Sparco em todos os carros','Contador de FPS corrigido e jogadores online na tela','Chuva removida e botão do Discord','Mais FPS no box e na cidade'],         // ex.: ['Modo online', 'Melhorias de desempenho']
+  novidades: ['Servidor online novo: gerador do CEO e VIP funcionando no Android','Loja VIP (Prata, Ouro e Diamante)','Banco esportivo Sparco em todos os carros','Contador de FPS corrigido e jogadores online na tela','Chuva removida e botão do Discord','Mais FPS no box e na cidade'],         // ex.: ['Modo online', 'Melhorias de desempenho']
 
   // 4) Histórico (opcional): versões anteriores, a mais nova primeiro
   historico: []          // ex.: [{versao:'1.0', data:'12/12/2026', nota:'Primeira versão'}]
