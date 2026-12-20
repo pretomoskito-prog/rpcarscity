@@ -1,23 +1,23 @@
 {
- "version": "4.25",
- "date": "2026-12-19",
- "notes": "Servidor online atualizado",
+ "version": "4.28",
+ "date": "2026-12-20",
+ "notes": "Loja Acessorios",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4101401,
-   "h": "580779860d01607852c498649453d4577ee080a03a207169481e352a669a6353"
+   "s": 4614924,
+   "h": "3be72bc35ab021db276585f65791ee6bf0dd0549c3cdca0cafbe032189dbf157"
   },
   {
    "p": "apk.json",
    "s": 118,
-   "h": "d5d5e570e3fb0f2a3bd97243b67baec1caeab1ae7eb4aeb772d554ed5241b47b"
+   "h": "c8960430cabd8cce8c044a5edac35d91b9d00ee1ce5eaaa41967388520cea04e"
   },
   {
    "p": "atualizacoes.js",
-   "s": 24628,
-   "h": "19a7664cb171cd72b3a22d746e3c14bc99b9458d94116e3834c316b9971ee38c"
+   "s": 26118,
+   "h": "6add007982ab0fe2c377044a55289a8196e51342c11ed8d57db372b7c422f597"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -53,6 +53,11 @@
    "p": "carros/lambo.js",
    "s": 1218201,
    "h": "5057362ccd51fb007e6ca67a904a4c869daed410a0c928839b90e335876ca297"
+  },
+  {
+   "p": "carros/logan.js",
+   "s": 4896960,
+   "h": "d4db23e5ec0bf5b380d7d5cdcd00859601349a652b887e8746b060b3d8a631cc"
   },
   {
    "p": "carros/m517.js",
