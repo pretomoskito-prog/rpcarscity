@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.26";
+window.APP_VER="4.28";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -1072,6 +1072,7 @@ function step(dt){
  if(st=='run'){et+=dt;if(rt===null&&th)rt=lcGo?.2:et;
   if(ox>414){st='done';if(best===null||et<best)best=et;board('VOCÊ GANHOU!',et.toFixed(2)+' s');$('msg').innerHTML='🏁 VOCÊ GANHOU!<br>'+et.toFixed(2)+' s · '+(v*3.6|0)+' km/h'+prizeWin(et);msgT=6}}
  if(st=='done'&&v>12)v-=22*dt;
+ v=FX.chute.step(dt,v);ACC.tk=(ACC.tk||0)+dt;if(ACC.tk>=.033){try{ACC.tick(ACC.tk)}catch(e){}ACC.tk=0}
  // direção: volante com inércia, limite de aderência dos pneus (piso molhado reduz) e deslizamento
  SS+=(sl-SS)*(1-Math.exp(-9*dt));
  let yr=SS*Math.min(1,Math.abs(v)/6)*(CS.steer/(1+v/CS.sv))*(v<0?-1:1)*SU.usK*(1+(v>33?Math.min(.5,(v-33)/90)*(1-SU.hs):0));
@@ -2183,13 +2184,15 @@ const TURBS=[
 const TURMAP={};TURBS.forEach(t=>TURMAP[t.id]=t);
 // peças: slot,sufixo,nome,modelo,preço,nível,efeitos,famílias,descrição
 const ALL=['small','mid','ap','dohc','v6','v8'],NV=['small','mid','ap','dohc'],VV=['v6','v8'];
-const SLOTN={piston:'Pistões',rod:'Bielas',crank:'Virabrequim',cam:'Comando de válvulas',head:'Cabeçote',valve:'Válvulas',vspring:'Molas de válvulas',gasket:'Juntas',manifold:'Coletor de admissão',throttle:'Corpo de borboleta',filter:'Filtro de ar',exman:'Coletor de escape',cat:'Catalisador',exhaust:'Escapamento',radiator:'Radiador',fan:'Ventoinha',oilc:'Trocador de óleo',wmeth:'Água-metanol',pump:'Bomba de combustível',inj:'Bicos injetores',reg:'Regulador de pressão',tbn:'Turbina (housing)',tman:'Coletor de escape (turbo)',wg:'Wastegate',bov:'Válvula de alívio',ic:'Intercooler',ctl:'Pressurização',pipe:'Tubulações',ecu:'Injeção eletrônica'};
+const SLOTN={chute:'Paraquedas de frenagem',piston:'Pistões',rod:'Bielas',crank:'Virabrequim',cam:'Comando de válvulas',head:'Cabeçote',valve:'Válvulas',vspring:'Molas de válvulas',gasket:'Juntas',manifold:'Coletor de admissão',throttle:'Corpo de borboleta',filter:'Filtro de ar',exman:'Coletor de escape',cat:'Catalisador',exhaust:'Escapamento',radiator:'Radiador',fan:'Ventoinha',oilc:'Trocador de óleo',wmeth:'Água-metanol',pump:'Bomba de combustível',inj:'Bicos injetores',reg:'Regulador de pressão',tbn:'Turbina (housing)',tman:'Coletor de escape (turbo)',wg:'Wastegate',bov:'Válvula de alívio',ic:'Intercooler',ctl:'Pressurização',pipe:'Tubulações',ecu:'Injeção eletrônica'};
 const CATS=[['mot','Motores'],['kit','Kits completos'],['int','Componentes internos'],['tur','Turbos'],['ali','Alimentação'],['adm','Admissão'],['esc','Escape'],['arr','Arrefecimento'],['inj','Injeção eletrônica']];
-const SLOTCAT={piston:'int',rod:'int',crank:'int',cam:'int',head:'int',valve:'int',vspring:'int',gasket:'int',manifold:'adm',throttle:'adm',filter:'adm',exman:'esc',cat:'esc',exhaust:'esc',radiator:'arr',fan:'arr',oilc:'arr',wmeth:'arr',pump:'ali',inj:'ali',reg:'ali',tbn:'tur',tman:'tur',wg:'tur',bov:'tur',ic:'tur',ctl:'tur',pipe:'tur',ecu:'inj'};
+const SLOTCAT={chute:'acc',piston:'int',rod:'int',crank:'int',cam:'int',head:'int',valve:'int',vspring:'int',gasket:'int',manifold:'adm',throttle:'adm',filter:'adm',exman:'esc',cat:'esc',exhaust:'esc',radiator:'arr',fan:'arr',oilc:'arr',wmeth:'arr',pump:'ali',inj:'ali',reg:'ali',tbn:'tur',tman:'tur',wg:'tur',bov:'tur',ic:'tur',ctl:'tur',pipe:'tur',ecu:'inj'};
 const NEEDT={tbn:1,tman:1,wg:1,bov:1,ic:1,ctl:1,pipe:1,wmeth:1};   // só funcionam com turbo
 const PARTS=[];
 (function(){
  const S=(slot,suf,n,m,p,lv,e,fam,d)=>PARTS.push({id:slot+'_'+suf,slot,n,m,p,lv,e:e||{},fam:fam||ALL,d:d||''});
+ S('chute','o','Sem paraquedas','—',0,1,{},ALL,'');
+ S('chute','p','Paraquedas de frenagem','Ø 3 m · cinta de aramida · caixa na traseira',3200,3,{w:3},ALL,'Abre atrás do carro depois da linha de chegada e freia forte em alta velocidade. Aperte o botão rápido (ou J) assim que cruzar a linha: acertou o tempo, ganha bônus de frenagem segura.');
  S('piston','o','Pistões originais','Fundidos de fábrica',0,1,{},ALL,'Servem para uso normal.');
  S('piston','f','Pistões forjados','JE 9,5:1 forjado',3800,3,{hp:.025,cap:.40,rm:300,w:-.6},ALL,'Mais leves e aguentam muito mais pressão.');
  S('rod','o','Bielas originais','Aço de fábrica',0,1,{},ALL,'Servem para uso normal.');
@@ -2334,7 +2337,7 @@ function statOf(id,cc){
  const capHp=E.hp*(E.cap+A.cap+(kit?0:0));
  const pumpSup=Math.max(A.pump,Math.max(190,E.hp*1.9));
  const gk=cc.broken&&cc.broken.gasket?.55:1,rodDead=!!(cc.broken&&cc.broken.rod);
- const mass=(CARSPEC[id]?CARSPEC[id].mass:1000),dm=(E.w-O.w)+A.w+(T&&cc.tb.m?{tp:12,tm:16,tg:20,tpr:18,tbi:30,tdr:34}[cc.tb.m]||0:0);
+ const mass=(CARSPEC[id]?CARSPEC[id].mass:1000),dm=(E.w-O.w)+A.w-(window.ACCW?window.ACCW(id):0)+(T&&cc.tb.m?{tp:12,tm:16,tg:20,tpr:18,tbi:30,tdr:34}[cc.tb.m]||0:0);
  return{E,O,A,T,kit,ic,stkIc,hpPk,RMe,capHp,pumpSup,disp,hpB:E.hp,gk,dead:rodDead,mass,dMass:dm,ecuLvl:A.lvl,lowK:A.low,cc,
   fuelK:(disp/O.disp)*(1+A.fuel)*(E.cyl>=8?1.1:1)}}
 /* turbo montado com as peças */
@@ -2865,7 +2868,9 @@ function enTick(dt){if(!EN.open)return;enViewTick(dt);enLiveTick(dt)}
 
 
 window.ENGK=ENGK;window.ENGTICK=ENGTICK;window.ENGSND=ENGSND;window.ENGLOPE=ENGLOPE;enBoot();
-return{open:enOpen,close:enClose,bay:enBay,isOpen:()=>!!EN.open,key:enKey,tick:enTick,statOf,enCar,peakOf,PSI};
+function chuteInfo(id){const it=itemOf('chute_p');return{price:it.p,inst:isInstalled(id,'chute_p'),have:ownedN('chute_p')-usedN('chute_p')>0}}
+function chuteAct(id,a){if(a==='rem')return enRemove(id,'chute_p');if(a==='buy'&&!(ownedN('chute_p')-usedN('chute_p')>0)){if(!enBuy('chute_p'))return false}return enInstall(id,'chute_p')}
+return{chuteInfo,chuteAct,open:enOpen,close:enClose,bay:enBay,isOpen:()=>!!EN.open,key:enKey,tick:enTick,statOf,enCar,peakOf,PSI};
 })();
 // ===================== SUSPENSÃO PROFISSIONAL =====================
 const D2R=PI/180,DRV={voyage:'F',civic:'F',p206:'F',logan:'F',a3:'F',chevette:'R',z370:'R',skyline:'R',r35:'R',m5:'R',r8:'R',lambo:'R',r34:'R',gtrn:'R',m518:'R',m517:'R',divo:'R'};
@@ -3724,7 +3729,7 @@ function cam(dt){
   C.position.set(p.x+f[0]*(VH.hl+.25),.5+p.y+VH.pitch*3,p.z+f[1]*(VH.hl+.25));
   const cp=Math.cos(-LK.pit*.8);C.lookAt(C.position.x+fa[0]*40*cp,.8+Math.sin(-LK.pit*.8)*40,C.position.z+fa[1]*40*cp);C.fov=72+Math.abs(v)*.13;
  }else{
-  const far=VH.cm==1,back=4.9*k*(far?1.6:1)*LK.zoom,hi=((far?4.4:2.5)*(.9+.1*k))*(.6+.4*LK.zoom)+LK.pit*back*.9;
+  const far=VH.cm==1,back=4.9*k*(far?1.6:1)*LK.zoom*(1+FX.chute.cz*1.5),hi=((far?4.4:2.5)*(.9+.1*k))*(.6+.4*LK.zoom)+LK.pit*back*.9;
   const tg=V3.set(p.x-fa[0]*back,Math.max(1.3,hi)+p.y,p.z-fa[1]*back);
   if(LK.drag)C.position.copy(tg);else C.position.lerp(tg,1-Math.exp(-12*dt));
   const s=Math.max(0,1-Math.abs(LK.yaw)/1.3);
@@ -3863,6 +3868,136 @@ function phTick(dt){
 
 // ---------- celular (iPhone) ----------
 const PH={open:false,app:null,tab:0,sell:{}};
+// ============ LOJA DE ACESSÓRIOS (v4.28) ============
+const ACC=(function(){
+ const o={};
+ const COL=['#ff2b2b','#ff8a1c','#ffd21c','#2bff6a','#2be6ff','#3a6bff','#b02bff','#ff2bd6','#ffffff','rgb'];
+ const CAGEC=['#d8d8d8','#111111','#ff2b2b','#ffd21c','#3a6bff','#2bff6a','#ff8a1c'];
+ const STG=[{n:'Stage 1 · depenado leve',p:3000,pc:.05,d:'Tira tapetes, carpete traseiro e isolamento. −5% do peso do carro.'},
+  {n:'Stage 2 · depenado médio',p:6500,pc:.10,d:'Tira também forros de porta e acabamentos. −10% do peso.'},
+  {n:'Stage 3 · depenado total',p:12000,pc:.16,d:'Interior de corrida: sem banco traseiro/do passageiro e sem forros. −16% do peso.'}];
+ const IT={
+  neon:{n:'Neon RGB (underglow)',p:4500,cat:0,d:'Luz de neon embaixo do carro. Escolha a cor (ou arco-íris) e a intensidade. Sem luz dinâmica: leve para celular.'},
+  angel:{n:'Angel eyes',p:2800,cat:0,d:'Anéis luminosos ao redor dos faróis, na cor que você escolher.'},
+  led:{n:'Faróis LED coloridos',p:1900,cat:0,d:'Muda a cor da luz dos faróis (branco azulado, âmbar, verde…).'},
+  cage:{n:'Santo Antônio (gaiola)',p:6800,cat:1,d:'Gaiola de proteção visível dentro da cabine, na cor escolhida.'},
+  belt:{n:'Cinto de 5 pontos',p:900,cat:1,d:'Cinto de competição vermelho no banco do piloto. Visual.'},
+  ext:{n:'Extintor de incêndio',p:700,cat:1,d:'Extintor fixado dentro da cabine. Visual.'},
+  shift:{n:'Shift light',p:1500,cat:3,d:'Barra de LEDs na tela: acende conforme o giro e fica vermelha na hora de trocar a marcha.'}};
+ const CATN=['💡 Iluminação','🛡️ Segurança','⚖️ Interior depenado','🚦 Shift light','🪂 Paraquedas'];
+ const DCOL={neon:'#ff2bd6',angel:'#2be6ff',led:'#cfe8ff',cage:'#d8d8d8',shift:'#2bff6a'};
+ function root(){if(!SV.acc||typeof SV.acc!=='object')SV.acc={cars:{}};SV.acc.cars=SV.acc.cars||{};return SV.acc}
+ function car(id){const R=root();let c=R.cars[id];if(!c)c=R.cars[id]={own:{},strip:0,cfg:{}};c.own=c.own||{};c.cfg=c.cfg||{};return c}
+ function cfg(id,k){const c=car(id);if(!c.cfg[k])c.cfg[k]={on:1,c:DCOL[k]||'#ffffff',i:1};return c.cfg[k]}
+ o.weight=function(id){try{const c=SV.acc&&SV.acc.cars&&SV.acc.cars[id];if(!c||!c.strip)return 0;const m=(CARSPEC[id]&&CARSPEC[id].mass)||1000;return m*STG[c.strip-1].pc}catch(e){return 0}};
+ window.ACCW=o.weight;o.base=id=>(CARSPEC[id]&&CARSPEC[id].mass)||1000;
+ // ---------- visual ----------
+ let G=null,GM=null,hl0=null,hue=0;const tmpC=new THREE.Color();
+ function colOf(k,c){if(c==='rgb'){tmpC.setHSL(hue,1,.55);return tmpC}tmpC.set(c);return tmpC}
+ function glowTex(){if(o._gt)return o._gt;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return o._gt=new THREE.CanvasTexture(cv)}
+ function tube(a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());return m}
+ function clear(){if(G&&G.parent)G.parent.remove(G);G=null;GM={}}
+ function build(){
+  clear();const m=VH.m;if(!m||!m.body)return;const id=VH.id,c=car(id),d=CARDATA[id]||{},hl=d.hl||2.2,hw=d.hw||.9,hg=d.hgt||1.3;
+  G=new THREE.Group();GM={};const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const add=(ob)=>{ob.traverse(x=>{x.castShadow=false;x.frustumCulled=false});G.add(ob);return ob};
+  if(c.own.neon){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
+   const gm=new THREE.MeshBasicMaterial({map:glowTex(),color:0xffffff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false});
+   const gl=new THREE.Mesh(new THREE.PlaneGeometry(hw*2.9,hl*2.5),gm);gl.rotation.x=-Math.PI/2;gl.position.y=.04;g.add(gl);
+   const X=hw*.8,Z=hl*.78;[[-X,-Z,-X,Z],[X,-Z,X,Z],[-X,-Z,X,-Z],[-X,Z,X,Z]].forEach(p=>{g.add(tube(V(p[0],.07,p[1]),V(p[2],.07,p[3]),.035,mat))});
+   g.userData={mat,gm};add(g);GM.neon=g}
+  if(c.own.angel){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+   [-1,1].forEach(s=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.17,.018,6,22),mat);r.position.set(s*hw*.62,hg*.42,-hl+.18);g.add(r);const r2=r.clone();r2.scale.setScalar(.7);g.add(r2)});
+   g.userData={mat};add(g);GM.angel=g}
+  if(c.own.cage){const mat=new THREE.MeshStandardMaterial({color:0xd8d8d8,metalness:.6,roughness:.4}),g=new THREE.Group(),X=hw*.84,y0=hg*.30,y1=hg*.86,zb=hl*.18,zf=-hl*.22;
+   [[-X,zb],[X,zb],[-X,zf],[X,zf]].forEach(p=>g.add(tube(V(p[0],y0,p[1]),V(p[0],y1,p[1]),.03,mat)));
+   g.add(tube(V(-X,y1,zb),V(X,y1,zb),.03,mat));g.add(tube(V(-X,y1,zf),V(X,y1,zf),.03,mat));
+   g.add(tube(V(-X,y1,zb),V(-X,y1,zf),.03,mat));g.add(tube(V(X,y1,zb),V(X,y1,zf),.03,mat));
+   g.add(tube(V(-X,y0,zb),V(X,y1,zb),.026,mat));g.add(tube(V(X,y0,zb),V(-X,y1,zb),.026,mat));
+   g.add(tube(V(-X,y0,zb),V(-X,y1,zf),.026,mat));g.add(tube(V(X,y0,zb),V(X,y1,zf),.026,mat));
+   g.userData={mat};add(g);GM.cage=g}
+  if(c.own.belt){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xd01818,side:THREE.DoubleSide}),sx=-hw*.38;
+   [[-.14,.14],[.14,.14]].forEach(p=>{g.add(tube(V(sx+p[0],hg*.42,hl*.02),V(sx+p[0]*.4,hg*.78,hl*.12),.018,mat))});
+   g.add(tube(V(sx-.18,hg*.36,-hl*.04),V(sx+.18,hg*.36,-hl*.04),.02,mat));g.add(tube(V(sx,hg*.34,-hl*.04),V(sx,hg*.34,-hl*.2),.02,mat));
+   add(g);GM.belt=g}
+  if(c.own.ext){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,10),new THREE.MeshStandardMaterial({color:0xc41212,roughness:.5}));b.position.set(hw*.34,hg*.34,-hl*.1);b.rotation.x=Math.PI/2;g.add(b);
+   const t=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.06,6),new THREE.MeshBasicMaterial({color:0x111111}));t.position.set(hw*.34,hg*.34,-hl*.1-.17);t.rotation.x=Math.PI/2;g.add(t);add(g);GM.ext=g}
+  m.body.add(G);o.paint();o.stripVis();o.ledApply()}
+ o.paint=function(){if(!G)return;const c=car(VH.id);['cage','belt','ext'].forEach(k=>{if(GM[k])GM[k].visible=!!cfg(VH.id,k).on});
+  if(GM.neon){const f=cfg(VH.id,'neon'),k=colOf('neon',f.c);GM.neon.userData.mat.color.copy(k);GM.neon.userData.gm.color.copy(k);GM.neon.visible=!!f.on;const s=f.i||1;GM.neon.userData.gm.opacity=.45*s;GM.neon.userData.mat.opacity=.55+.3*s}
+  if(GM.angel){const f=cfg(VH.id,'angel');GM.angel.userData.mat.color.copy(colOf('angel',f.c));GM.angel.visible=!!f.on}
+  if(GM.cage){const f=cfg(VH.id,'cage');GM.cage.userData.mat.color.set(f.c==='rgb'?'#d8d8d8':f.c)}}
+ o.ledApply=function(){try{if(typeof HLS==='undefined')return;const c=car(VH.id),f=cfg(VH.id,'led');
+  HLS.forEach(l=>{if(!l)return;if(l.userData.c0===undefined&&l.color)l.userData.c0=l.color.getHex();
+   if(l.userData.c0!==undefined)l.color.setHex(c.own.led&&f.on?parseInt(colOf('led',f.c).getHexString(),16):l.userData.c0)})}catch(e){}};
+ o.stripVis=function(){const c=car(VH.id),m=VH.m;if(!m||!m.root)return;
+  m.root.traverse(x=>{if(x.isMesh&&x.name&&/seat|banco/i.test(x.name+(x.parent?x.parent.name:''))){if(x.userData.accSeat===undefined)x.userData.accSeat=x.visible;if(c.strip>=3&&!/driver|piloto|front/i.test(x.name))x.visible=false;else x.visible=x.userData.accSeat}})};
+ o.sync=function(){try{build();o.pending=0}catch(e){console.warn('acc',e)}};
+ // ---------- shift light ----------
+ let sl=null;
+ function slUI(){if(sl)return sl;sl=document.createElement('div');sl.id='accSL';sl.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:30;display:none;gap:5px;pointer-events:none';
+  for(let i=0;i<9;i++){const b=document.createElement('i');b.style.cssText='display:block;width:20px;height:20px;border-radius:50%;background:#222;border:2px solid #000';sl.appendChild(b)}document.body.appendChild(sl);return sl}
+ o.tick=function(dt){
+  const id=VH.id;if(!id)return;const c=car(id);
+  if(o._m!==VH.m){o._m=VH.m;if(c.own.neon||c.own.angel||c.own.cage||c.own.belt||c.own.ext){o.sync()}else clear();o.ledApply();o.stripVis()}
+  if(c.cfg.neon&&c.cfg.neon.c==='rgb'||c.cfg.angel&&c.cfg.angel.c==='rgb'||c.cfg.led&&c.cfg.led.c==='rgb'){hue=(hue+dt*.25)%1;o.paint();if(c.cfg.led&&c.cfg.led.c==='rgb')o.ledApply()}
+  const on=c.own.shift&&cfg(id,'shift').on&&!(typeof st!=='undefined'&&st==='idle'&&0);
+  if(!on){if(sl)sl.style.display='none';return}
+  try{const rp=typeof rpm!=='undefined'?rpm:0;let cf={};try{cf=ECU.cfgOf(id)||{}}catch(e){}const lim=cf.limit||(typeof RM!=='undefined'&&RM)||7000;const s=slUI();if(!rp){s.style.display='none';return}s.style.display='flex';
+   const sh=Math.min(lim-120,cf.shift||lim*.94),lo=Math.max(1000,sh-2200),f=Math.max(0,Math.min(1,(rp-lo)/(sh-lo))),n=Math.round(f*9),red=rp>=sh;
+   [...s.children].forEach((b,i)=>{const lit=i<n||red,cl=red?'#ff2020':(i<3?'#2bff6a':(i<6?'#ffd21c':'#ff7a1c'));b.style.background=lit?cl:'#222';b.style.boxShadow=lit?'0 0 8px '+cl:'none'})}catch(e){}};
+ // ---------- loja ----------
+ let S0={open:0,tab:0},el=null;
+ const stp=id=>car(id).strip|0;
+ function price(k,id){return IT[k].p}
+ function buy(k){const id=VH.id,c=car(id),p=IT[k].p;if(c.own[k])return;if(SV.cash<p){toast('💸 Dinheiro insuficiente: faltam '+brl(p-SV.cash));return}
+  SV.cash-=p;c.own[k]=1;cfg(id,k);svSave();phCash();toast('🛒 Comprado e instalado: '+IT[k].n);if(k!=='shift'&&k!=='led')o.sync();o.ledApply();render()}
+ function buyStage(n){const id=VH.id,c=car(id),cur=stp(id);if(n<=cur)return;const p=STG[n-1].p-(cur?STG[cur-1].p:0);if(SV.cash<p){toast('💸 Dinheiro insuficiente: faltam '+brl(p-SV.cash));return}
+  SV.cash-=p;c.strip=n;svSave();phCash();toast('⚖️ '+STG[n-1].n+' instalado · −'+Math.round(o.weight(id))+' kg');o.stripVis();try{ENGSHOP.enCommit&&ENGSHOP.enCommit(id)}catch(e){}render()}
+ function removeStage(){const id=VH.id,c=car(id);if(!c.strip)return;c.strip=0;svSave();toast('↩️ Interior original restaurado');o.stripVis();render()}
+ function swatches(k,sel,list){return list.map(x=>'<b data-k="'+k+'" data-c="'+x+'" style="display:inline-block;width:26px;height:26px;margin:2px;border-radius:50%;border:2px solid '+(sel===x?'#fff':'#333')+';background:'+(x==='rgb'?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':x)+';cursor:pointer"></b>').join('')}
+ function card(k){const id=VH.id,c=car(id),it=IT[k],own=c.own[k],f=cfg(id,k);
+  let h='<div class="ac"><div class="at"><b>'+it.n+'</b><span>'+(own?'<i style="color:#2bff6a">instalado</i>':brl(it.p))+'</span></div><p>'+it.d+'</p>';
+  if(!own)h+='<button data-buy="'+k+'">Comprar · '+brl(it.p)+'</button>';
+  else{h+='<button data-on="'+k+'" class="'+(f.on?'on':'')+'">'+(f.on?'Ligado':'Desligado')+'</button>';
+   if(k==='neon'||k==='angel'||k==='led')h+='<div>'+swatches(k,f.c,COL)+'</div>';
+   if(k==='cage')h+='<div>'+swatches(k,f.c,CAGEC)+'</div>';
+   if(k==='neon')h+='<div>Intensidade: '+[.5,1,1.6].map((v,i)=>'<button data-int="'+v+'" class="'+(f.i===v?'on':'')+'">'+['Suave','Normal','Forte'][i]+'</button>').join('')+'</div>'}
+  return h+'</div>'}
+ function chuteCard(){const id=VH.id,E=ENGSHOP.chuteInfo(id);
+  let h='<div class="ac"><div class="at"><b>Paraquedas de frenagem</b><span>'+(E.inst?'<i style="color:#2bff6a">instalado</i>':brl(E.price))+'</span></div><p>Abre atrás do carro depois da linha de chegada e freia forte em alta velocidade. Aperte o botão (ou J) assim que cruzar a linha: acertou o tempo, ganha R$ 2.000 de bônus (1 vez por prova).</p>';
+  if(E.inst)h+='<button data-ch="rem">Remover</button>';else if(E.have)h+='<button data-ch="inst">Instalar (você já tem)</button>';else h+='<button data-ch="buy">Comprar e instalar · '+brl(E.price)+'</button>';return h+'</div>'}
+ function render(){if(!el||!S0.open)return;const id=VH.id,cs=CARSPEC[id]||{};
+  let b='';if(S0.tab===0)b=card('neon')+card('angel')+card('led');
+  else if(S0.tab===1)b=card('cage')+card('belt')+card('ext');
+  else if(S0.tab===2){const cur=stp(id);b='<p class="tiny" style="margin:4px 0">Peso original: <b>'+(cs.mass||'?')+' kg</b> · atual: <b>'+Math.round((cs.mass||0)-o.weight(id))+' kg</b>. Menos peso = mais aceleração.</p>'+
+    STG.map((s,i)=>'<div class="ac"><div class="at"><b>'+s.n+'</b><span>'+(cur===i+1?'<i style="color:#2bff6a">instalado</i>':(cur>i+1?'':brl(s.p-(cur?STG[cur-1].p:0))))+'</span></div><p>'+s.d+'</p>'+(cur>=i+1?'':'<button data-st="'+(i+1)+'">Instalar · '+brl(s.p-(cur?STG[cur-1].p:0))+'</button>')+'</div>').join('')+(cur?'<button data-st="0">Restaurar interior original</button>':'')}
+  else if(S0.tab===3)b=card('shift');
+  else b=chuteCard();
+  el.innerHTML='<div class="ah"><b>🛍️ ACESSÓRIOS</b><span>'+(cs.name||id)+'</span><em class="cash">'+brl(SV.cash)+'</em><button id="accX">✕ Fechar</button></div><div class="atb">'+CATN.map((n,i)=>'<button data-tab="'+i+'" class="'+(S0.tab===i?'on':'')+'">'+n+'</button>').join('')+'</div><div class="ab">'+b+'</div>';
+  const sc=el.querySelector('.ab');if(sc)sc.scrollTop=o._sc||0;
+  el.onclick=e=>{const t=e.target.closest('[data-tab],[data-buy],[data-on],[data-c],[data-int],[data-st],[data-ch],#accX');if(!t)return;const id=VH.id;o._sc=(el.querySelector('.ab')||{}).scrollTop||0;
+   if(t.id==='accX')return o.close();
+   if(t.dataset.tab!==undefined){S0.tab=+t.dataset.tab;o._sc=0}
+   else if(t.dataset.buy)buy(t.dataset.buy);
+   else if(t.dataset.on){const f=cfg(id,t.dataset.on);f.on=f.on?0:1;svSave();o.paint();o.ledApply();if(!f.on&&t.dataset.on==='shift'&&sl)sl.style.display='none'}
+   else if(t.dataset.c){const f=cfg(id,t.dataset.k);f.c=t.dataset.c;f.on=1;svSave();o.paint();o.ledApply()}
+   else if(t.dataset.int){const f=cfg(id,'neon');f.i=+t.dataset.int;svSave();o.paint()}
+   else if(t.dataset.st!==undefined){+t.dataset.st?buyStage(+t.dataset.st):removeStage()}
+   else if(t.dataset.ch){const r=ENGSHOP.chuteAct(id,t.dataset.ch);if(r)o.sync()}
+   render()}}
+ function css(){if(document.getElementById('accCss'))return;const s=document.createElement('style');s.id='accCss';
+  s.textContent='#accm{position:fixed;inset:0;z-index:95;background:#0a0b0f;color:#eee;font-family:system-ui,Segoe UI,Arial,sans-serif;display:none;flex-direction:column}#accm.on{display:flex}'+
+  '#accm .ah{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0d0d0f;border-bottom:3px solid #ff2bd6;flex-wrap:wrap}#accm .ah b{color:#ff2bd6;font-size:19px;letter-spacing:2px}#accm .ah span{color:#aab;font-size:13px}#accm .ah em{margin-left:auto;font-style:normal;color:#ffc400;font-weight:800}'+
+  '#accm button{font:700 13px system-ui;color:#fff;background:#1a1b1f;border:1px solid #34363c;border-radius:8px;padding:9px 13px;margin:3px 3px 3px 0;cursor:pointer}#accm button.on{background:#ff2bd6;border-color:#ff2bd6;color:#000}'+
+  '#accm .atb{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;background:#101116}#accm .atb button{white-space:nowrap}'+
+  '#accm .ab{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 14px 30px;max-width:760px;width:100%;margin:0 auto}#accm .ac{background:#14161c;border:1px solid #2a2d36;border-radius:12px;padding:12px 14px;margin:0 0 10px}#accm .at{display:flex;justify-content:space-between;gap:8px;font-size:15px}#accm .ac p{margin:6px 0 8px;font-size:13px;line-height:1.4;color:#b9bdcc}#accm .tiny{font-size:12px;color:#b9bdcc}';
+  document.head.appendChild(s)}
+ o.open=function(){if(!VH.id){toast('Escolha um carro primeiro');return}css();if(!el){el=document.createElement('div');el.id='accm';document.body.appendChild(el)}
+  try{PH.open&&phClose()}catch(e){}S0.open=1;el.classList.add('on');o.sync();render()};
+ o.close=function(){S0.open=0;if(el)el.classList.remove('on')};
+ o.isOpen=()=>!!S0.open;o.cfg=(id)=>car(id);
+ return o})();
 const APPS=[
  {k:'garage',n:'Garagem',e:'🚗',bg:'linear-gradient(135deg,#3a8dff,#1b4fd8)'},
  {k:'market',n:'Mercado',e:'🏷️',bg:'linear-gradient(135deg,#ff9f0a,#ff6a00)'},
@@ -3872,6 +4007,7 @@ const APPS=[
  {k:'cam',n:'Câmera',e:'🎥',bg:'linear-gradient(135deg,#bf5af2,#6e3fd6)'},
  {k:'acerto',n:'Acertos',e:'🛠️',bg:'linear-gradient(135deg,#00c2a8,#087f8c)'},
  {k:'online',n:'Online',e:'🌐',bg:'linear-gradient(135deg,#5e5ce6,#2b2a9c)'},
+ {k:'acc',n:'Acessórios',e:'🛍️',bg:'linear-gradient(135deg,#ff2bd6,#7a1fa2)'},
  {k:'gfx',n:'Gráficos',e:'🎨',bg:'linear-gradient(135deg,#ff7a18,#af002d)'}];
 
 // ============ SERVIÇO DE ACERTO FUELTECH ENTRE JOGADORES (por código, sem servidor) ============
@@ -3989,6 +4125,7 @@ function phOpenApp(k){
  if(k=='box'){phClose();toBoxIn();return}
  if(k=='snd'){audInit();audMute();return}
  if(k=='gfx'){gfxMenu();return}
+ if(k=='acc'){ACC.open();return}
  if(k=='cam'){VH.cm=(VH.cm+1)%3;toast('🎥 Câmera: '+['perseguição','distante','para-choque'][VH.cm]);return}
  vehWarm(true);PH.app=k;PH.tab=0;$('phApp').classList.add('on');document.querySelector('#phone .scr').classList.add('inapp');phRefresh()}
 function phRefresh(){if(!PH.open||!PH.app)return;CAR_IDS.forEach(i=>SIMS[i]=vehSim(CARSPEC[i]));const e=$('phApp'),top=e.querySelector('.lst'),sc=top?top.scrollTop:0;e.innerHTML=({garage:phGarage,market:phMarket,dealer:phDealer,acerto:phAcerto,online:()=>window.phOnline?phOnline():hdr('Online')+'<div class="lst"><div class="card">Módulo online indisponível.</div></div>'})[PH.app]();const l=e.querySelector('.lst');if(l)l.scrollTop=sc;
@@ -4159,6 +4296,43 @@ function skidSeg(wi,x,z,y,I,hw){
  SK.P.set([L.x-nx,y2,L.z-nz,L.x+nx,y2,L.z+nz,x+nx,y2,z+nz,x-nx,y2,z-nz],b);
  const a=Math.min(.62,.2+I*.5);SK.A[i*4]=SK.A[i*4+1]=SK.A[i*4+2]=SK.A[i*4+3]=a;
  SK.g.attributes.position.needsUpdate=SK.g.attributes.aA.needsUpdate=true;SK.last[wi]={x,z}}
+// ---------- paraquedas de frenagem (loja Segurança e competição) ----------
+const CHUTE=(function(){
+ const o={dep:0,t:0,arm:0,tf:0,paid:0,v:0,cz:0,g:null,m:null,pack:null};let btn=null;
+ const has=()=>{try{const c=ENGSHOP.enCar(VH.id);return !!(c&&c.parts&&c.parts.chute&&c.parts.chute!=='chute_o')}catch(e){return false}};
+ function ui(show){if(!btn){btn=document.createElement('button');btn.id='chBtn';btn.textContent='🪂 PARAQUEDAS (J)';
+   btn.style.cssText='position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:60;padding:14px 22px;border:3px solid #fff;border-radius:14px;background:#ffd21c;color:#111;font:800 18px system-ui;display:none;box-shadow:0 6px 22px #000a;touch-action:manipulation';
+   btn.addEventListener('pointerdown',e=>{e.preventDefault();o.deploy()});document.body.appendChild(btn)}
+  btn.style.display=show?'block':'none'}
+ function build(){
+  if(o.g&&o.g.parent)o.g.parent.remove(o.g);o.g=null;o.m=null;const m=VH.m;if(!m||!m.body)return;
+  const d=CARDATA[VH.id]||{},hl=d.hl||2.2,y=(d.hgt||1.3)*.72,g=new THREE.Group(),L=6.2,RR=1.5,YH=3.4;
+  g.position.set(0,y,hl-.3);
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(.46,.16,.28),new THREE.MeshBasicMaterial({color:0x151515}));pack.position.set(0,0,.05);g.add(pack);
+  const can=new THREE.Group();can.position.set(0,YH,L);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(RR,16,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xe0301e,side:THREE.DoubleSide}));dome.rotation.x=Math.PI/2;can.add(dome);
+  const st2=new THREE.Mesh(new THREE.SphereGeometry(RR+.005,16,8,0,Math.PI/4,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xf4f4f0,side:THREE.DoubleSide}));st2.rotation.x=Math.PI/2;can.add(st2);
+  const st3=st2.clone();st3.rotation.y=Math.PI;can.add(st3);g.add(can);
+  const pts=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;pts.push(0,0,0,Math.cos(a)*RR,YH+Math.sin(a)*RR,L)}
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xdddddd})));
+  g.traverse(x=>{x.castShadow=false;x.frustumCulled=false});m.body.add(g);o.g=g;o.m=m;o.pack=pack;g.visible=false;o.can=can}
+ function stow(){o.dep=0;o.t=0;if(o.g)o.g.visible=false;if(o.can){o.can.scale.set(.01,.01,.01)}}
+ o.deploy=function(){
+  if(o.dep||st!=='done'||!has()||o.v<10)return;if(o.m!==VH.m||!o.g)build();if(!o.g)return;
+  o.dep=1;o.t=0;o.g.visible=true;ui(false);
+  if(!o.paid){o.paid=1;if(o.tf<=2.6){const b=2000;SV.cash+=b;try{svSave();phCash()}catch(e){}toast('🪂 Frenagem segura! Bônus '+brl(b))}else toast('🪂 Paraquedas aberto tarde — sem bônus desta vez')}};
+ o.step=function(dt,v){
+  const on=has();o.v=v;o.cz+=((o.dep?1:0)-o.cz)*(1-Math.exp(-2.2*dt));
+  if(!on||st!=='done'){if(o.dep)stow();ui(false);o.arm=0;o.paid=0;return v}
+  if(!o.arm){o.arm=1;o.tf=0;o.paid=0;if(o.m!==VH.m||!o.g)build()}
+  if(!o.dep){o.tf+=dt;ui(v>10);return v}
+  o.t+=dt;const k=Math.min(1,o.t/.55),e=k*k*(3-2*k);
+  if(o.g){o.can.scale.set(.15+.85*e,.15+.85*e,.35+.65*e);o.g.rotation.y=Math.sin(o.t*2.1)*.05*e;o.g.rotation.x=Math.sin(o.t*1.6+1)*.03*e;o.pack.visible=true}
+  const a=Math.min(38,.0055*v*v*e+(v>3?2.5*e:0));return Math.max(0,v-a*dt)};
+ document.addEventListener('keydown',e=>{if((e.key==='j'||e.key==='J')&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))o.deploy()});
+ return o})();
+o.chute=CHUTE;
 // ---------- fogo no escapamento ----------
 const TIPS={p206:[[-.40,.27]],logan:[[-.40,.22]],a3:[[-.60,.31],[.60,.31]],chevette:[[-.35,.30]],voyage:[[-.40,.22]],civic:[[.39,.20]],z370:[[-.41,.275],[.41,.275]],skyline:[[-.40,.33]],
  r35:[[-.73,.29],[-.57,.29],[.57,.29],[.73,.29]],m5:[[-.585,.29],[-.48,.29],[.48,.29],[.585,.29]],r8:[[-.665,.275],[.665,.275]],lambo:[[-.15,.30],[-.05,.30],[.05,.30],[.15,.30]],

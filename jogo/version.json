@@ -1,13 +1,13 @@
 {
- "version": "4.26",
- "date": "2026-12-19",
- "notes": "Logan, roda Vorsteiner, pintura de rodas, Comando Bravo e kits",
+ "version": "4.28",
+ "date": "2026-12-20",
+ "notes": "Loja Acessorios",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4594607,
-   "h": "959bcb812c2b0501d69ddf4a236fbf334284cbbe9d85b247fef99a23f4a18db3"
+   "s": 4614924,
+   "h": "3be72bc35ab021db276585f65791ee6bf0dd0549c3cdca0cafbe032189dbf157"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 25275,
-   "h": "b870bd36ea6ab7bf8f44aea19891fe3fcb6a9dd659b790d844b5d2eb7b91f2e1"
+   "s": 26118,
+   "h": "6add007982ab0fe2c377044a55289a8196e51342c11ed8d57db372b7c422f597"
   },
   {
    "p": "carros/GLTFLoader.js",
