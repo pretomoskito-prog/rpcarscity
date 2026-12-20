@@ -1,13 +1,13 @@
 {
  "version": "4.26",
  "date": "2026-12-19",
- "notes": "Dacia Logan, roda Vorsteiner e pintura de rodas",
+ "notes": "Logan, roda Vorsteiner, pintura de rodas, Comando Bravo e kits",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4590322,
-   "h": "1fdfb6767675c0a7ea5521f3caa2ea44f6d4f9ec19ae74b8d4122d61eccf35e7"
+   "s": 4594607,
+   "h": "959bcb812c2b0501d69ddf4a236fbf334284cbbe9d85b247fef99a23f4a18db3"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 25052,
-   "h": "5a966ad2349dbe5b455c6f4e24a36450d320c4a870dd96fe85e2db2ca344de38"
+   "s": 25275,
+   "h": "b870bd36ea6ab7bf8f44aea19891fe3fcb6a9dd659b790d844b5d2eb7b91f2e1"
   },
   {
    "p": "carros/GLTFLoader.js",
