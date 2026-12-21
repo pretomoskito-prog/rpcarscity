@@ -46,13 +46,37 @@ public class MainActivity extends Activity {
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
+        perfAndroid();
         createWebView();
         immersive();
+    }
+
+    /** Desempenho: ritmo estável de 60 Hz (telas 90/120 Hz oscilam e esquentam), sem throttling térmico forçado e sem reduzir gráficos. */
+    private void perfAndroid() {
+        try {
+            if (Build.VERSION.SDK_INT >= 24) {
+                try { getWindow().setSustainedPerformanceMode(true); } catch (Throwable ignored) { }
+            }
+            if (Build.VERSION.SDK_INT >= 23) {
+                android.view.Display d = getWindowManager().getDefaultDisplay();
+                android.view.Display.Mode cur = d.getMode(), best = null;
+                for (android.view.Display.Mode m : d.getSupportedModes()) {
+                    if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                    if (Math.abs(m.getRefreshRate() - 60f) < 1.5f) { best = m; break; }
+                }
+                if (best != null) {
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.preferredDisplayModeId = best.getModeId();
+                    getWindow().setAttributes(lp);
+                }
+            }
+        } catch (Throwable ignored) { }
     }
 
     private void createWebView() {
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#07060c"));
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         setContentView(web);
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -69,6 +93,10 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setSupportZoom(false);
+        s.setTextZoom(100);
+        s.setLoadsImagesAutomatically(true);
+        try { s.setOffscreenPreRaster(false); } catch (Throwable ignored) { }
+        if (Build.VERSION.SDK_INT >= 26) { try { s.setSafeBrowsingEnabled(false); } catch (Throwable ignored) { } }
         s.setBuiltInZoomControls(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setLongClickable(false);
