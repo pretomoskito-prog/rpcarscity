@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.29";
+window.APP_VER="4.30";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -3331,9 +3331,9 @@ function glbOptimize(root){ // junta as malhas de cada material (milhares de pe�
 const GLASSWIN={logan:/vehglass/,a3:/^Car_Glass_shader$/,chevette:/^Vidros$/,civic:/^hM_Glass_Window/,divo:/Window_Material/,gtrn:/^Material\.004$/,lambo:/GlassSG$/,m5:/Window_Material/,m517:/^Glass_Parts$/,m518:/Glass_Window/,r34:/^Material(\.006)?$/,r35:/^r35_glass/,r8:/Window_Material/,skyline:/Tranparent/,voyage:/^acetato$/,z370:/^modelMAT_Glass1$/};
 function glbTint(id,sc){const re=GLASSWIN[id];if(!re)return;const seen=new Set();let n=0;
  sc.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(seen.has(m)||!re.test(m.name||''))return;seen.add(m);
-  m.map=null;m.color.setRGB(.86,.93,.97);m.transparent=true;m.opacity=.13;m.depthWrite=false;m.alphaTest=0;if(m.emissive)m.emissive.setRGB(0,0,0);m.emissiveMap=null;m.alphaMap=null;
-  if('metalness' in m){m.metalness=.05;m.roughness=.04}m.needsUpdate=true;n++})});
- if(n)console.log('[vidro claro] '+id+': '+n+' vidro(s)')}
+  m.map=null;m.color.setRGB(.012,.012,.014);m.transparent=true;m.opacity=.86;m.depthWrite=false;m.alphaTest=0;if(m.emissive)m.emissive.setRGB(0,0,0);m.emissiveMap=null;m.alphaMap=null;
+  if('metalness' in m){m.metalness=(GP&&GP.envOK===false)?.12:.55;m.roughness=.08}m.needsUpdate=true;n++})});
+ if(n)console.log('[insulfilm] '+id+': '+n+' vidro(s)')}
 function glbFixMats(sc){ // o jogo usa saída linear: texturas/cores tratadas como já no espaço de tela
  const seen=new Set();
  sc.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!m||seen.has(m))return;seen.add(m);
@@ -3472,7 +3472,7 @@ const SPK={p:null,ld:null,off:/nosparco/.test(location.hash)};
 SPK.load=()=>SPK.ld||(SPK.ld=new Promise(res=>{if(SPK.off)return res(null);
  const s=document.createElement('script');s.src='carros/sparco.js';
  s.onload=()=>{const b64=window.GLBPK&&GLBPK.sparco;s.remove();if(!b64)return res(null);
-  glbBuf(b64).then(buf=>new THREE.GLTFLoader().parse(buf,'',gl=>{try{glbFixMats(gl.scene);gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;if(o.material&&o.material.name==='sparco_banco'){o.material.color.setHex(0x55595f);o.material.roughness=.85}}});SPK.p=gl.scene;res(gl.scene)}catch(e){console.warn('sparco',e);res(null)}},()=>res(null))).catch(()=>res(null))};
+  glbBuf(b64).then(buf=>new THREE.GLTFLoader().parse(buf,'',gl=>{try{glbFixMats(gl.scene);gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});SPK.p=gl.scene;res(gl.scene)}catch(e){console.warn('sparco',e);res(null)}},()=>res(null))).catch(()=>res(null))};
  s.onerror=()=>res(null);document.head.appendChild(s)}));
 // ancora do banco (modelo): ponto de apoio do quadril = (0, .10, -.32); banco "olha" para +z, então gira 180° para olhar para a frente do carro (-z)
 const SPA={x:0,y:.10,z:-.32};
@@ -3498,24 +3498,11 @@ function sparcoProbe(sc,hips){ // mede o interior ao redor do piloto (modelo): p
   o.wl=med(wl);o.wr=med(wr);
   const rf=[];for(const dz of [.1,.25])for(const dx of [-.05,.05]){const y=shoot(V(H[0]+dx,H[1]+.45,H[2]+dz),V(0,1,0),1.2,p=>p.y);if(y!==null)rf.push(y)}o.roof=med(rf)}catch(e){}
  return o}
-const SEATMAT={logan:/^gta_vehicle_interior2\.004$/,voyage:/^Materiais$/,p206:/sedy/,a3:/Leather/}; // material do estofado dos bancos originais (restos removidos)
-const REARSEAT=['chevette','voyage','civic','r35','gtrn','m517','p206','logan','a3'];
 function sparcoFit(id,sc,d){if(!SPK.p)return;
  const hw=d.hw,hy0=Math.max(.3,Math.min(.52,(d.hgt*CAR_SC||1.4)-.93)),SC=Object.assign({dz:.1,dy:-.03,dx:0},SEATCAL[id]||{});
  const hips=[-(hw)*.47+(SC.dx||0)/CAR_SC,(hy0+(SC.dy||0))/CAR_SC,(.14+(SC.dz||0))/CAR_SC];   // quadril do piloto (modelo) = onde o boneco senta
  const F=Object.assign({dx:0,dy:0,dz:0,s:.92,p:0},SPFIT[id]||{}),hasAuto=!(SPFIT[id]&&SPFIT[id].auto===0);
- const P0=sparcoProbe(sc,hips),rem=sparcoCut(id,sc,hips,F),P=d.spProbe=sparcoProbe(sc,hips);
- const yfl=(P.floor!==null?P.floor+.06-hips[1]:-.2); // nunca recorta o assoalho
- if(id!=='p206'){const c1=F.cut||[-.33,.33,-.33,.72,-.50,.42];sparcoCut(id,sc,hips,{cen:1,cut:[c1[0]+.05,c1[1]+.04,Math.max(c1[2],yfl),c1[3]+.40,c1[4],c1[5]]});sparcoCut(id,sc,[-hips[0],hips[1],hips[2]],{cen:1,cut:[-c1[1]-.04,-c1[0]-.05,Math.max(c1[2],yfl),c1[3]+.40,c1[4],c1[5]]})} // sobras do banco original (só fica a moldura do Sparco)
- {const c0=F.cut||[-.33,.33,-.33,.72,-.50,.42];sparcoCut(id,sc,[-hips[0],hips[1],hips[2]],Object.assign({},F,{cut:[-c0[1],-c0[0],c0[2],c0[3],c0[4],c0[5]]})); // banco original do passageiro
-  if(REARSEAT.indexOf(id)>=0){const r=hw*.60,n=sparcoCut(id,sc,[0,hips[1],hips[2]],{cen:1,cenb:(id!=='p206'&&id!=='a3')?1:0,cut:[-r,r,Math.max(-.05,yfl),.62,.38,1.28]});console.log('[bancos] '+id+': '+n+' triângulos do banco traseiro removidos')}} // banco traseiro
- if(SEATMAT[id]){const n=sparcoCut(id,sc,[0,hips[1],hips[2]],{cen:1,mat:SEATMAT[id],cut:[-.72,.72,Math.max(-.6,yfl),1.3,-.95,1.95]});console.log('[bancos] '+id+': '+n+' triângulos de estofado original removidos')}
- {const fy=(P0.floor!==null?P0.floor:hips[1]-.21)-.014,rear=REARSEAT.indexOf(id)>=0,z0=hips[2]-.80,z1=hips[2]+(rear?1.30:.62),xw=hw*.74;
-  if(!sc.getObjectByName('PISO_CARPETE')){const g=new THREE.Group();g.name='PISO_CARPETE';
-   if(!SPK.carpet){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#3d4046';x.fillRect(0,0,128,128);for(let i=0;i<2600;i++){const v=40+Math.random()*40|0;x.fillStyle='rgba('+v+','+v+','+(v+4)+',.55)';x.fillRect(Math.random()*128,Math.random()*128,1.6,1.6)}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,6);SPK.carpet=new THREE.MeshStandardMaterial({map:t,color:0xbfc2c8,roughness:.97,metalness:0,side:THREE.DoubleSide})}
-   const fl=new THREE.Mesh(new THREE.PlaneGeometry(xw*2,z1-z0),SPK.carpet);fl.rotation.x=-Math.PI/2;fl.position.set(0,fy,(z0+z1)/2);g.add(fl);
-   const tn=new THREE.Mesh(new THREE.BoxGeometry(.30*(hw/.98),.09,z1-z0-.15),SPK.carpet);tn.position.set(0,fy+.045,(z0+z1)/2+.02);g.add(tn); // túnel central
-   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});sc.add(g)}}
+ const rem=sparcoCut(id,sc,hips,F),P=d.spProbe=sparcoProbe(sc,hips);
  const W0=.59,Hh=.97,BO=.008;let s0=F.s,hx=hips[0]+F.dx,hy=hips[1]-.09/CAR_SC+F.dy,hz=hips[2]+F.dz,cx=hx,bot;
  if(hasAuto){ // ajuste automático: piso, porta/túnel e teto
   const lo=P.wl!==null?P.wl+.02:-9,hi=P.wr!==null?P.wr-.02:9;
@@ -3529,7 +3516,7 @@ function sparcoFit(id,sc,d){if(!SPK.p)return;
  const pos=new THREE.Vector3(cx,hy,hz).sub(a);
  d.spk={pos:pos.toArray(),q:q.toArray(),s:s0,hips:hips,pd:{dx:(cx-hips[0])*CAR_SC,dy:(hy+.09/CAR_SC-hips[1])*CAR_SC}};
  console.log('[sparco] '+id+': '+rem+' triângulos do banco original recortados; escala '+s0.toFixed(2)+', piso '+(P.floor===null?'?':P.floor.toFixed(2)));}
-function sparcoAdd(d,body){if(!d.spk||!SPK.p)return null;const s=SPK.p.clone(true);s.name='SPARCO_DRIVER';s.position.fromArray(d.spk.pos);s.quaternion.fromArray(d.spk.q);s.scale.setScalar(d.spk.s);body.add(s);const gp=new THREE.Group();gp.name='SPARCO_PASS_M';gp.scale.x=-1;const s2=SPK.p.clone(true);s2.name='SPARCO_PASSENGER';s2.position.fromArray(d.spk.pos);s2.quaternion.fromArray(d.spk.q);s2.scale.setScalar(d.spk.s);gp.add(s2);body.add(gp);return s}
+function sparcoAdd(d,body){if(!d.spk||!SPK.p)return null;const s=SPK.p.clone(true);s.name='SPARCO_DRIVER';s.position.fromArray(d.spk.pos);s.quaternion.fromArray(d.spk.q);s.scale.setScalar(d.spk.s);body.add(s);return s}
 function glbDecode(id){
  return new Promise((res,rej)=>{
   const b64=window.GLBPK&&GLBPK[id];if(!b64)return rej(new Error('pacote vazio'));

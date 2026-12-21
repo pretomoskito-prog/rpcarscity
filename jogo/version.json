@@ -1,13 +1,13 @@
 {
- "version": "4.29",
+ "version": "4.30",
  "date": "2026-12-21",
- "notes": "Android 60fps estavel; login MOD",
+ "notes": "Carros e vidros como antes",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4631843,
-   "h": "5472e976d7627c0eda205b483a15e22e07dcfb4960f00f2fa06cab03e3bb1cce"
+   "s": 4629019,
+   "h": "be537dc1330332f0ec8667ef9b0e62b60dbc8a13034a471078e17cc4735f7401"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 26611,
-   "h": "7a53b25b35bcbd558152f96fbe8f7ae37d2561d306ed2e57357b9cbe9407c8d1"
+   "s": 26840,
+   "h": "a5a3c00e2238c4d911cb60a96549b7ca634448e0fa07ae41bbf8e5bad3d13ed1"
   },
   {
    "p": "carros/GLTFLoader.js",
