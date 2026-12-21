@@ -1,23 +1,23 @@
 {
- "version": "4.28",
- "date": "2026-12-20",
- "notes": "Loja Acessorios",
+ "version": "4.29",
+ "date": "2026-12-21",
+ "notes": "Android 60fps estavel; login MOD",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4614924,
-   "h": "3be72bc35ab021db276585f65791ee6bf0dd0549c3cdca0cafbe032189dbf157"
+   "s": 4631843,
+   "h": "5472e976d7627c0eda205b483a15e22e07dcfb4960f00f2fa06cab03e3bb1cce"
   },
   {
    "p": "apk.json",
-   "s": 118,
-   "h": "c8960430cabd8cce8c044a5edac35d91b9d00ee1ce5eaaa41967388520cea04e"
+   "s": 122,
+   "h": "c880623f8766e1ed5a22e60d8db3da8016e5ae9017c0db860ea39af336551028"
   },
   {
    "p": "atualizacoes.js",
-   "s": 26118,
-   "h": "6add007982ab0fe2c377044a55289a8196e51342c11ed8d57db372b7c422f597"
+   "s": 26611,
+   "h": "7a53b25b35bcbd558152f96fbe8f7ae37d2561d306ed2e57357b9cbe9407c8d1"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -136,8 +136,13 @@
   },
   {
    "p": "multiplayer.js",
-   "s": 40026,
-   "h": "7e59fa7ae33fb14a31a0564eec581b1651381068604a153baa69df86994958b1"
+   "s": 40994,
+   "h": "8daba9334ae5679a63a5bc9c132ca5aeb4289191aeaf7a4b2548c7b63ae153d0"
+  },
+  {
+   "p": "r_antes_android.html",
+   "s": 4610645,
+   "h": "a70233a3c43b1ccf4efa20a3216ce9f1d107ab72b63163b2f8e42b11622cf723"
   }
  ],
  "ext": [

@@ -25,9 +25,22 @@ async function wake(st){const t0=Date.now();let first=true;
   if(first){first=false;MP.err='Acordando o servidor (pode levar até 1 minuto)…';ui()}if(st)st(Math.round((Date.now()-t0)/1000));await new Promise(r=>setTimeout(r,2500))}}
 async function auth(kind,nome,senha,st){
  await wake(st);
+ nome=String(nome||'').replace(/^\s*\[\w+\]\s*/,'').trim();   // aceita "[MOD] MrDuck" digitado por engano
+ const RSV=/^(moskitao|mrduck)$/i.test(nome);
  const body={nome,senha};
  if(kind=='register'&&/^\s*(moskitao|mrduck)\s*$/i.test(nome)){const c=await mpModal({text:'🔑 Este nome é reservado (cargo).\nDigite a chave do cargo:',input:'password',ok:'Continuar'});if(!c)throw new Error('Cadastro cancelado');body.chave=c;const m=LS('rpcc_admkeys')||{};m[nome.trim().toLowerCase()]=c;LS('rpcc_admkeys',m)}
- const j=await api('/api/'+kind,'POST',body);SEL={token:j.token,nome:j.nome};LS('rpcc_online',SEL);
+ let j;
+ try{j=await api('/api/'+kind,'POST',body)}
+ catch(e){
+  // conta de cargo (MrDuck/Moskitao) não existe neste servidor (servidor novo ou reiniciado no Render grátis): oferece criar com a chave
+  if(kind=='login'&&RSV&&e&&e.status==401){
+   const ok=await mpModal({text:'⚠ A conta "'+nome+'" não existe neste servidor (ele foi reiniciado/trocado e perdeu as contas).\n\nDeseja criar a conta de novo agora, com a mesma senha digitada? Vai pedir a chave do cargo.',ok:'Criar conta',no:'Cancelar'});
+   if(ok)return auth('register',nome,senha,st);
+  }
+  if(kind=='register'&&e&&e.status==409)throw new Error('Essa conta já existe. Use "Entrar" com a senha dela.');
+  if(kind=='register'&&e&&e.status==403&&RSV){const m=LS('rpcc_admkeys')||{};delete m[nome.toLowerCase()];LS('rpcc_admkeys',m);throw new Error('Chave do cargo incorreta.')}
+  throw e}
+ SEL={token:j.token,nome:j.nome};LS('rpcc_online',SEL);
  await syncSave(j.save);connect()}
 async function syncSave(srvSave){
  // servidor tem save: se for outro rev do que este aparelho conhece, ele vence (recuperar em outro dispositivo)

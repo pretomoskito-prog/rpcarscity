@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.28";
+window.APP_VER="4.29";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -4828,11 +4828,13 @@ document.body.appendChild(FPSE);fpsRender();
 function fpsTick(n){if(!FPSON)return;const t=n||performance.now(),q=FPSS.q||(FPSS.q=[]);q.push(t);while(q.length>2&&t-q[0]>1000)q.shift();
  if(t-FPSS.t>=500){FPSS.t=t;if(q.length>=3){const v=Math.round((q.length-1)*1000/(t-q[0]));FPSS.v=v;const col=v>=50?'#7dff8a':v>=30?'#ffd23a':'#ff5a4a';FPSE.style.color=col;FPSE.textContent=v+' FPS'+(GP&&GP.dpr?' · '+Math.round(GP.dpr*100)+'%':'')}}}
 window.fpsShow=()=>{FPSON=1;try{localStorage.setItem('rpcc_fps','1')}catch(_){}fpsRender()};
-let FPSCAP=0,LASTR=0;try{FPSCAP=+localStorage.getItem('rpcc_fpscap')||0}catch(_){}
+let FPSCAP=0,LASTR=0,LASTRAW=0;try{FPSCAP=+localStorage.getItem('rpcc_fpscap')||0}catch(_){}
 function fpsCapSet(v){FPSCAP=v;try{localStorage.setItem('rpcc_fpscap',String(v))}catch(_){}}
 (function loop(n){requestAnimationFrame(loop);
  // limitador de quadros (ritmo estável: 30 ou 60 certinho é mais suave do que oscilar entre 40 e 60)
- const cp=FPSCAP||GP.autoCap||0;if(cp){const iv=1000/cp;if(n-LASTR<iv-2.5)return;LASTR=(n-LASTR>iv*2)?n:LASTR+iv}
+ // telas de 120 Hz (Android): sem limite o jogo tenta 120 quadros, esquenta o aparelho e oscila. Detecta e trava em 60 certinhos (igual iOS/PC). Não mexe em resolução/gráficos.
+ if(IS_MOB&&GP.hz===undefined){const hz=(GP.hzS=GP.hzS||[]);if(LASTRAW)hz.push(n-LASTRAW);LASTRAW=n;if(hz.length>=90){hz.sort((a,b)=>a-b);const m=hz[45];GP.hz=(m>7.2&&m<9.6)?120:60;if(GP.hz===120)console.log('[fps] tela 120 Hz detectada: limitando a 60 quadros estáveis');GP.hzS=null}}
+ const cp=FPSCAP||GP.autoCap||(GP.hz===120?60:0)||0;if(cp){const iv=1000/cp;if(n-LASTR<iv-2.5)return;LASTR=(n-LASTR>iv*2)?n:LASTR+iv}
  fpsTick(n);const fr=Math.min(.1,(n-last)/1000);last=n;if(!ready)return;acc+=fr;let c=0;while(acc>=1/120&&c++<12){step(1/120);acc-=1/120}anim(fr);if(STM.lod.length&&++STM.k%8===0)STM.lodTick();if(GP.lost)return;if(GP.restored){GP.restored=0;try{env()}catch(e){}}
  if(GP.shEvery>1){if((GP.fc=(GP.fc||0)+1)%GP.shEvery===0)R.shadowMap.needsUpdate=true}
  if(GP.adapt){GP.ema=GP.ema?GP.ema*.94+fr*.06:fr;if(++GP.n%45===0&&n-(GP.tc||0)>2500){
