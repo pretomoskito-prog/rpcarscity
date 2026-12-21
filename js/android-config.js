@@ -6,7 +6,7 @@
 window.RPCC_ANDROID = {
   // 1) Link público do MEGA (botão "Obter link" > "Link com chave"). Ex.: 'https://mega.nz/file/DrxzTDoT'
   //    Enquanto estiver vazio, a página mostra "APK em preparação" e o botão fica desativado.
-  megaUrl: 'https://mega.nz/file/7nxSmBYA#fy7Jy8KttLlw_d3EE4UAJ2ZBMNwes27OrkI4eQaZuRs',   // APK completo
+  megaUrl: 'https://mega.nz/file/bmRGkYbL#fy7Jy8KttLlw_d3EE4UAJ2ZBMNwes27OrkI4eQaZuRs',   // APK completo
   megaUrl2: '',  // opcional: segunda parte (deixe vazio se o APK for um arquivo só)
 
   // 2) Dados da versão disponível (mostrados na página)
