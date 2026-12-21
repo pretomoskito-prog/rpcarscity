@@ -1,23 +1,23 @@
 {
  "version": "4.28",
  "date": "2026-12-20",
- "notes": "Loja Acessorios",
+ "notes": "x",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4614924,
-   "h": "3be72bc35ab021db276585f65791ee6bf0dd0549c3cdca0cafbe032189dbf157"
+   "s": 4631344,
+   "h": "fed8b2f55f5a7138eb2d208632b89032157d826a5b877e21b80e3e14439e3ae3"
   },
   {
    "p": "apk.json",
-   "s": 118,
-   "h": "c8960430cabd8cce8c044a5edac35d91b9d00ee1ce5eaaa41967388520cea04e"
+   "s": 122,
+   "h": "c880623f8766e1ed5a22e60d8db3da8016e5ae9017c0db860ea39af336551028"
   },
   {
    "p": "atualizacoes.js",
-   "s": 26118,
-   "h": "6add007982ab0fe2c377044a55289a8196e51342c11ed8d57db372b7c422f597"
+   "s": 26206,
+   "h": "30c01247a8926dd9f38f6064f3341238c05c5dcf06945c8613d8dcf0f424ccb0"
   },
   {
    "p": "carros/GLTFLoader.js",
