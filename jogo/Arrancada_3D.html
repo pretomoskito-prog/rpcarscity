@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.30";
+window.APP_VER="4.31";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -3468,7 +3468,7 @@ function glbBuf(b64){return fetch('data:application/octet-stream;base64,'+b64).t
 // SPFIT[id] = ajustes individuais (unidades do modelo): dx,dy,dz (deslocamento), s (escala), p (inclinação em graus), cut=[x0,x1,y0,y1,z0,z1] (caixa relativa ao quadril)
 // Carros novos sem entrada em SPFIT usam o ajuste automático padrão (posição do piloto + caixa padrão).
 window.SPFIT=window.SPFIT||{};
-const SPK={p:null,ld:null,off:/nosparco/.test(location.hash)};
+const SPK={p:null,ld:null,off:true}; // Sparco desligado: carros 100% originais (sem recorte, sem banco extra)
 SPK.load=()=>SPK.ld||(SPK.ld=new Promise(res=>{if(SPK.off)return res(null);
  const s=document.createElement('script');s.src='carros/sparco.js';
  s.onload=()=>{const b64=window.GLBPK&&GLBPK.sparco;s.remove();if(!b64)return res(null);

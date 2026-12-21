@@ -1,13 +1,13 @@
 {
- "version": "4.30",
+ "version": "4.31",
  "date": "2026-12-21",
- "notes": "Carros e vidros como antes",
+ "notes": "Carros originais, sem Sparco",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4629019,
-   "h": "be537dc1330332f0ec8667ef9b0e62b60dbc8a13034a471078e17cc4735f7401"
+   "s": 4629067,
+   "h": "f30b7722dbd7f91c972ce8038b672b6f182c03983193cded5ceb08097d780699"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 26840,
-   "h": "a5a3c00e2238c4d911cb60a96549b7ca634448e0fa07ae41bbf8e5bad3d13ed1"
+   "s": 26814,
+   "h": "3be4458d29e3d7d03e17d12cf7f73bdf790a6fcf055d2a654d12f4ca3bfa736b"
   },
   {
    "p": "carros/GLTFLoader.js",
