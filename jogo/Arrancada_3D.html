@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.31";
+window.APP_VER="4.32";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -714,16 +714,17 @@ const TRF=[],NM=['chevette','gol','voyage','jetta','bmw'];
 const SHOW=[];
 function conc(z){ // concessionária de vidro com porta e carros
  window.CONCZ=z;const BLU=M(0x2a62c2),NVY=M(0x14346b),CSL=[['voyage',18.2,-24,'VW Voyage GL 1.8'],['civic',18.2,-15,'Honda Civic Type R EK9'],['z370',18.2,-6,'Nissan 370Z'],['gtrn',18.2,15,'Nissan GT-R Nismo'],['p206',18.2,24,'Peugeot 206 Rallye'],
-  ['r35',29.8,-27,'Nissan GT-R R35'],['m517',29.8,-18,'BMW M5 (2017)'],['r8',29.8,-9,'Audi R8 V10 GT RWD'],['lambo',29.8,0,'Lamborghini Aventador'],['divo',29.8,9,'Bugatti Divo'],['a3',29.8,18,'Audi A3 Sedan 35 TFSI'],['logan',29.8,27,'Dacia Logan 2008']];
+  ['r35',29.8,-27,'Nissan GT-R R35'],['m517',29.8,-18,'BMW M5 (2017)'],['r8',29.8,-9,'Audi R8 V10 GT RWD'],['lambo',29.8,0,'Lamborghini Aventador'],['divo',29.8,9,'Bugatti Divo'],['a3',29.8,18,'Audi A3 Sedan 35 TFSI'],['logan',29.8,27,'Dacia Logan 2008'],
+  ['zenvo',18.2,4.5,'🔒 Zenvo TSR-S · VIP'],['hoon',24.1,-30,'🔒 Hoonicorn · VIP',2.6,1],['kart',24.1,30,'🔒 Go-kart · VIP',2.6,1]];
  box(24,.1,66,M(0xe8e8e8),24,.35,z);box(1,10,66,BLU,36,5,z);[-1,1].forEach(q=>box(24,10,1,BLU,24,5,z+q*33));
  box(26,1,68,NVY,24,10.5,z);box(.3,.35,66.6,M(0xf2f5fb),36.6,3.4,z);[-1,1].forEach(q=>box(24.6,.35,.3,M(0xf2f5fb),24,3.4,z+q*33.6));
  const gm=M(0x9fd0ff,{transparent:true,opacity:.25,depthWrite:false});
  box(.3,9,30.8,gm,12.3,4.8,z-17.6);box(.3,9,30.8,gm,12.3,4.8,z+17.6);box(.3,4.6,4.4,gm,12.3,6.7,z);
  [-33,-22,-11,-2.3,2.3,11,22,33].forEach(o=>box(.5,9,.5,DK,12.3,4.8,z+o));
  box(.5,.5,5.4,DK,12.3,4.45,z);box(2.2,4.1,.1,gm,13.4,2.4,z+2.45);box(.1,4.2,.15,DK,12.3,2.4,z+2.2);
- BAYS.push({r:[[11.4,13.3,z-2.2,z+2.2],[12.9,34.8,z-32.2,z+32.2]],h:.4,b:CSL.map(([id,x,o])=>[x-3.7,x+3.7,z+o-3.7,z+o+3.7])});
+ BAYS.push({r:[[11.4,13.3,z-2.2,z+2.2],[12.9,34.8,z-32.2,z+32.2]],h:.4,b:CSL.map(([id,x,o,nm,q])=>{const h=q?2.9:3.7;return[x-h,x+h,z+o-h,z+o+h]})});
  sgn('CONCESSIONÁRIA','NOVOS · SEMINOVOS · FINANCIAMENTO',30,4,11.4,12.5,z,-PI/2,'#10131a','#ffb400','#fff',60);
- CSL.forEach(([id,x,o,nm],i)=>{const a0=PI/2+(i%2?.25:-.25),c=new THREE.Group();c.position.set(x,.6,z+o);c.rotation.y=a0;S.add(c);SHOW.push({id,g:c,a0,done:false,m:null});const pd=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.4,.25,28),M(0xf0f0f0));pd.position.set(x,.45,z+o);S.add(pd);box(7,.1,.3,new THREE.MeshBasicMaterial({color:0xfff4d6}),x,9.9,z+o);sgn(nm,'CLIQUE NO CARRO · VER E COMPRAR',5.2,1.1,x-4.4,1.2,z+o,-PI/2,'#10131a','#ffb400','#fff',40)});
+ CSL.forEach(([id,x,o,nm,q],i)=>{const a0=PI/2+(i%2?.25:-.25),c=new THREE.Group();c.position.set(x,.6,z+o);c.rotation.y=a0;S.add(c);SHOW.push({id,g:c,a0,done:false,m:null});const pd=new THREE.Mesh(new THREE.CylinderGeometry(q||3.2,(q||3.2)+.2,.25,28),M(0xf0f0f0));pd.position.set(x,.45,z+o);S.add(pd);box(7,.1,.3,new THREE.MeshBasicMaterial({color:0xfff4d6}),x,9.9,z+o);sgn(nm,'CLIQUE NO CARRO · VER E COMPRAR',5.2,1.1,x-4.4,1.2,z+o,-PI/2,'#10131a','#ffb400','#fff',40)});
 }
 function posteFace(c,w,h){
  c.fillStyle='#0d1b2a';c.fillRect(0,0,w,h);
@@ -1203,9 +1204,18 @@ const CARSPEC={
   snd:{cyl:8,wave:'sawtooth',pitch:0.85,lp:850,grit:0.80,vol:1.10,turbo:1}},
  divo:{id:'divo',name:'Bugatti Divo (2019)',tag:'Hipercarro 1.500 cv quad-turbo',price:5900000,fb:'chevette',
   G:[[38,31],[66,26],[98,21],[136,16.5],[178,12.8],[232,10]],rmax:7000,steer:1.25,sv:26,brk:27,rva:5.8,rvm:12,drag:0.00100,roll:0.50,mass:1976,
-  snd:{cyl:8,wave:'sawtooth',pitch:0.80,lp:1000,grit:0.90,vol:1.20,turbo:1}}
+  snd:{cyl:8,wave:'sawtooth',pitch:0.80,lp:1000,grit:0.90,vol:1.20,turbo:1}},
+ zenvo:{id:'zenvo',name:'Zenvo TSR-S (2019)',tag:'🔒 VIP · Hipercarro dinamarquês 1.177 cv',price:8500000,fb:'chevette',vip:1,
+  G:[[38,30],[66,25],[98,20.5],[136,16],[178,12.6],[232,10]],rmax:7600,steer:1.25,sv:26,brk:27,rva:5.8,rvm:12,drag:0.00098,roll:0.50,mass:1560,
+  snd:{cyl:8,wave:'sawtooth',pitch:0.82,lp:1000,grit:0.90,vol:1.20,turbo:1}},
+ hoon:{id:'hoon',name:'Hoonicorn Mustang (Ken Block)',tag:'🔒 VIP · 1.400 cv tração integral',price:3800000,fb:'chevette',vip:1,
+  G:[[36,27],[62,22.5],[92,18.2],[126,14.2],[162,11.2],[205,9]],rmax:8000,steer:1.30,sv:26,brk:25,rva:5.5,rvm:11,drag:0.00115,roll:0.52,mass:1400,
+  snd:{cyl:8,wave:'sawtooth',pitch:0.85,lp:900,grit:0.90,vol:1.20,turbo:1}},
+ kart:{id:'kart',name:'Go-kart 64',tag:'🔒 VIP · Kart de pista',price:180000,fb:'chevette',vip:1,
+  G:[[14,7.5],[26,6],[38,4.8],[50,3.9],[62,3.2],[72,2.7]],rmax:9000,steer:1.6,sv:20,brk:14,rva:3.5,rvm:8,drag:0.0012,roll:0.45,mass:170,
+  snd:{cyl:1,wave:'square',pitch:1.6,lp:1400,grit:0.60,vol:0.9,turbo:0}}
 };
-const CAR_IDS=['chevette','voyage','civic','z370','r35','gtrn','m517','r8','lambo','divo','p206','logan','a3'];
+const CAR_IDS=['chevette','voyage','civic','z370','r35','gtrn','m517','r8','lambo','divo','p206','logan','a3','zenvo','hoon','kart'];
 const START_CASH=50000;            // dinheiro inicial (mude aqui)
 const SAVE_KEY='arrancada3d_save_v2';
 window.CARDATA=window.CARDATA||{};
@@ -1260,6 +1270,9 @@ const ENG={
  m518:    {disp:4.4,cyl:8,hp:600,tank:68,fuel:'gasolina',stockKit:'s'},
  m517:    {disp:4.4,cyl:8,hp:625,tank:68,fuel:'gasolina',stockKit:'s'},
  divo:    {disp:8.0,cyl:16,hp:1500,tank:100,fuel:'gasolina',stockKit:'s'},
+ zenvo:   {disp:5.8,cyl:8,hp:1177,tank:90,fuel:'gasolina',stockKit:'s'},
+ hoon:    {disp:6.7,cyl:8,hp:1400,tank:80,fuel:'gasolina',stockKit:'s'},
+ kart:    {disp:0.2,cyl:1,hp:13,tank:6,fuel:'gasolina'},
  _:       {disp:2.0,cyl:4,hp:120,tank:55,fuel:'gasolina'}
 };
 
@@ -2155,7 +2168,7 @@ const ENGSHOP=(function(){
    ========================================================================== */
 const PSI=14.504,EN={open:0,cat:'mot',sel:null,rev:0,ov:null,tab:null,ver:0};
 const EFAM={small:'1.0–1.4',mid:'1.6–2.0',ap:'AP',dohc:'16V',v6:'V6',v8:'V8'};
-const ECAR={chevette:{fam:'mid',w:150,cap:1.35},voyage:{fam:'ap',w:128,cap:1.4},civic:{fam:'dohc',w:105,cap:1.7},z370:{fam:'v6',w:190,cap:1.5},p206:{fam:'dohc',w:98,cap:1.6},logan:{fam:'mid',w:145,cap:1.4},a3:{fam:'dohc',w:128,cap:1.9},skyline:{fam:'v6',w:235,cap:1.7},r35:{fam:'v6',w:275,cap:1.8},m5:{fam:'v8',w:250,cap:1.75},r8:{fam:'v8',w:230,cap:1.6},lambo:{fam:'v8',w:235,cap:1.6},r34:{fam:'v6',w:240,cap:1.7},gtrn:{fam:'v6',w:280,cap:1.8},m518:{fam:'v8',w:250,cap:1.75},m517:{fam:'v8',w:250,cap:1.75},divo:{fam:'v8',w:390,cap:1.5}};
+const ECAR={chevette:{fam:'mid',w:150,cap:1.35},voyage:{fam:'ap',w:128,cap:1.4},civic:{fam:'dohc',w:105,cap:1.7},z370:{fam:'v6',w:190,cap:1.5},p206:{fam:'dohc',w:98,cap:1.6},logan:{fam:'mid',w:145,cap:1.4},a3:{fam:'dohc',w:128,cap:1.9},skyline:{fam:'v6',w:235,cap:1.7},r35:{fam:'v6',w:275,cap:1.8},m5:{fam:'v8',w:250,cap:1.75},r8:{fam:'v8',w:230,cap:1.6},lambo:{fam:'v8',w:235,cap:1.6},r34:{fam:'v6',w:240,cap:1.7},gtrn:{fam:'v6',w:280,cap:1.8},m518:{fam:'v8',w:250,cap:1.75},m517:{fam:'v8',w:250,cap:1.75},divo:{fam:'v8',w:390,cap:1.5},zenvo:{fam:'v8',w:380,cap:1.5},hoon:{fam:'v8',w:340,cap:1.5},kart:{fam:'mid',w:20,cap:1.2}};
 // motores: id,nome,modelo,cilindrada,cilindros,cv,kgfm,peso,rpm máx,capacidade de preparação,preço,família,nível,turbo de fábrica,som
 const ENGS=[
  ['e10','Motor 1.0 original','1.0 8V · 55 cv',1.0,4,55,8.4,95,6400,1.35,6000,'small',1,0,{p:1.18,lp:-120,g:-.15,v:-.12}],
@@ -2873,7 +2886,7 @@ function chuteAct(id,a){if(a==='rem')return enRemove(id,'chute_p');if(a==='buy'&
 return{chuteInfo,chuteAct,open:enOpen,close:enClose,bay:enBay,isOpen:()=>!!EN.open,key:enKey,tick:enTick,statOf,enCar,peakOf,PSI};
 })();
 // ===================== SUSPENSÃO PROFISSIONAL =====================
-const D2R=PI/180,DRV={voyage:'F',civic:'F',p206:'F',logan:'F',a3:'F',chevette:'R',z370:'R',skyline:'R',r35:'R',m5:'R',r8:'R',lambo:'R',r34:'R',gtrn:'R',m518:'R',m517:'R',divo:'R'};
+const D2R=PI/180,DRV={voyage:'F',civic:'F',p206:'F',logan:'F',a3:'F',chevette:'R',z370:'R',skyline:'R',r35:'R',m5:'R',r8:'R',lambo:'R',r34:'R',gtrn:'R',m518:'R',m517:'R',divo:'R',zenvo:'R',hoon:'R',kart:'R'};
 const SUD={hF:0,hR:0,hFL:0,hFR:0,hRL:0,hRR:0,kF:100,kR:100,pF:20,pR:20,cF:50,rF:50,cR:50,rR:50,camF:-.5,camR:-.5,toeF:0,toeR:0,casF:5,swF:50,swR:50};
 const SUR={hF:[-9,6,.5,'cm','Altura dianteira'],hR:[-9,6,.5,'cm','Altura traseira'],hFL:[-4,4,.5,'cm','Roda dianteira esquerda'],hFR:[-4,4,.5,'cm','Roda dianteira direita'],hRL:[-4,4,.5,'cm','Roda traseira esquerda'],hRR:[-4,4,.5,'cm','Roda traseira direita'],
  kF:[50,250,5,'%','Rigidez da mola dianteira'],kR:[50,250,5,'%','Rigidez da mola traseira'],pF:[0,100,5,'%','Pré-carga dianteira'],pR:[0,100,5,'%','Pré-carga traseira'],
@@ -3328,7 +3341,7 @@ function glbOptimize(root){ // junta as malhas de cada material (milhares de pe�
    ct.add(mm)})});
  return root}
 // insulfilm preto em todos os vidros de janela (faróis/lanternas não são alterados)
-const GLASSWIN={logan:/vehglass/,a3:/^Car_Glass_shader$/,chevette:/^Vidros$/,civic:/^hM_Glass_Window/,divo:/Window_Material/,gtrn:/^Material\.004$/,lambo:/GlassSG$/,m5:/Window_Material/,m517:/^Glass_Parts$/,m518:/Glass_Window/,r34:/^Material(\.006)?$/,r35:/^r35_glass/,r8:/Window_Material/,skyline:/Tranparent/,voyage:/^acetato$/,z370:/^modelMAT_Glass1$/};
+const GLASSWIN={logan:/vehglass/,a3:/^Car_Glass_shader$/,chevette:/^Vidros$/,civic:/^hM_Glass_Window/,divo:/Window_Material/,zenvo:/Window_Material/,hoon:/^Glass$/,gtrn:/^Material\.004$/,lambo:/GlassSG$/,m5:/Window_Material/,m517:/^Glass_Parts$/,m518:/Glass_Window/,r34:/^Material(\.006)?$/,r35:/^r35_glass/,r8:/Window_Material/,skyline:/Tranparent/,voyage:/^acetato$/,z370:/^modelMAT_Glass1$/};
 function glbTint(id,sc){const re=GLASSWIN[id];if(!re)return;const seen=new Set();let n=0;
  sc.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(seen.has(m)||!re.test(m.name||''))return;seen.add(m);
   m.map=null;m.color.setRGB(.012,.012,.014);m.transparent=true;m.opacity=.86;m.depthWrite=false;m.alphaTest=0;if(m.emissive)m.emissive.setRGB(0,0,0);m.emissiveMap=null;m.alphaMap=null;
@@ -3850,7 +3863,7 @@ function phCash(){const e=$('cash');if(e)e.textContent=brl(SV.cash);document.que
 const SELLERS=['Rafa_Turbo','Mari Racing','Dudu Drift','Carla_Motors','Beto Garage','Lu Arrancada','Thiago_V8','Juh Speed','Gui Boxer','Nanda Pista'];
 function mkMarket(){
  const l=[];const n=6;
- for(let i=0;i<n;i++){const id=CAR_IDS[(Math.random()*CAR_IDS.length)|0],sp=CARSPEC[id];
+ for(let i=0;i<n;i++){const MIDS=CAR_IDS.filter(q=>!CARSPEC[q].vip),id=MIDS[(Math.random()*MIDS.length)|0],sp=CARSPEC[id];
   l.push({uid:Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),id,seller:SELLERS[(Math.random()*SELLERS.length)|0],price:Math.round(sp.price*(.72+Math.random()*.4)/100)*100,km:Math.round((15000+Math.random()*160000)/100)*100})}
  return l}
 if(!SV.market||!SV.market.length)SV.market=mkMarket();
@@ -4247,7 +4260,7 @@ function phGarage(){
 function phDealer(){
  return hdr('Concessionária')+'<div class="lst"><button class="btn o" data-act="goconc">📍 Ir até a concessionária (vitrine)</button>'+CAR_IDS.map(id=>{const s=CARSPEC[id],own=SV.own.includes(id),can=SV.cash>=s.price;
   return '<div class="card"><div class="top">'+img(id)+'<div style="flex:1"><h3>'+s.name+'</h3><small>'+s.tag+'</small><div class="price">'+brl(s.price)+'</div></div></div><small>'+statLine(id)+'</small>'+bars(id)+
-  '<div class="row">'+(own?'<button class="btn d">Você já tem</button>':'<button class="btn '+(can?'g':'d')+'" data-act="buy" data-id="'+id+'">'+(can?'Comprar '+brl(s.price):'Saldo insuficiente')+'</button>')+'</div></div>'}).join('')+'</div>'}
+  '<div class="row">'+(own?'<button class="btn d">Você já tem</button>':(s.vip&&!(window.vipOK&&vipOK()))?'<button class="btn d" data-act="buy" data-id="'+id+'">🔒 Exclusivo VIP · CEO · MOD</button>':'<button class="btn '+(can?'g':'d')+'" data-act="buy" data-id="'+id+'">'+(can?'Comprar '+brl(s.price):'Saldo insuficiente')+'</button>')+'</div></div>'}).join('')+'</div>'}
 function phMarket(){
  const tabs='<div class="tabs">'+['Comprar','Vender','Meus anúncios ('+SV.mine.length+')'].map((t,i)=>'<button data-tab="'+i+'" class="'+(PH.tab==i?'on':'')+'">'+t+'</button>').join('')+'</div>';
  let body='';
@@ -4269,7 +4282,7 @@ function phAct(a,id,el){
  if(a.slice(0,2)=='mp'){if(window.MPact)MPact(a,id,el);return}
  if(a=='exh'){const m=el&&el.dataset.m;if(!FX.exhModes.some(q=>q[0]==m))return;SV.exh=SV.exh||{};SV.exh[id]=m;svSave();if(VH.id==id)FX.exhRebuild();toast('🔧 '+CARSPEC[id].name+' · saída do escapamento: '+FX.exhModes.find(q=>q[0]==m)[1]);phRefresh();return}
  if(a=='use'){if(vehUse(id))phRefresh()}
- else if(a=='buy'){const s=CARSPEC[id];if(SV.own.includes(id)||SV.cash<s.price)return;SV.cash-=s.price;SV.own.push(id);svSave();phCash();toast('🎉 Você comprou o '+s.name+'! Veja na Garagem.');phRefresh()}
+ else if(a=='buy'){const s=CARSPEC[id];if(SV.own.includes(id)||SV.cash<s.price)return;if(s.vip&&!vipOK()){toast('🔒 Carro exclusivo para VIP, CEO e MOD');return}SV.cash-=s.price;SV.own.push(id);svSave();phCash();toast('🎉 Você comprou o '+s.name+'! Veja na Garagem.');phRefresh()}
  else if(a=='goconc'){phClose();if(st=='run'){toast('Termine a corrida primeiro');return}if(st!='free')toCity();car.position.set(3.5,0,-134);h=0;v=0;g=0;toast('📍 Concessionária à direita — vitrine com todos os carros')}
  else if(a=='mkrefresh'){SV.market=mkMarket();SV.mt=0;svSave();phRefresh()}
  else if(a=='mbuy'){const i=SV.market.findIndex(x=>x.uid==id);if(i<0)return;const x=SV.market[i];if(SV.own.includes(x.id)||SV.cash<x.price)return;SV.cash-=x.price;SV.own.push(x.id);SV.market.splice(i,1);svSave();phCash();toast('🎉 Compra feita de '+x.seller+': '+CARSPEC[x.id].name);phRefresh()}
@@ -4437,7 +4450,7 @@ o.chute=CHUTE;
 // ---------- fogo no escapamento ----------
 const TIPS={p206:[[-.40,.27]],logan:[[-.40,.22]],a3:[[-.60,.31],[.60,.31]],chevette:[[-.35,.30]],voyage:[[-.40,.22]],civic:[[.39,.20]],z370:[[-.41,.275],[.41,.275]],skyline:[[-.40,.33]],
  r35:[[-.73,.29],[-.57,.29],[.57,.29],[.73,.29]],m5:[[-.585,.29],[-.48,.29],[.48,.29],[.585,.29]],r8:[[-.665,.275],[.665,.275]],lambo:[[-.15,.30],[-.05,.30],[.05,.30],[.15,.30]],
- divo:[[-.17,.29],[-.06,.29],[.06,.29],[.17,.29]],gtrn:[[-.72,.35],[-.58,.35],[.58,.35],[.72,.35]],m518:[[-.60,.37],[-.48,.37],[.48,.37],[.60,.37]],m517:[[-.60,.31],[-.50,.31],[.48,.31],[.59,.31]],r34:[[-.42,.27]]};
+ divo:[[-.17,.29],[-.06,.29],[.06,.29],[.17,.29]],zenvo:[[-.14,.30],[.14,.30]],hoon:[[-.55,.28],[.55,.28]],kart:[[-.42,.45]],gtrn:[[-.72,.35],[-.58,.35],[.58,.35],[.72,.35]],m518:[[-.60,.37],[-.48,.37],[.48,.37],[.60,.37]],m517:[[-.60,.31],[-.50,.31],[.48,.31],[.59,.31]],r34:[[-.42,.27]]};
 const FTEX=(function(){const W2=128,H2=64,c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d'),im=g.createImageData(W2,H2);
  for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const t=x/(W2-1),yy=(y-31.5)/32,hw=Math.min(1,.35+1.6*t)*Math.pow(1-t,.8)/.66*(1+.1*Math.sin(t*26+1.3));
   let I=0;if(Math.abs(yy)<hw)I=Math.pow(1-Math.abs(yy)/hw,.85)*(1-t*.6);
@@ -4623,7 +4636,7 @@ const PCFG={
  chevette:{p:[/Lataria/],tex:1,ref:[.235,.612,.996],hue:[190,232],sat:.35,val:.3},
  skyline:{p:[/^Main$/],tex:1,ref:[.106,.27,.72],hue:[205,250],sat:.35,val:.1},
  lambo:{p:[/BodySG/],tex:1,ref:[.996,.74,0],hue:[22,60],sat:.55,val:.3},
- voyage:{p:[/^body$/]},logan:{p:[/^gta_vehicle_paint1\.004$/]},p206:{p:[/^remapelegybody1\.001$/]},a3:{p:[/^Car_Paint$/]},civic:{p:[/CarPaint/]},divo:{p:[/Paint_Material1$/]},gtrn:{p:[/^Material\.003$/]},m518:{p:[/CarPaint_Max1$/]},m517:{p:[/M5_F90_Paint/]},r34:{p:[/^Material\.001$/]},z370:{p:[/Base_004/]},r35:{p:[/r35_paint/]},m5:{p:[/Paint_Material/]},r8:{p:[/Paint_Material/]},r34:{p:[/^Material\.001$/]},gtrn:{p:[/^Material\.003$/]},m518:{p:[/CarPaint_Max1/]},m517:{p:[/M5_F90_Paint/]},divo:{p:[/Paint_Material1$/]}};
+ voyage:{p:[/^body$/]},logan:{p:[/^gta_vehicle_paint1\.004$/]},p206:{p:[/^remapelegybody1\.001$/]},a3:{p:[/^Car_Paint$/]},civic:{p:[/CarPaint/]},divo:{p:[/Paint_Material1$/]},gtrn:{p:[/^Material\.003$/]},m518:{p:[/CarPaint_Max1$/]},m517:{p:[/M5_F90_Paint/]},r34:{p:[/^Material\.001$/]},z370:{p:[/Base_004/]},r35:{p:[/r35_paint/]},m5:{p:[/Paint_Material/]},r8:{p:[/Paint_Material/]},r34:{p:[/^Material\.001$/]},gtrn:{p:[/^Material\.003$/]},m518:{p:[/CarPaint_Max1/]},m517:{p:[/M5_F90_Paint/]},divo:{p:[/Paint_Material1$/]},zenvo:{p:[/Paint_Material$/,/^phong1$/]},hoon:{p:[/^Body_Paint$/]},kart:{p:[/^(plastico|metal)$/]}};
 const S0={open:0,tab:0,sel:null,rsel:null};
 const RIMC=[['Preto brilhante','#17181c'],['Preto fosco','#2a2c30'],['Grafite','#555961'],['Prata','#c9ccd2'],['Branco','#f4f4f2'],['Vermelho','#c8102e'],['Azul','#0755a5'],['Azul claro','#42a5e8'],['Verde','#168447'],['Amarelo','#ffd21c'],['Laranja','#f07818'],['Dourado','#d4a62a'],['Bronze','#9a6a3a'],['Rosa','#e8508f'],['Roxo','#6a2fb5']],RIMCP=450;
 const mineR=()=>{svWheels();return(SV.wh[SV.cur]||{}).rc||null};
@@ -4690,6 +4703,7 @@ const DL=(function(){
    if(ray.ray.intersectSphere(_sp,_p)){const d=_p.distanceTo(ray.ray.origin);if(!best||d<best.d)best={s,d}}});return best}
  function pickAt(px,py,exact){setRay(px,py);const b=sphereHit();if(!b)return null;if(!exact)return b.s;
   const hit=ray.intersectObject(b.s.g,true);return hit.length?b.s:null}
+ window.vipOK=()=>!!(window.MP&&(MP.role==='ceo'||MP.role==='mod'||(MP.vip&&MP.vip.active)));
  const inShow=()=>{const x=car.position.x,z=car.position.z;return x>8&&x<38&&Math.abs(z-cz())<38};
  const blocked=()=>PH.open||ECUUI.open||TS.open||SU.open||PS.open||ENGSHOP.isOpen()||st=='run';
  function open(s){
@@ -4712,11 +4726,11 @@ const DL=(function(){
   P.forEach((q,i)=>{if(q[0]!=S1.tab)return;h+='<div class="tsI'+(sel===i?' sel':'')+'" data-dc="'+i+'"><i style="'+sw(q)+'"></i><div><b>'+q[1]+'</b><small>'+(q[5]>.3?'Metálico · brilho alto':'Sólido · brilho de verniz')+'</small></div><em>+'+brl(q[2])+'</em></div>'});
   h+='</div><div class="tsF"><div class="tsS"><span>Cor <b>'+(sel==null?'Fábrica':P[sel][1])+'</b></span><span>Total <b>'+brl(tot)+'</b></span></div>'+
    (own?'<button id="dlUse" class="buy">'+(SV.cur==id?'Já está em uso':'Você já tem · usar este carro')+'</button>':
-   '<button id="dlBuy" class="buy" '+(can?'':'disabled')+'>'+(can?'Comprar · '+brl(tot):'Saldo insuficiente')+'</button>')+
+   (sp.vip&&!vipOK()?'<button id="dlBuy" class="buy" disabled>🔒 Exclusivo VIP · CEO · MOD</button>':'<button id="dlBuy" class="buy" '+(can?'':'disabled')+'>'+(can?'Comprar · '+brl(tot):'Saldo insuficiente')+'</button>'))+
    '<button id="dlX">Fechar (Esc)</button></div>';
   el.innerHTML=h}
  function pick(i){S1.sel=i;try{PS.apply(S1.s.m,S1.id,i)}catch(e){console.warn(e)}render()}
- function buy(){const id=S1.id,sp=CARSPEC[id],sel=S1.sel,P=PS.PAINTS;if(SV.own.includes(id))return;const tot=sp.price+(sel!=null&&P[sel]?P[sel][2]:0);
+ function buy(){const id=S1.id,sp=CARSPEC[id],sel=S1.sel,P=PS.PAINTS;if(SV.own.includes(id))return;if(sp.vip&&!vipOK()){toast('🔒 Carro exclusivo para VIP, CEO e MOD');return}const tot=sp.price+(sel!=null&&P[sel]?P[sel][2]:0);
   if(SV.cash<tot){toast('Dinheiro insuficiente');return}
   SV.cash-=tot;SV.own.push(id);SV.paint=SV.paint||{};if(sel!=null)SV.paint[id]=sel;else delete SV.paint[id];svSave();phCash();try{phRefresh()}catch(e){}
   toast('🎉 Você comprou o '+sp.name+(sel!=null?' na cor '+P[sel][1]:'')+'! Veja na Garagem (P).');render()}
@@ -4977,7 +4991,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
     if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();clearInterval(tm);viewGen('✅ Geradas '+nf(n)+' 🪙 (só neste aparelho)',1)}
    catch(e){bad(e.message)}finally{const g=$('gmGo');if(g)g.disabled=false}}}
  function viewVip(msg,ok){const u=CUR;if(!u)return;
-  const CN={chevette:'Chevette',voyage:'Voyage',civic:'Civic Type R',z370:'370Z',p206:'Peugeot 206',a3:'Audi A3',r35:'GT-R R35',r8:'Audi R8',lambo:'Lamborghini Aventador',r34:'Skyline R34',gtrn:'GT-R Nismo',m517:'BMW M5',divo:'Bugatti Divo'},DEF={prata:'civic',ouro:'r35',diamante:'lambo'};
+  const CN={chevette:'Chevette',voyage:'Voyage',civic:'Civic Type R',z370:'370Z',p206:'Peugeot 206',a3:'Audi A3',r35:'GT-R R35',r8:'Audi R8',lambo:'Lamborghini Aventador',r34:'Skyline R34',gtrn:'GT-R Nismo',m517:'BMW M5',divo:'Bugatti Divo',zenvo:'Zenvo TSR-S',hoon:'Hoonicorn',kart:'Go-kart'},DEF={prata:'civic',ouro:'r35',diamante:'lambo'};
   const opts=Object.keys(CN).map(k=>'<option value="'+k+'">'+CN[k]+'</option>').join('');
   open('<h2>💎 Liberar VIP</h2><div class="tiny" id="vpS">'+(window.MP&&MP.genStat?MP.genStat:'Libera pelo nick. Fica salvo no servidor.')+'</div><label>Nick do jogador</label><input type="text" id="vpN" maxlength="16" autocomplete="off" autocapitalize="off" style="width:100%"><label>Plano</label><select id="vpT" style="width:100%"><option value="prata">VIP Prata — R$ 20 mil/dia + carro (30 dias)</option><option value="ouro">VIP Ouro — R$ 100 mil/dia + carro (30 dias)</option><option value="diamante">VIP Diamante — R$ 1 milhão + carro permanente + tag [VIP]</option></select><label>Carro do plano</label><select id="vpC" style="width:100%">'+opts+'</select><div class="row"><button class="b" id="vpGo">LIBERAR VIP</button></div><div class="row"><button class="b s" id="vpQ">Consultar</button><button class="b s" id="vpR">Remover VIP</button></div><div class="err '+(ok?'ok':'')+'" id="vpE">'+(msg||'')+'</div><div class="row"><button class="b s" id="vpX">Fechar</button></div>');
   const $$=id=>$(id),say=(m,g)=>{const e=$('vpE');if(e){e.className='err'+(g?' ok':'');e.textContent=m}},tm=setInterval(()=>{const e=$('vpS');if(!e)return clearInterval(tm);if(window.MP&&MP.genStat)e.textContent=MP.genStat},1000);
