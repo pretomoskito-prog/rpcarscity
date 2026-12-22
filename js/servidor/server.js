@@ -36,7 +36,7 @@ function send(res,c,o){res.writeHead(c,{'Content-Type':'application/json','Acces
 // ---------- VIP (liberado SÓ pelo CEO, validado aqui no servidor) ----------
 // Prata: +R$20 mil/dia + carro VIP enquanto durar (30 dias). Ouro: +R$100 mil/dia + carro especial por 30 dias.
 // Diamante: R$1 milhão na conta (uma vez) + 1 carro premium PERMANENTE + tag [VIP] no nick.
-const CARIDS=['chevette','voyage','civic','z370','p206','a3','r35','r8','lambo','r34','gtrn','m517','divo'];
+const CARIDS=['chevette','voyage','civic','z370','p206','a3','r35','r8','lambo','r34','gtrn','m517','divo','logan','zenvo','hoon','kart'];
 const VIPS={prata:{n:'VIP Prata',daily:20000,days:30,cars:['civic']},ouro:{n:'VIP Ouro',daily:100000,days:30,cars:['r35']},diamante:{n:'VIP Diamante',daily:0,days:0,cash:1000000,cars:['lambo']}};
 const dayKey=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,10);// dia de Brasília
 function vipAct(k){const v=DB.vip[k];return v&&(!v.ate||v.ate>Date.now())?v:null}
