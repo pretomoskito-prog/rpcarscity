@@ -1,13 +1,13 @@
 {
- "version": "4.32",
+ "version": "4.34",
  "date": "2026-12-22",
- "notes": "Carros VIP",
+ "notes": "Ceu e iluminacao; BMW sem capo; escape pelo capo (Chevette)",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4631394,
-   "h": "c2d2b9c78301933c5aeb0be1dce3f9a524ba5787acf7fb701fa2bbcbac3b11f3"
+   "s": 4637859,
+   "h": "0eb739ce04bedff83eb222fe70c9133f95d1eb2d952356567ed8eb739b4c4dd2"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 27026,
-   "h": "f0a06c12348435e02fff21fd92bf88497db207b7d2ad80b1e9b027b12fe72e36"
+   "s": 27502,
+   "h": "2d25b6226240e80bb2a0d1b5930415917e4d700651c631ce24dcc7067b6a38b6"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -78,6 +78,11 @@
    "p": "carros/p206.js",
    "s": 13031711,
    "h": "a72f8acb19d1a3857e662d806e902817ca09b12743f992a780dbc8c0ec0432ab"
+  },
+  {
+   "p": "carros/pecas.js",
+   "s": 4803767,
+   "h": "e00336b9de83ff77a5c52c082eef40d2440ca6b3a186c09e5e34e3cf12f3047e"
   },
   {
    "p": "carros/pessoa.js",
