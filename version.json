@@ -1,23 +1,23 @@
 {
- "version": "4.32",
- "date": "2026-12-21",
- "notes": "Carros VIP",
+ "version": "4.34",
+ "date": "2026-12-22",
+ "notes": "Ceu e iluminacao; BMW sem capo; escape pelo capo (Chevette)",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4631394,
-   "h": "c2d2b9c78301933c5aeb0be1dce3f9a524ba5787acf7fb701fa2bbcbac3b11f3"
+   "s": 4637859,
+   "h": "0eb739ce04bedff83eb222fe70c9133f95d1eb2d952356567ed8eb739b4c4dd2"
   },
   {
    "p": "apk.json",
    "s": 122,
-   "h": "c8377d7968432a77b7b924ea5818fb06fe3402c5e9203054f26723af3c74e362"
+   "h": "2226838eac174b9f71debc39f62499f4cc79a05f23a179aa6876f20042b9286e"
   },
   {
    "p": "atualizacoes.js",
-   "s": 27026,
-   "h": "f0a06c12348435e02fff21fd92bf88497db207b7d2ad80b1e9b027b12fe72e36"
+   "s": 27502,
+   "h": "2d25b6226240e80bb2a0d1b5930415917e4d700651c631ce24dcc7067b6a38b6"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -51,13 +51,13 @@
   },
   {
    "p": "carros/hoon.js",
-   "s": 17241383,
-   "h": "a48832ad99fb36b81beb825d778d4fd28519bc01b61919a5b5af12e553667ff7"
+   "s": 10834299,
+   "h": "89c2dc6863ea40e92b404b9527a11317517f0a6d84b426be367d57d554762e3f"
   },
   {
    "p": "carros/kart.js",
-   "s": 6783607,
-   "h": "0a63a299a93d0300f8dbf46db259ddd9d99fd6ad5d92a9b048e57dcbb05c0c6c"
+   "s": 4227179,
+   "h": "443afe09876637276730a5cb3687f8f2064d773f1a0785eeaceba4b8486a6224"
   },
   {
    "p": "carros/lambo.js",
@@ -78,6 +78,11 @@
    "p": "carros/p206.js",
    "s": 13031711,
    "h": "a72f8acb19d1a3857e662d806e902817ca09b12743f992a780dbc8c0ec0432ab"
+  },
+  {
+   "p": "carros/pecas.js",
+   "s": 4803767,
+   "h": "e00336b9de83ff77a5c52c082eef40d2440ca6b3a186c09e5e34e3cf12f3047e"
   },
   {
    "p": "carros/pessoa.js",
@@ -111,8 +116,8 @@
   },
   {
    "p": "carros/zenvo.js",
-   "s": 22806748,
-   "h": "9f239ef4b84146580c2b71eba139721095d27c57e675591ec19369dbebb9f2e3"
+   "s": 11096232,
+   "h": "f5200b398af6c4481acced032fab2828aede4a75addfbf1ac9f21129f01098ef"
   },
   {
    "p": "config.js",
