@@ -1,7 +1,7 @@
 {
  "version": "4.34",
- "date": "2026-12-22",
- "notes": "Ceu e iluminacao; BMW sem capo; escape pelo capo (Chevette)",
+ "date": "2026-12-23",
+ "notes": "Ceu e iluminacao; BMW sem capo; escape pelo capo (Chevette); APK 4.34",
  "index": "Arrancada_3D.html",
  "files": [
   {
@@ -12,7 +12,7 @@
   {
    "p": "apk.json",
    "s": 122,
-   "h": "2226838eac174b9f71debc39f62499f4cc79a05f23a179aa6876f20042b9286e"
+   "h": "ef444b977ebbd2ac9f9fb78587afabe6f440889ba29f8934153ad19a9d9459b7"
   },
   {
    "p": "atualizacoes.js",
