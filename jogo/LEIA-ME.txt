@@ -1,0 +1,4 @@
+Jogo 4.38 - Ponte e Ferro-Velho  (2 partes)
+Suba o conteudo das DUAS pastas/zips em jogo/ no GitHub (mesmas pastas, mantendo carros/).
+APAGUE do repositorio: jogo/carros/opala.js
+Use SEMPRE este version.json.

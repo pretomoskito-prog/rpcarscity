@@ -1,13 +1,13 @@
 {
- "version": "4.36",
- "date": "2026-12-24",
- "notes": "Piloto na empinada",
+ "version": "4.38",
+ "date": "2026-12-25",
+ "notes": "Ponte e Ferro-Velho",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4654702,
-   "h": "c05a09c3bace169cbf94ab58dd2d2069c1094d867da70a5b6715bb9bde891af3"
+   "s": 4678237,
+   "h": "d5815b3149d95cc0031e33103a4c9fcdce2154fa1e5334728b392c32d60505a1"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 28350,
-   "h": "a41b647624cd44b2e6e007ac1f9bfbb13eb178a229eee028b2322f1dc1d16054"
+   "s": 29011,
+   "h": "4c8a9a27389b167bbe236816c31e94fe36cf479d63c26daca580cd8a0dca2139"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -75,9 +75,9 @@
    "h": "5df88e669c78e8ebd97e8c80e6334f0cb7f32cddb60b51dd2e2b31000705fbde"
   },
   {
-   "p": "carros/opala.js",
-   "s": 228313,
-   "h": "593deaf1466a299e8384d9786389eabfb9d661821a0c85bcf839a15e171fe372"
+   "p": "carros/motores.js",
+   "s": 585544,
+   "h": "e2bfe98adc8de9a91bf2c15312f6f38b4cf4cd6239a277ccad2e641c95844742"
   },
   {
    "p": "carros/p206.js",
@@ -108,6 +108,11 @@
    "p": "carros/sparco.js",
    "s": 832474,
    "h": "dd7780e440102f9944ba54e4da97ab5d0e0ceb97687d9420cb324b974718d7f2"
+  },
+  {
+   "p": "carros/sucata.js",
+   "s": 3571111,
+   "h": "0500c889cf3de186acc46d411e42920b9fa33c645a87268b1e703d7e6fbe93f0"
   },
   {
    "p": "carros/voyage.js",
