@@ -1,13 +1,13 @@
 {
  "version": "4.40",
  "date": "2026-12-25",
- "notes": "Comprar carros no Ferro-Velho",
+ "notes": "Ferro-Velho: carros no chão",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4685119,
-   "h": "4530c19d4ff01a3a7a37db645776a9d229fe63e5af1ace2373263940fffdcdb8"
+   "s": 4678237,
+   "h": "53e2cae95b87d8ed1fe83ba83ecfa50084ad9f9827f7b6691f07d9c0d6bbd047"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 29512,
-   "h": "4fb8f098c49c816c1a4ee3d65786682ac518d54e186169cf3c714ef3b238ef76"
+   "s": 29163,
+   "h": "f70b5b3a79e415d40c9fbf48a9b76d13f4bf88ae8311854a389a2a2fb37a3664"
   },
   {
    "p": "carros/GLTFLoader.js",
