@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.38";
+window.APP_VER="4.39";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -1190,7 +1190,7 @@ const FER=(function(){
  o.decG=decG;
  o.buildWrk=function(){const K=window.WRKPK,mat=new THREE.MeshLambertMaterial({vertexColors:true}),tw=[],rm=[];
   o.wrkSlots.forEach(sl=>{const e=K[sl.id];if(!e)return;const g=decG(e),m=new THREE.Mesh(g,mat),L=e.dim[2],Wd=e.dim[0];
-   m.position.set(sl.x,.14,sl.z);m.rotation.set(rn(-.012,.012),sl.ry,rn(-.015,.015));G.add(m);
+   m.position.set(sl.x,.03,sl.z);m.rotation.set(rn(-.008,.008),sl.ry,rn(-.015,.015));G.add(m);
    // rodas soltas: 2 a 4 por carcaça, o resto sem roda
    const cs=Math.cos(sl.ry),sn=Math.sin(sl.ry);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz],k)=>{if(prn()<.35)return;const lx=sx*Wd*.4,lz=sz*L*.31,x=sl.x+lx*cs+lz*sn,z=sl.z-lx*sn+lz*cs;tw.push([x,.3,z,sl.ry,1,1,1,0,PI/2,0x1b1c1f]);rm.push([x+Math.sin(sl.ry)*0,.3,z,sl.ry,1,1,1,0,PI/2,0x8b8f96])});
    o.WRK.push({id:sl.id,mesh:m,slot:sl,dim:e.dim});blk(sl.x,sl.z,Math.abs(cs)*Wd+Math.abs(sn)*L,Math.abs(sn)*Wd+Math.abs(cs)*L)});
