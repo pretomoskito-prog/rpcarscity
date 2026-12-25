@@ -1,23 +1,23 @@
 {
- "version": "4.38",
+ "version": "4.39",
  "date": "2026-12-25",
- "notes": "Ponte e Ferro-Velho",
+ "notes": "Ferro-Velho: carros no chão",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
    "s": 4678237,
-   "h": "d5815b3149d95cc0031e33103a4c9fcdce2154fa1e5334728b392c32d60505a1"
+   "h": "53e2cae95b87d8ed1fe83ba83ecfa50084ad9f9827f7b6691f07d9c0d6bbd047"
   },
   {
    "p": "apk.json",
    "s": 122,
-   "h": "e68ec9b4bdf36cd67d8b48d4a0e4d6d14bbf505eaaa6c1be05b55c8732c9c328"
+   "h": "2370c3aa3c33064cc1913914bca17d37241a32e13b30ede97bf6400e4f3d4398"
   },
   {
    "p": "atualizacoes.js",
-   "s": 29011,
-   "h": "4c8a9a27389b167bbe236816c31e94fe36cf479d63c26daca580cd8a0dca2139"
+   "s": 29163,
+   "h": "f70b5b3a79e415d40c9fbf48a9b76d13f4bf88ae8311854a389a2a2fb37a3664"
   },
   {
    "p": "carros/GLTFLoader.js",
