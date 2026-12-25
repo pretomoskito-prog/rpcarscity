@@ -1,13 +1,13 @@
 {
- "version": "4.34",
- "date": "2026-12-23",
- "notes": "Ceu e iluminacao; BMW sem capo; escape pelo capo (Chevette); APK 4.34",
+ "version": "4.35",
+ "date": "2026-12-24",
+ "notes": "Opala, loja de acessorios, aerofolio, wheelie bar",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4637859,
-   "h": "0eb739ce04bedff83eb222fe70c9133f95d1eb2d952356567ed8eb739b4c4dd2"
+   "s": 4654476,
+   "h": "007fb62b4aed7d9883f5e0189de33ef13d75f55ec51db347c17af227790ab612"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 27502,
-   "h": "2d25b6226240e80bb2a0d1b5930415917e4d700651c631ce24dcc7067b6a38b6"
+   "s": 28160,
+   "h": "52aa6e5c0017082335073b42db06693a5723bd0167983bb1e1dcde80e18dba65"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -51,13 +51,13 @@
   },
   {
    "p": "carros/hoon.js",
-   "s": 10834299,
-   "h": "89c2dc6863ea40e92b404b9527a11317517f0a6d84b426be367d57d554762e3f"
+   "s": 10834300,
+   "h": "e1c9631edf250a1b5f79ce29d07f09d5bc36ac145ca0334edc8e8430a214eb6e"
   },
   {
    "p": "carros/kart.js",
-   "s": 4227179,
-   "h": "443afe09876637276730a5cb3687f8f2064d773f1a0785eeaceba4b8486a6224"
+   "s": 4227180,
+   "h": "9b8552acb4c7e31fbb4a811dd3d701925e840bd76efa6aab758ef36cea509d5d"
   },
   {
    "p": "carros/lambo.js",
@@ -73,6 +73,11 @@
    "p": "carros/m517.js",
    "s": 6331311,
    "h": "5df88e669c78e8ebd97e8c80e6334f0cb7f32cddb60b51dd2e2b31000705fbde"
+  },
+  {
+   "p": "carros/opala.js",
+   "s": 228313,
+   "h": "593deaf1466a299e8384d9786389eabfb9d661821a0c85bcf839a15e171fe372"
   },
   {
    "p": "carros/p206.js",
@@ -116,8 +121,8 @@
   },
   {
    "p": "carros/zenvo.js",
-   "s": 11096232,
-   "h": "f5200b398af6c4481acced032fab2828aede4a75addfbf1ac9f21129f01098ef"
+   "s": 14380125,
+   "h": "396dac137ea826c0bb4ea09e2cb80a808ac4ee777394ec14118bf3470dffa392"
   },
   {
    "p": "config.js",
