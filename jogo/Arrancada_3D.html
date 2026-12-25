@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.39";
+window.APP_VER="4.40";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -1226,9 +1226,42 @@ const FER=(function(){
    cells.forEach((cl,ci)=>{const col=ci%15,cx=220+col*4.3,zz=ci<15?-181:-175.5;let hy=.15;
     cl.items.forEach(it=>{const g=build(cl.ty,it.id,it.sz);g.rotation.y+=rn(-.5,.5)+(cl.ty.indexOf('para')===0?0:0);g.position.set(cx+rn(-.2,.2),hy+g.userData.dy,zz+rn(-.25,.25));hy+=g.userData.h*.8;
      const mg=mergePiece(g);mg.matrixAutoUpdate=false;mg.updateMatrix();G.add(mg);o.PARTS.push({car:it.id,n:cl.ty,mesh:mg})})})}
-  o.wrkBuilt=true};
+  o.wrkBuilt=true;try{o.applySold()}catch(e){}};
+
+ // ===== VENDA DE VEÍCULOS NO FERRO-VELHO =====
+ {const EST={
+  chevette:['Sem motor',['Motor'],.2],voyage:['Sem rodas',['4 rodas'],.27],civic:['Sem portas',['2 portas'],.29],logan:['Batido',['Capô','Para-choque dianteiro'],.26],
+  p206:['Parcialmente desmontado',['Motor','Capô','Portas'],.18],a3:['Completo, muito desgastado',[],.35],z370:['Sem motor',['Motor'],.2],r35:['Precisa de reconstrução completa',['Motor','Rodas','Portas','Capô','Bancos'],.1],
+  gtrn:['Sem rodas',['4 rodas'],.27],m517:['Batido',['Capô','Para-choque dianteiro','Faróis'],.26],r8:['Sem portas',['2 portas'],.29],lambo:['Sem motor e sem rodas',['Motor','4 rodas'],.15]};
+  o.EST=EST;o.price=id=>{const e=EST[id],sp=CARSPEC[id];return e&&sp?Math.round(sp.price*e[2]/100)*100:0};
+  const css=document.createElement('style');css.textContent='#fvH{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:60;background:#111e;color:#fff;border:1px solid #ffb74d;border-radius:14px;padding:12px 18px;font:700 15px system-ui;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#fvW{position:fixed;inset:0;z-index:300;background:#000a;display:none;align-items:center;justify-content:center;font-family:system-ui}#fvW .c{background:#15181d;color:#fff;border:1px solid #ffb74d66;border-radius:16px;width:min(440px,94vw);max-height:94vh;overflow:auto;padding:14px}#fvW canvas{width:100%;height:auto;border-radius:10px;background:#0b0d10;display:block}#fvW h2{margin:10px 0 2px;font-size:20px}#fvW .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #fff1;font-size:14px}#fvW .r b{color:#ffb74d}#fvW button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;font:800 15px system-ui;cursor:pointer}#fvW .b1{background:#2e9e4f;color:#fff}#fvW .b1[disabled]{background:#444;color:#aaa}#fvW .b2{background:#2a2e35;color:#fff}';document.head.appendChild(css);
+  const H=document.createElement('div');H.id='fvH';document.body.appendChild(H);const W2=document.createElement('div');W2.id='fvW';document.body.appendChild(W2);
+  const me=new THREE.Vector3();o.near=null;
+  const pos=()=>{if(typeof FT!=='undefined'&&FT.on&&PED&&PED.g)return PED.g.getWorldPosition(me);return me.copy(car.position)};
+  const ownedSold=()=>{SV.fv=SV.fv||{sold:{}};SV.fv.sold=SV.fv.sold||{};return SV.fv.sold};
+  o.applySold=()=>{try{const sd=ownedSold();(o.WRK||[]).forEach(e=>{if(sd[e.id]){e.sold=1;e.mesh.visible=false}})}catch(e){}};
+  let rend=null,sc=null,cam=null,raf=0,pm=null;
+  const prev=e=>{try{if(!rend){rend=new THREE.WebGLRenderer({antialias:true,alpha:true});rend.setPixelRatio(1);rend.setSize(380,210);sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x554433,1.1));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(3,5,4);sc.add(d);cam=new THREE.PerspectiveCamera(35,380/210,.1,50)}
+   const w=$('fvC');w.replaceWith(rend.domElement);rend.domElement.id='fvC';if(pm)sc.remove(pm);pm=new THREE.Mesh(e.mesh.geometry,e.mesh.material);sc.add(pm);const dm=e.dim,R=Math.max(dm[0],dm[2])*1.35;
+   const t0=performance.now();const lp=()=>{if(W2.style.display!=='flex'){raf=0;return}const a=(performance.now()-t0)/2600;pm.rotation.y=a;cam.position.set(R*.9,dm[1]*1.7,R*.9);cam.lookAt(0,dm[1]*.5,0);rend.render(sc,cam);raf=requestAnimationFrame(lp)};cancelAnimationFrame(raf);lp()}catch(x){}};
+  o.close=()=>{W2.style.display='none'};
+  o.open=e=>{if(!e||e.sold)return;if(typeof PH!=='undefined'&&PH.open)return;const id=e.id,sp=CARSPEC[id],es=EST[id];if(!sp||!es)return;const pr=o.price(id),own=SV.own.includes(id),vip=sp.vip&&typeof vipOK==='function'&&!vipOK(),can=SV.cash>=pr&&!own&&!vip;
+   W2.innerHTML='<div class="c"><canvas id="fvC" width="380" height="210"></canvas><h2>'+sp.name+'</h2><div style="color:#aaa;font-size:13px">'+sp.tag+'</div>'+
+    '<div class="r"><span>Modelo</span><b>'+sp.name+'</b></div><div class="r"><span>Estado</span><b>'+es[0]+'</b></div><div class="r"><span>Peças faltando</span><b>'+(es[1].length?es[1].join(', '):'nenhuma')+'</b></div>'+
+    '<div class="r"><span>Preço novo na concessionária</span><b>'+brl(sp.price)+'</b></div><div class="r"><span>Preço no ferro-velho</span><b>'+brl(pr)+'</b></div><div class="r"><span>Seu dinheiro</span><b>'+brl(SV.cash)+'</b></div>'+
+    (own?'<div style="margin-top:8px;color:#ff8a80;font-size:13px">Você já possui este modelo na garagem.</div>':vip?'<div style="margin-top:8px;color:#ff8a80;font-size:13px">Carro exclusivo para VIP, CEO e MOD.</div>':SV.cash<pr?'<div style="margin-top:8px;color:#ff8a80;font-size:13px">Dinheiro insuficiente: faltam '+brl(pr-SV.cash)+'</div>':'')+
+    '<button class="b1" id="fvB"'+(can?'':' disabled')+'>COMPRAR VEÍCULO</button><button class="b2" id="fvX">FECHAR</button></div>';W2.style.display='flex';
+   $('fvX').onclick=o.close;W2.onclick=ev=>{if(ev.target===W2)o.close()};let cf=0;
+   $('fvB').onclick=()=>{if(!can)return;if(!cf){cf=1;$('fvB').textContent='CONFIRMAR COMPRA · '+brl(pr);setTimeout(()=>{cf=0;const b=$('fvB');if(b)b.textContent='COMPRAR VEÍCULO'},6000);return}
+    if(SV.cash<pr||SV.own.includes(id)||e.sold)return;SV.cash-=pr;SV.own.push(id);SV.rest=SV.rest||{};SV.rest[id]={estado:es[0],falta:es[1].slice()};ownedSold()[id]=1;e.sold=1;e.mesh.visible=false;svSave();try{phCash()}catch(x){}
+    o.close();toast('✅ '+sp.name+' comprado por '+brl(pr)+(es[1].length?' · incompleto: precisa de '+es[1].join(', '):' · já na sua garagem'))};
+   prev(e)};
+  H.onclick=()=>{if(o.near)o.open(o.near)};
+  document.addEventListener('keydown',ev=>{if((ev.key==='h'||ev.key==='H')&&!ev.repeat&&!(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName))){if(W2.style.display==='flex')o.close();else if(o.near)o.open(o.near)}});
+  o.saleTick=dt=>{o._sc=(o._sc||0)-dt;if(o._sc>0)return;o._sc=.2;let best=null,bd=1e9;if(G.visible&&o.WRK){const p=pos();for(const e of o.WRK){if(e.sold||!EST[e.id]||!e.mesh.visible)continue;const d=Math.hypot(e.mesh.position.x-p.x,e.mesh.position.z-p.z);const lim=Math.max(e.dim[0],e.dim[2])/2+2.2;if(d<lim&&d<bd){bd=d;best=e}}}
+   o.near=best;const ph=typeof PH!=='undefined'&&PH.open,show=best&&!ph&&W2.style.display!=='flex'&&(Math.abs(v)<2);H.style.display=show?'block':'none';if(show)H.innerHTML=(IS_MOB?'👆 Toque: ':'H — ')+'Ver veículo à venda · '+brl(o.price(best.id))}}
  o.ready=true;o.YX0=YX0;o.YX1=YX1;o.YZ0=YZ0;o.YZ1=YZ1;o.GZ0=GZ0;o.GZ1=GZ1;o.BZ=BZ;
- o.tick=dt=>{wt.offset.y-=dt*.012;if(G.visible&&(o._ct=(o._ct||0)-dt)<0){o._ct=.25;const cp=C.position;[o.ENG,o.WRK,o.PARTS].forEach(L=>L&&L.forEach(e=>{const m=e.mesh,r=e.mesh.parent===G?(e.dim?9:2):2,d=Math.hypot(m.position.x-cp.x,m.position.z-cp.z);m.visible=d<(e.dim?120:e.n?90:70)}))};const p=FT.on?PED.g.position:car.position,d=Math.hypot(p.x-269,p.z+236);G.visible=d<230;if(d<300){o.loadEng();o.loadWrk()}};
+ o.tick=dt=>{wt.offset.y-=dt*.012;try{o.saleTick(dt)}catch(e){}if(G.visible&&(o._ct=(o._ct||0)-dt)<0){o._ct=.25;const cp=C.position;[o.ENG,o.WRK,o.PARTS].forEach(L=>L&&L.forEach(e=>{const m=e.mesh,r=e.mesh.parent===G?(e.dim?9:2):2,d=Math.hypot(m.position.x-cp.x,m.position.z-cp.z);m.visible=!e.sold&&d<(e.dim?120:e.n?90:70)}))};const p=FT.on?PED.g.position:car.position,d=Math.hypot(p.x-269,p.z+236);G.visible=d<230;if(d<300){o.loadEng();o.loadWrk()}};
  return o})();
 // ===== FIM FERRO-VELHO
 function ok(x,z){
@@ -3855,6 +3888,7 @@ function ecuWarn(){const L=ECU.live,t=performance.now();if(t<ecuWT)return;
 ECU.hooks.pop=()=>{try{if(AU.prof&&(AU.prof.grit>.7||AU.prof.turbo))audPop()}catch(e){}try{FX.pop(.95,false)}catch(e){}};
 function vehUse(id){
  if(!SV.own.includes(id))return false;
+ {const rs=SV.rest&&SV.rest[id];if(rs&&rs.falta&&rs.falta.length){toast('🔧 '+CARSPEC[id].name+' está incompleto (falta: '+rs.falta.join(', ')+'). Reconstrua na oficina.');return false}}
  if(st=='run'){toast('Termine a corrida antes de trocar de carro');return false}
  SV.cur=id;svSave();
  if(CARDATA[id]||!VH.m)vehApply(id);
@@ -4081,7 +4115,7 @@ function phTick(dt){
  if(WARM<1&&SHOW.length&&Math.hypot((FT.on?PED.g.position.x:car.position.x)-SHOW[0].g.position.x,(FT.on?PED.g.position.z:car.position.z)-SHOW[0].g.position.z)<(IS_MOB?130:160))vehWarm();
  // anúncios do jogador: compradores simulados
  for(let i=SV.mine.length-1;i>=0;i--){const a=SV.mine[i],r=a.price/phFair(a.id),p=Math.max(0,Math.min(.3,.1*Math.exp(-3.2*(r-.9))))*s;
-  if(Math.random()<p){SV.mine.splice(i,1);SV.own=SV.own.filter(x=>x!=a.id);SV.cash+=a.price;svSave();phCash();
+  if(Math.random()<p){SV.mine.splice(i,1);SV.own=SV.own.filter(x=>x!=a.id);if(SV.rest)delete SV.rest[a.id];SV.cash+=a.price;svSave();phCash();
    toast('✅ '+SELLERS[(Math.random()*SELLERS.length)|0]+' comprou seu '+CARSPEC[a.id].tag+' ('+CARSPEC[a.id].name.split(' (')[0]+') por '+brl(a.price));phRefresh()}}
  SV.mt=(SV.mt||0)+s;if(SV.mt>240){SV.mt=0;SV.market=mkMarket();phRefresh()}
  // dica na concessionária
@@ -4590,7 +4624,7 @@ function statLine(id){const q=SIMS[id];return '0–100: '+q.z100.toFixed(1)+' s 
 function exhRow(id){return ''}
 function phGarage(){
  return hdr('Garagem')+'<div class="lst">'+SV.own.map(id=>{const s=CARSPEC[id],use=SV.cur==id;
-  return '<div class="card"><div class="top">'+img(id)+'<div style="flex:1"><h3>'+s.name+'</h3><small>'+s.tag+'</small><small>'+statLine(id)+'</small></div></div>'+bars(id)+exhRow(id)+
+  return '<div class="card"><div class="top">'+img(id)+'<div style="flex:1"><h3>'+s.name+'</h3><small>'+s.tag+'</small>'+(SV.rest&&SV.rest[id]?'<small style="color:#ffb74d">🔧 '+SV.rest[id].estado+(SV.rest[id].falta.length?' · falta: '+SV.rest[id].falta.join(', '):'')+'</small>':'')+'<small>'+statLine(id)+'</small></div></div>'+bars(id)+exhRow(id)+
   '<div class="row">'+(use?'<span class="badge use">EM USO</span><button class="btn d">Selecionado</button>':'<button class="btn g" data-act="use" data-id="'+id+'">Usar este carro</button>')+(SV.srv&&SV.srv.job&&SV.srv.job.added&&SV.srv.job.car==id?'<span class="badge">EM SERVIÇO</span>':'<button class="btn s" data-act="sellgo" data-id="'+id+'">Vender</button>')+'</div></div>'}).join('')+
   '<div class="st">'+SV.own.length+' de '+CAR_IDS.length+' carros · compre mais na Concessionária ou no Mercado</div></div>'}
 function phDealer(){
@@ -4624,10 +4658,10 @@ function phAct(a,id,el){
  else if(a=='mbuy'){const i=SV.market.findIndex(x=>x.uid==id);if(i<0)return;const x=SV.market[i];if(SV.own.includes(x.id)||SV.cash<x.price)return;SV.cash-=x.price;SV.own.push(x.id);SV.market.splice(i,1);svSave();phCash();toast('🎉 Compra feita de '+x.seller+': '+CARSPEC[x.id].name);phRefresh()}
  else if(a=='sellgo'){PH.app='market';PH.tab=1;phRefresh()}
  else if(a=='list'||a=='sellnow'){
-  if(SV.own.length<2||SV.cur==id||!SV.own.includes(id))return;
+  if(SV.own.length<2||SV.cur==id||!SV.own.includes(id))return;if(SV.rest&&SV.rest[id]){toast('🔧 Reconstrua/recupere o carro antes de vender');return}
   const inp=document.querySelector('#phone input[data-sellin="'+id+'"]'),ask=Math.max(1000,Math.round(+(inp&&inp.value)||phFair(id)));
   if(a=='list'){if(SV.mine.some(x=>x.id==id))return;SV.mine.push({id,price:ask});svSave();toast('🏷️ Anunciado por '+brl(ask));PH.tab=2;phRefresh()}
-  else{const val=Math.round(phFair(id)*.85);SV.own=SV.own.filter(x=>x!=id);SV.mine=SV.mine.filter(x=>x.id!=id);SV.cash+=val;svSave();phCash();toast('💵 Vendido por '+brl(val));phRefresh()}}
+  else{const val=Math.round(phFair(id)*.85);SV.own=SV.own.filter(x=>x!=id);if(SV.rest)delete SV.rest[id];SV.mine=SV.mine.filter(x=>x.id!=id);SV.cash+=val;svSave();phCash();toast('💵 Vendido por '+brl(val));phRefresh()}}
  else if(a=='unlist'){SV.mine=SV.mine.filter(x=>x.id!=id);svSave();phRefresh()}
 }
 // teclas do celular / extras. Retorna true se consumiu a tecla
