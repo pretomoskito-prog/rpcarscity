@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.35";
+window.APP_VER="4.36";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -937,7 +937,7 @@ function pedSitPose(){const B=PEDX.B,sc=PEDX.sc;if(!sc)return;const SC=seatCal()
  ['Hips','Spine','Spine1','Spine2','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].forEach(n=>{if(B[n])B[n].o.quaternion.copy(B[n].q0)});
  pedPose('Spine',SC.rec);sc.updateMatrixWorld(true);car.updateMatrixWorld(true);
  const fw=new THREE.Vector3(0,0,-1).transformDirection(car.matrixWorld),rg=new THREE.Vector3(1,0,0).transformDirection(car.matrixWorld),up=new THREE.Vector3(0,1,0);
- const sk=PED.g.scale.x,hp=B.Hips.o.getWorldPosition(new THREE.Vector3()),fl=car.position.y+.2;let fy=0;try{const mm=VH.m;if(mm._flY===undefined)mm._flY=ACC.dims(mm).box.min.y*CAR_SC;fy=car.position.y+mm._flY+.17}catch(e){}
+ const sk=PED.g.scale.x,hp=B.Hips.o.getWorldPosition(new THREE.Vector3()),fl=car.position.y+.2;let fy=0;try{const mm=VH.m;if(mm._flY===undefined)mm._flY=ACC.dims(mm).box.min.y*CAR_SC;fy=car.position.y+mm._flY+.17;const th0=ACC._wh||0,Gw0=mm._whG;if(th0&&Gw0){const py=Gw0.ya*CAR_SC,pz=Gw0.za*CAR_SC,yf=mm._flY+.17;fy=car.position.y+py+(yf-py)*Math.cos(th0)-(-.3-pz)*Math.sin(th0)+.14}}catch(e){}
  // pernas: pés nos pedais (direito = acelerador/freio; esquerdo = embreagem), joelhos para cima e levemente para fora
  const pedal=(side,nm)=>{const u=B[side+'UpLeg'].o.getWorldPosition(new THREE.Vector3()),sg=side=='Left'?-1:1;
   const T=u.clone().addScaledVector(fw,.5*sk+SC.pz+SC.dz+(nm?THR*-.03:0)).addScaledVector(rg,sg*.0);T.y=Math.max(fl+.1,fy)+(nm?THR*.02:0);
@@ -973,8 +973,8 @@ function pedDrive(pg,dt,sw,ph,rn){const X=pg.X;if(!X)return;const mode=sw>.06?'w
 function pedWhl(SC){const P=PED.g,th=ACC._wh||0,Gw=VH.m&&VH.m._whG,ud=P.userData;if(ud.by===undefined)ud.by=P.position.y;
  if(!th||!Gw){if(ud.wl){P.position.y=ud.by;P.rotation.x=0;ud.wl=0}return}
  const F=CAR_SC,c=Math.cos(th),s=Math.sin(th),py=Gw.ya*F,pz=Gw.za*F,y0=ud.by,z0=.14+SC.dz;
- P.position.y=py+(y0-py)*c-(z0-pz)*s;P.position.z=pz+(y0-py)*s+(z0-pz)*c;P.rotation.x=th;ud.wl=1}
-function pedApply(dt){if(!PEDX.ok)return;if(PEDX.sh>0)PEDX.sh-=dt;const seated=!FT.on;if(seated)PED.g.visible=true;if(seated){const hy=Math.max(.3,Math.min(.52,(VH.hgt||1.4)-.93));const SC=seatCal();PEDX.sitY=(hy+SC.dy-PED.g.position.y)/PED.g.scale.x-.99;PED.g.position.x=-(VH.hw||.85)*.47+SC.dx;PED.g.position.z=.14+SC.dz;pedWhl(SC)}PEDX.pm.position.y=seated?PEDX.sitY:0;const mv=FT.on&&FT.sw>.06;let mode=seated?'sit':mv?'walk':'idle';
+ P.position.y=py+(y0-py)*c-(z0-pz)*s+.05;P.position.z=pz+(y0-py)*s+(z0-pz)*c;P.rotation.x=th;ud.wl=1}
+function pedApply(dt){if(!PEDX.ok)return;if(PEDX.sh>0)PEDX.sh-=dt;const seated=!FT.on;if(seated)PED.g.visible=true;if(seated){const hy=Math.max(.3,Math.min(.52,(VH.hgt||1.4)-.93));const SC=seatCal();PEDX.sitY=(hy+SC.dy-(PED.g.userData.by!==undefined?PED.g.userData.by:PED.g.position.y))/PED.g.scale.x-.99;PED.g.position.x=-(VH.hw||.85)*.47+SC.dx;PED.g.position.z=.14+SC.dz;pedWhl(SC)}PEDX.pm.position.y=seated?PEDX.sitY:0;const mv=FT.on&&FT.sw>.06;let mode=seated?'sit':mv?'walk':'idle';
  if(mode!==PEDX.mode){PEDX.mode=mode;if(mode==='idle'){PEDX.act&&PEDX.act.reset().play()}else{PEDX.act&&PEDX.act.stop();for(const n in PEDX.B){PEDX.B[n].o.quaternion.copy(PEDX.B[n].q0);PEDX.B[n].o.position.copy(PEDX.B[n].p0)}}}
  if(mode==='idle'){if(PEDX.mix)PEDX.mix.update(dt);return}
  const LL=PED.L[0].rotation.x,LR=PED.L[1].rotation.x,AL=PED.A[0].rotation.x,AR=PED.A[1].rotation.x;

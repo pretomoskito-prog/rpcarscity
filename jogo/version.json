@@ -1,13 +1,13 @@
 {
- "version": "4.35",
+ "version": "4.36",
  "date": "2026-12-24",
- "notes": "Opala, loja de acessorios, aerofolio, wheelie bar",
+ "notes": "Piloto na empinada",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4654476,
-   "h": "007fb62b4aed7d9883f5e0189de33ef13d75f55ec51db347c17af227790ab612"
+   "s": 4654702,
+   "h": "c05a09c3bace169cbf94ab58dd2d2069c1094d867da70a5b6715bb9bde891af3"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 28160,
-   "h": "52aa6e5c0017082335073b42db06693a5723bd0167983bb1e1dcde80e18dba65"
+   "s": 28350,
+   "h": "a41b647624cd44b2e6e007ac1f9bfbb13eb178a229eee028b2322f1dc1d16054"
   },
   {
    "p": "carros/GLTFLoader.js",
