@@ -1,13 +1,13 @@
 {
- "version": "4.42",
+ "version": "4.43",
  "date": "2026-12-26",
- "notes": "Carros novos mais leves (arquivos menores)",
+ "notes": "Oficina mecanica, pecas e carros mais leves",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4703308,
-   "h": "a7808871809039188f4b6b7c6cbceac4bbd407c8db191c0df826a5aeaba75bed"
+   "s": 4704239,
+   "h": "a6852713e08d36c1bece197ea6ac0ed0dd279c316fd71b16b2f4b0a3de2b124e"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 29785,
-   "h": "c347f88af377e5e938b9acf2da8d61bc9c738ce8e24e9728e5d6cc6ecdbb25c8"
+   "s": 30098,
+   "h": "bf1acf4bb63c98d44bebd622fc7d800f9b2bb7e4a66517437b96c49bd955e6da"
   },
   {
    "p": "carros/GLTFLoader.js",

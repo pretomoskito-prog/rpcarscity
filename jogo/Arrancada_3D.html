@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.42";
+window.APP_VER="4.43";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -1174,7 +1174,7 @@ const FER=(function(){
    if(m.material===mat2){m.material=new THREE.MeshLambertMaterial({color:[0x5a5d62,0x4e4a46,0x66625c][i%3]})}else if(i%3==1){m.material=new THREE.MeshLambertMaterial({vertexColors:true,color:tints[i%tints.length]})}
    o.ENG.push({i,model:n,mesh:m,slot:s});
    if(s.kind==='pallet'){pal.push([s.x,s.y+.07,s.z,s.ry,1.25,.14,1.0]);blk(s.x,s.z,1.4,1.2)}else{blk(s.x,s.z,1,1)}});
-  inst(new THREE.BoxGeometry(1,1,1),palMat,pal);o.engBuilt=true};
+  inst(new THREE.BoxGeometry(1,1,1),palMat,pal);o.engBuilt=true;try{o.applySold&&o.applySold()}catch(e){}};
 
  // ---------- carcaças (carros da concessionária destruídos) ----------
  o.WRK=[];o.wrkSlots=[];
@@ -1231,7 +1231,7 @@ const FER=(function(){
  // ===== OFICINA MECÂNICA (prédio) =====
  const WS=new THREE.Group();WS.name='oficina';S.add(WS);o.WS=WS;
  {const X0w=222,X1w=252,Z0w=-318,Z1w=-290,CX=(X0w+X1w)/2,CZ=(Z0w+Z1w)/2,Hh=6.4,DW=10,t=.4;
-  const wallM=mk(0xd9dadc),bandM=mk(0x1f4f9c),dkM=mk(0x2b2e34),oraM=mk(0xf08a1c),concM=mk(0x8d8f93),roofM=mk(0x5c6068);
+  const wallM=mk(0xd9dadc),bandM=mk(0x1f4f9c),dkM=mk(0x2b2e34),oraM=mk(0xf08a1c),concM=mk(0x5a5c61),roofM=mk(0x5c6068);
   // pátio de entrada e piso interno
   bxm(X1w-X0w+8,.1,26,ASP,CX,.16,Z1w+8,WS);bxm(X1w-X0w-.8,.12,Z1w-Z0w-.8,concM,CX,.17,CZ,WS);
   for(let i=0;i<5;i++)bxm(.18,.02,4.2,mk(0xf2f2f2),X0w+3+i*6,.23,Z1w+6,WS);
@@ -1295,10 +1295,18 @@ const FER=(function(){
     if(SV.cash<pr||SV.own.includes(id)||e.sold)return;SV.cash-=pr;SV.own.push(id);SV.rest=SV.rest||{};SV.rest[id]={estado:es[0],falta:es[1].slice()};ownedSold()[id]=1;e.sold=1;e.mesh.visible=false;svSave();try{phCash()}catch(x){}
     o.close();toast('✅ '+sp.name+' comprado por '+brl(pr)+(es[1].length?' · incompleto: precisa de '+es[1].join(', '):' · já na sua garagem'))};
    prev(e)};
-  H.onclick=()=>{if(o.near)o.open(o.near)};
-  document.addEventListener('keydown',ev=>{if((ev.key==='h'||ev.key==='H')&&!ev.repeat&&!(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName))){if(W2.style.display==='flex')o.close();else if(o.near)o.open(o.near)}});
-  o.saleTick=dt=>{o._sc=(o._sc||0)-dt;if(o._sc>0)return;o._sc=.2;let best=null,bd=1e9;if(G.visible&&o.WRK){const p=pos();for(const e of o.WRK){if(e.sold||!EST[e.id]||!e.mesh.visible)continue;const d=Math.hypot(e.mesh.position.x-p.x,e.mesh.position.z-p.z);const lim=Math.max(e.dim[0],e.dim[2])/2+2.2;if(d<lim&&d<bd){bd=d;best=e}}}
-   o.near=best;const ph=typeof PH!=='undefined'&&PH.open,show=best&&!ph&&W2.style.display!=='flex'&&(Math.abs(v)<2);H.style.display=show?'block':'none';if(show)H.innerHTML=(IS_MOB?'👆 Toque: ':'H — ')+'Ver veículo à venda · '+brl(o.price(best.id))}
+  H.onclick=()=>o.act();
+  document.addEventListener('keydown',ev=>{if((ev.key==='h'||ev.key==='H')&&!ev.repeat&&!(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName))){if(W2.style.display==='flex')o.close();else o.act()}});
+  o.saleTick=dt=>{o._sc=(o._sc||0)-dt;if(o._sc>0)return;o._sc=.2;let best=null,bd=1e9,kind='',txt='';const p=pos();
+   const cand=(k,d,lim,t,e)=>{if(d<lim&&d<bd){bd=d;best=e;kind=k;txt=t}};
+   if(G.visible){
+    if(o.WRK)for(const e of o.WRK){if(e.sold||!EST[e.id]||!e.mesh.visible)continue;cand('car',Math.hypot(e.mesh.position.x-p.x,e.mesh.position.z-p.z),Math.max(e.dim[0],e.dim[2])/2+2.2,'Ver veículo à venda · '+brl(o.price(e.id)),e)}
+    if(o.ENG)for(const e of o.ENG){if(e.sold||!e.mesh.visible||!e.model)continue;cand('item',Math.hypot(e.mesh.position.x-p.x,e.mesh.position.z-p.z),2.4,'Ver motor à venda',e)}
+    if(o.PARTS)for(const e of o.PARTS){if(e.sold||!e.mesh.visible)continue;cand('item',Math.hypot(e.mesh.position.x-p.x,e.mesh.position.z-p.z),2.2,'Ver peça à venda',e)}
+    cand('counter',Math.hypot(227-p.x,-262.5-p.z),3.2,'Balcão de peças usadas',{})}
+   if(o.OFI)cand('shop',Math.hypot(o.OFI.cx-p.x,o.OFI.cz-p.z),22,'Oficina · estoque e montagem',{});
+   o.near=best;o.nearK=kind;const ph=typeof PH!=='undefined'&&PH.open,show=best&&!ph&&W2.style.display!=='flex'&&(Math.abs(v)<2);H.style.display=show?'block':'none';if(show)H.innerHTML=(IS_MOB?'👆 Toque: ':'H — ')+txt+(kind==='car'?'':'')};
+  o.act=()=>{if(W2.style.display==='flex'){o.close();return}if(!o.near)return;const k=o.nearK;if(k==='car')o.open(o.near);else if(k==='item')o.openItem(o.near);else if(k==='counter')o.openCounter();else if(k==='shop')o.openShop()};
   // ----- economia de peças: caçamba, estoque, balcão e oficina -----
   const stK=()=>{SV.stock=SV.stock||{};return SV.stock},cgK=()=>{SV.cargo=SV.cargo||[];return SV.cargo},CAP=10;
   const WT={motor:4,capo:2,tampa:2,porta_e:1.5,porta_d:1.5,para_f:1.5,para_t:1.5,rodas:2.5,bancos:2,farois:.5};
@@ -1349,7 +1357,7 @@ const FER=(function(){
 
  }
  o.ready=true;o.YX0=YX0;o.YX1=YX1;o.YZ0=YZ0;o.YZ1=YZ1;o.GZ0=GZ0;o.GZ1=GZ1;o.BZ=BZ;
- o.tick=dt=>{wt.offset.y-=dt*.012;try{o.saleTick(dt)}catch(e){}if(G.visible&&(o._ct=(o._ct||0)-dt)<0){o._ct=.25;const cp=C.position;[o.ENG,o.WRK,o.PARTS].forEach(L=>L&&L.forEach(e=>{const m=e.mesh,r=e.mesh.parent===G?(e.dim?9:2):2,d=Math.hypot(m.position.x-cp.x,m.position.z-cp.z);m.visible=!e.sold&&d<(e.dim?120:e.n?90:70)}))};const p=FT.on?PED.g.position:car.position,d=Math.hypot(p.x-269,p.z+236);G.visible=d<230;if(d<300){o.loadEng();o.loadWrk()}};
+ o.tick=dt=>{wt.offset.y-=dt*.012;try{o.saleTick(dt)}catch(e){}if(G.visible&&(o._ct=(o._ct||0)-dt)<0){o._ct=.25;const cp=C.position;[o.ENG,o.WRK,o.PARTS].forEach(L=>L&&L.forEach(e=>{const m=e.mesh,r=e.mesh.parent===G?(e.dim?9:2):2,d=Math.hypot(m.position.x-cp.x,m.position.z-cp.z);m.visible=!e.sold&&d<(e.dim?120:e.n?90:70)}))};const p=FT.on?PED.g.position:car.position,d=Math.hypot(p.x-269,p.z+236);G.visible=d<230;if(o.WS)o.WS.visible=Math.hypot(p.x-237,p.z+304)<190;if(d<300){o.loadEng();o.loadWrk()}};
  return o})();
 // ===== FIM FERRO-VELHO
 function ok(x,z){
