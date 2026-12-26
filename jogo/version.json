@@ -1,13 +1,13 @@
 {
- "version": "4.40",
- "date": "2026-12-25",
- "notes": "Ferro-Velho: carros no chão",
+ "version": "4.42",
+ "date": "2026-12-26",
+ "notes": "Carros novos mais leves (arquivos menores)",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4678237,
-   "h": "53e2cae95b87d8ed1fe83ba83ecfa50084ad9f9827f7b6691f07d9c0d6bbd047"
+   "s": 4703308,
+   "h": "a7808871809039188f4b6b7c6cbceac4bbd407c8db191c0df826a5aeaba75bed"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 29163,
-   "h": "f70b5b3a79e415d40c9fbf48a9b76d13f4bf88ae8311854a389a2a2fb37a3664"
+   "s": 29785,
+   "h": "c347f88af377e5e938b9acf2da8d61bc9c738ce8e24e9728e5d6cc6ecdbb25c8"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -28,6 +28,11 @@
    "p": "carros/a3.js",
    "s": 14107861,
    "h": "ab03b15f3f8adb416ea6cb75ff11c14fa09ffcdc3dd2d3c4d9011dc563af345c"
+  },
+  {
+   "p": "carros/abarth.js",
+   "s": 8208017,
+   "h": "4bdd174dc154233373535fb48a960332fef72f3902c6882ad7edbd26025e530d"
   },
   {
    "p": "carros/chevette.js",
@@ -43,6 +48,21 @@
    "p": "carros/divo.js",
    "s": 17645099,
    "h": "fcf2b194d2d27cd0995ff22f7194aaa6ee1579a2dc55e1ffabd6e8e93cdedbef"
+  },
+  {
+   "p": "carros/fusca.js",
+   "s": 2758168,
+   "h": "e3d883edad5e7af10cdbfd2ff8f1489e66445e7627412a7fe6bffb92e848f955"
+  },
+  {
+   "p": "carros/gol.js",
+   "s": 1700814,
+   "h": "bfce522bb9b4b4dc45ba52f8b23bf7e6d83ce1db7aba36cd6b034b1728aca2d3"
+  },
+  {
+   "p": "carros/golf.js",
+   "s": 6976415,
+   "h": "6af50e6c4019c13e9eed8b9521d79a1961ab15e5ac14b0f17102db70dd3a59fb"
   },
   {
    "p": "carros/gtrn.js",
@@ -105,6 +125,16 @@
    "h": "499db056ecbb668c205c4b3c5b41995649783af217c3cf769311ed1cfcd18ed1"
   },
   {
+   "p": "carros/saveiro.js",
+   "s": 8735950,
+   "h": "4ae5605fb0b70abf254588c0218ae7e06031543afe7c64b7ee0a77b4a1fa5a6e"
+  },
+  {
+   "p": "carros/sierra.js",
+   "s": 2029357,
+   "h": "50715cf40a99f9bb2da550c554e67511b4001b4c89bdd1b551e8968f1951b316"
+  },
+  {
    "p": "carros/sparco.js",
    "s": 832474,
    "h": "dd7780e440102f9944ba54e4da97ab5d0e0ceb97687d9420cb324b974718d7f2"
@@ -113,6 +143,11 @@
    "p": "carros/sucata.js",
    "s": 3571111,
    "h": "0500c889cf3de186acc46d411e42920b9fa33c645a87268b1e703d7e6fbe93f0"
+  },
+  {
+   "p": "carros/vette.js",
+   "s": 6181664,
+   "h": "7fc3ee88ab1d70de41518788547cce171adfc23484bc48c751bd37103c35aedd"
   },
   {
    "p": "carros/voyage.js",

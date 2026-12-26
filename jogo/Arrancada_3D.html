@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.40";
+window.APP_VER="4.42";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -731,7 +731,7 @@ const SHOW=[];
 function conc(z){ // concessionária de vidro com porta e carros
  window.CONCZ=z;const BLU=M(0x2a62c2),NVY=M(0x14346b),CSL=[['voyage',18.2,-24,'VW Voyage GL 1.8'],['civic',18.2,-15,'Honda Civic Type R EK9'],['z370',18.2,-6,'Nissan 370Z'],['gtrn',18.2,15,'Nissan GT-R Nismo'],['p206',18.2,24,'Peugeot 206 Rallye'],
   ['r35',29.8,-27,'Nissan GT-R R35'],['m517',29.8,-18,'BMW M5 (2017)'],['r8',29.8,-9,'Audi R8 V10 GT RWD'],['lambo',29.8,0,'Lamborghini Aventador'],['divo',29.8,9,'Bugatti Divo'],['a3',29.8,18,'Audi A3 Sedan 35 TFSI'],['logan',29.8,27,'Dacia Logan 2008'],
-  ['zenvo',18.2,4.5,'🔒 Zenvo TSR-S · VIP'],['hoon',24.1,-30,'🔒 Hoonicorn · VIP',2.6,1],['kart',24.1,30,'🔒 Go-kart · VIP',2.6,1]];
+  ['zenvo',18.2,4.5,'🔒 Zenvo TSR-S · VIP'],['hoon',24.1,-30,'🔒 Hoonicorn · VIP',2.6,1],['kart',24.1,30,'🔒 Go-kart · VIP',2.6,1],['golf',24.1,-23,'VW Golf GTI Mk1',2.5,1],['fusca',24.1,-16,'VW Fusca 1963',2.5,1],['abarth',24.1,-9,'Fiat Abarth 595',2.5,1],['gol',24.1,-2,'VW Gol G3',2.5,1],['saveiro',24.1,5,'VW Saveiro G3',2.5,1],['vette',24.1,12,'Corvette C8 Stingray',2.5,1],['sierra',24.1,19,'GMC Sierra · CAMINHONETE',2.5,1]];
  box(24,.1,66,M(0xe8e8e8),24,.35,z);box(1,10,66,BLU,36,5,z);[-1,1].forEach(q=>box(24,10,1,BLU,24,5,z+q*33));
  box(26,1,68,NVY,24,10.5,z);box(.3,.35,66.6,M(0xf2f5fb),36.6,3.4,z);[-1,1].forEach(q=>box(24.6,.35,.3,M(0xf2f5fb),24,3.4,z+q*33.6));
  const gm=M(0x9fd0ff,{transparent:true,opacity:.25,depthWrite:false});
@@ -1228,6 +1228,45 @@ const FER=(function(){
      const mg=mergePiece(g);mg.matrixAutoUpdate=false;mg.updateMatrix();G.add(mg);o.PARTS.push({car:it.id,n:cl.ty,mesh:mg})})})}
   o.wrkBuilt=true;try{o.applySold()}catch(e){}};
 
+ // ===== OFICINA MECÂNICA (prédio) =====
+ const WS=new THREE.Group();WS.name='oficina';S.add(WS);o.WS=WS;
+ {const X0w=222,X1w=252,Z0w=-318,Z1w=-290,CX=(X0w+X1w)/2,CZ=(Z0w+Z1w)/2,Hh=6.4,DW=10,t=.4;
+  const wallM=mk(0xd9dadc),bandM=mk(0x1f4f9c),dkM=mk(0x2b2e34),oraM=mk(0xf08a1c),concM=mk(0x8d8f93),roofM=mk(0x5c6068);
+  // pátio de entrada e piso interno
+  bxm(X1w-X0w+8,.1,26,ASP,CX,.16,Z1w+8,WS);bxm(X1w-X0w-.8,.12,Z1w-Z0w-.8,concM,CX,.17,CZ,WS);
+  for(let i=0;i<5;i++)bxm(.18,.02,4.2,mk(0xf2f2f2),X0w+3+i*6,.23,Z1w+6,WS);
+  // paredes: fundo, laterais e frente com abertura
+  bxm(X1w-X0w,Hh,t,wallM,CX,Hh/2+.1,Z0w,WS);bxm(t,Hh,Z1w-Z0w,wallM,X0w,Hh/2+.1,CZ,WS);bxm(t,Hh,Z1w-Z0w,wallM,X1w,Hh/2+.1,CZ,WS);
+  const fw=(X1w-X0w-DW)/2;[[X0w+fw/2],[X1w-fw/2]].forEach(([x])=>bxm(fw,Hh,t,wallM,x,Hh/2+.1,Z1w,WS));
+  bxm(DW,Hh-4.6,t,wallM,CX,Hh-(Hh-4.6)/2+.1,Z1w,WS);
+  // faixa azul e laranja nas paredes
+  [[X1w-X0w,t+.06,CX,Z0w],[X1w-X0w,t+.06,CX,Z1w]].forEach(a=>{bxm(a[0],1.2,a[1],bandM,a[2],1.0,a[3],WS)});[X0w,X1w].forEach(x=>bxm(t+.06,1.2,Z1w-Z0w,bandM,x,1.0,CZ,WS));
+  bxm(X1w-X0w+.6,.35,Z1w-Z0w+.6,oraM,CX,Hh+.3,CZ,WS);bxm(X1w-X0w+.2,.3,Z1w-Z0w+.2,roofM,CX,Hh+.65,CZ,WS);
+  // portão de enrolar aberto + batentes
+  [-1,1].forEach(s=>bxm(.5,4.7,.6,dkM,CX+s*(DW/2),2.45,Z1w,WS));bxm(DW+1,.6,.7,dkM,CX,4.75,Z1w,WS);bxm(DW,.5,.5,mk(0x8d9096),CX,4.4,Z1w-.3,WS);
+  // letreiro
+  const sg=tex(1024,256,(g,w,h)=>{g.fillStyle='#1f4f9c';g.fillRect(0,0,w,h);g.fillStyle='#f08a1c';g.fillRect(0,h-26,w,26);g.fillRect(0,0,w,14);g.fillStyle='#fff';g.font='900 120px Arial Black,Arial,sans-serif';g.textAlign='center';g.fillText('OFICINA',w/2,140);g.font='800 50px Arial,sans-serif';g.fillStyle='#ffd58a';g.fillText('MECÂNICA · MONTAGEM · PEÇAS',w/2,208)});
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(18,4.2),new THREE.MeshBasicMaterial({map:sg}));pl.position.set(CX,Hh+1.2,Z1w+.55);WS.add(pl);
+  bxm(18.4,4.6,.5,dkM,CX,Hh+1.2,Z1w+.25,WS);
+  // interior: elevador de 2 colunas, bancada, armários, pneus, tambores, talha com motor, luzes
+  {const lx=CX,lz=CZ-1;[-1,1].forEach(s=>{bxm(.5,3.6,.5,mk(0xe0a21a),lx+s*2.6,1.9,lz-.8,WS);bxm(3.6,.22,.45,mk(0x555a62),lx+s*1.2,.5,lz-.8,WS);bxm(.9,.22,.35,mk(0x888b92),lx+s*2.0,.6,lz-.8,WS)});bxm(5.6,.35,.5,mk(0x555a62),lx,3.7,lz-.8,WS);
+   // marcas de piso
+   bxm(7,.02,4.6,mk(0xf2c230),lx,.24,lz+.6,WS);bxm(6.6,.03,4.2,concM,lx,.245,lz+.6,WS)}
+  // armário de ferramentas e bancada
+  for(let i=0;i<4;i++){bxm(2.2,2.6,.9,mk(i%2?0xc4262e:0x2a62c2),X0w+2.4+i*2.4,1.5,Z0w+.8,WS);bxm(2.1,.08,.8,mk(0xbfc3c9),X0w+2.4+i*2.4,2.84,Z0w+.8,WS)}
+  bxm(7,.18,1.3,mk(0x9b7a4e),X1w-5.2,1.35,Z0w+1.2,WS);[-3.2,3.2].forEach(x=>{bxm(.18,1.2,1.1,dkM,X1w-5.2+x,.75,Z0w+1.2,WS)});
+  // pilha de pneus
+  {const geo=new THREE.CylinderGeometry(.46,.46,.28,18),m=mk(0x1b1b1d);for(let k=0;k<6;k++)mesh(geo,m,X0w+2.2,.32+k*.28,Z0w+4.5,WS)}
+  // talha com motor
+  bxm(.35,5.2,.35,mk(0xe0a21a),X1w-3,2.7,CZ+3,WS);bxm(3.2,.3,.35,mk(0xe0a21a),X1w-4.5,5.3,CZ+3,WS);bxm(.05,2.3,.05,mk(0x222),X1w-6,4.1,CZ+3,WS);
+  // luzes de teto
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++)bxm(3.4,.12,.5,new THREE.MeshBasicMaterial({color:0xfff6d8}),X0w+5+i*6.6,Hh-.2,Z0w+8+j*10,WS);
+  // tambores e extintor
+  {const geo=new THREE.CylinderGeometry(.45,.45,1.1,14),m=mk(0x2a62c2);[2.6,3.7].forEach(z=>mesh(geo,m,X1w-1.5,.75,Z0w+z,WS))}
+  // colisões: paredes (a abertura da frente fica livre)
+  blk(CX,Z0w,X1w-X0w,t);blk(X0w,CZ,t,Z1w-Z0w);blk(X1w,CZ,t,Z1w-Z0w);blk(X0w+fw/2,Z1w,fw,t);blk(X1w-fw/2,Z1w,fw,t);
+  o.OFI={cx:CX,cz:CZ,dx:CX,dz:Z1w+4,r:13}}
+
  // ===== VENDA DE VEÍCULOS NO FERRO-VELHO =====
  {const EST={
   chevette:['Sem motor',['Motor'],.2],voyage:['Sem rodas',['4 rodas'],.27],civic:['Sem portas',['2 portas'],.29],logan:['Batido',['Capô','Para-choque dianteiro'],.26],
@@ -1245,7 +1284,7 @@ const FER=(function(){
    const w=$('fvC');w.replaceWith(rend.domElement);rend.domElement.id='fvC';if(pm)sc.remove(pm);pm=new THREE.Mesh(e.mesh.geometry,e.mesh.material);sc.add(pm);const dm=e.dim,R=Math.max(dm[0],dm[2])*1.35;
    const t0=performance.now();const lp=()=>{if(W2.style.display!=='flex'){raf=0;return}const a=(performance.now()-t0)/2600;pm.rotation.y=a;cam.position.set(R*.9,dm[1]*1.7,R*.9);cam.lookAt(0,dm[1]*.5,0);rend.render(sc,cam);raf=requestAnimationFrame(lp)};cancelAnimationFrame(raf);lp()}catch(x){}};
   o.close=()=>{W2.style.display='none'};
-  o.open=e=>{if(!e||e.sold)return;if(typeof PH!=='undefined'&&PH.open)return;const id=e.id,sp=CARSPEC[id],es=EST[id];if(!sp||!es)return;const pr=o.price(id),own=SV.own.includes(id),vip=sp.vip&&typeof vipOK==='function'&&!vipOK(),can=SV.cash>=pr&&!own&&!vip;
+  o.open=e=>{if(!e||e.sold)return;if(typeof PH!=='undefined'&&PH.open)return;if(!SV.own.includes('sierra')){W2.innerHTML='<div class="c"><h2>🚚 Caminhonete necessária</h2><div class="r"><span>Para comprar e levar peças do ferro-velho você precisa ter a <b>GMC Sierra</b>.</span></div><div class="r"><span>Preço na concessionária</span><b>'+brl(CARSPEC.sierra.price)+'</b></div><button class="b2" id="fvX">FECHAR</button></div>';W2.style.display='flex';$('fvX').onclick=o.close;W2.onclick=ev=>{if(ev.target===W2)o.close()};return}const id=e.id,sp=CARSPEC[id],es=EST[id];if(!sp||!es)return;const pr=o.price(id),own=SV.own.includes(id),vip=sp.vip&&typeof vipOK==='function'&&!vipOK(),can=SV.cash>=pr&&!own&&!vip;
    W2.innerHTML='<div class="c"><canvas id="fvC" width="380" height="210"></canvas><h2>'+sp.name+'</h2><div style="color:#aaa;font-size:13px">'+sp.tag+'</div>'+
     '<div class="r"><span>Modelo</span><b>'+sp.name+'</b></div><div class="r"><span>Estado</span><b>'+es[0]+'</b></div><div class="r"><span>Peças faltando</span><b>'+(es[1].length?es[1].join(', '):'nenhuma')+'</b></div>'+
     '<div class="r"><span>Preço novo na concessionária</span><b>'+brl(sp.price)+'</b></div><div class="r"><span>Preço no ferro-velho</span><b>'+brl(pr)+'</b></div><div class="r"><span>Seu dinheiro</span><b>'+brl(SV.cash)+'</b></div>'+
@@ -1259,7 +1298,56 @@ const FER=(function(){
   H.onclick=()=>{if(o.near)o.open(o.near)};
   document.addEventListener('keydown',ev=>{if((ev.key==='h'||ev.key==='H')&&!ev.repeat&&!(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName))){if(W2.style.display==='flex')o.close();else if(o.near)o.open(o.near)}});
   o.saleTick=dt=>{o._sc=(o._sc||0)-dt;if(o._sc>0)return;o._sc=.2;let best=null,bd=1e9;if(G.visible&&o.WRK){const p=pos();for(const e of o.WRK){if(e.sold||!EST[e.id]||!e.mesh.visible)continue;const d=Math.hypot(e.mesh.position.x-p.x,e.mesh.position.z-p.z);const lim=Math.max(e.dim[0],e.dim[2])/2+2.2;if(d<lim&&d<bd){bd=d;best=e}}}
-   o.near=best;const ph=typeof PH!=='undefined'&&PH.open,show=best&&!ph&&W2.style.display!=='flex'&&(Math.abs(v)<2);H.style.display=show?'block':'none';if(show)H.innerHTML=(IS_MOB?'👆 Toque: ':'H — ')+'Ver veículo à venda · '+brl(o.price(best.id))}}
+   o.near=best;const ph=typeof PH!=='undefined'&&PH.open,show=best&&!ph&&W2.style.display!=='flex'&&(Math.abs(v)<2);H.style.display=show?'block':'none';if(show)H.innerHTML=(IS_MOB?'👆 Toque: ':'H — ')+'Ver veículo à venda · '+brl(o.price(best.id))}
+  // ----- economia de peças: caçamba, estoque, balcão e oficina -----
+  const stK=()=>{SV.stock=SV.stock||{};return SV.stock},cgK=()=>{SV.cargo=SV.cargo||[];return SV.cargo},CAP=10;
+  const WT={motor:4,capo:2,tampa:2,porta_e:1.5,porta_d:1.5,para_f:1.5,para_t:1.5,rodas:2.5,bancos:2,farois:.5};
+  const ENGN={ls:['Motor V8 LS 6.0',36000],sbc:['Motor V8 SBC 350 Supercharged',31000],ttls:['Motor V8 LS Twin Turbo',58000]};
+  const PNM={capo:'Capô',tampa:'Tampa traseira',porta_e:'Porta esquerda',porta_d:'Porta direita',para_f:'Para-choque dianteiro',para_t:'Para-choque traseiro'},PFC={capo:.018,tampa:.016,porta_e:.015,porta_d:.015,para_f:.012,para_t:.012};
+  const kn=k=>{const q=k.split(':'),t=q[0],c=q[1];if(t==='motor')return c.indexOf('stock_')===0?'Motor original '+(CARSPEC[c.slice(6)]||{name:c.slice(6)}).name:(ENGN[c]||[c])[0];if(t==='rodas')return'Jogo de 4 rodas';if(t==='bancos')return'Par de bancos';if(t==='farois')return'Par de faróis';return(PNM[t]||t)+' — '+(CARSPEC[c]?CARSPEC[c].name:c)};
+  const cw=()=>cgK().reduce((a,x)=>a+x.w,0);
+  const ownS=()=>SV.own.includes('sierra');
+  const sold2=()=>{ownedSold();SV.fv.sold2=SV.fv.sold2||{};return SV.fv.sold2};
+  const oldApply=o.applySold;o.applySold=()=>{oldApply();try{const s2=sold2();(o.ENG||[]).forEach(e=>{if(s2['eng:'+e.i]){e.sold=1;e.mesh.visible=false}});(o.PARTS||[]).forEach(e=>{if(s2['part:'+e.car+':'+e.n]){e.sold=1;e.mesh.visible=false}})}catch(x){}};
+  const shw=(html)=>{W2.innerHTML='<div class="c">'+html+'</div>';W2.style.display='flex';W2.onclick=ev=>{if(ev.target===W2)o.close()};const x=$('fvX');if(x)x.onclick=o.close};
+  const priceOf=it=>it.price;
+  const itemOf=e=>{if(e.model){const n=ENGN[e.model]||['Motor',30000];return{sid:'eng:'+e.i,k:'motor:'+e.model,name:n[0],price:n[1],w:4,from:'Pallet do ferro-velho',e}}
+   const sp=CARSPEC[e.car]||{price:40000,name:e.car};return{sid:'part:'+e.car+':'+e.n,k:e.n+':'+e.car,name:kn(e.n+':'+e.car),price:Math.max(400,Math.round(sp.price*PFC[e.n]/50)*50),w:WT[e.n]||1.5,from:'Retirada de '+sp.name,e}};
+  const addCargo=(it,cb)=>{if(!ownS()){toast('🚚 Você precisa da caminhonete GMC Sierra');return false}if(SV.cash<it.price){toast('💸 Dinheiro insuficiente');return false}if(cw()+it.w>CAP){toast('📦 Caçamba cheia ('+cw()+'/'+CAP+')');return false}
+   SV.cash-=it.price;cgK().push({k:it.k,name:it.name,w:it.w});if(it.sid){sold2()[it.sid]=1;if(it.e){it.e.sold=1;it.e.mesh.visible=false}}svSave();try{phCash()}catch(x){}toast('✅ '+it.name+' na caçamba ('+cw()+'/'+CAP+')');return true};
+  o.openItem=e=>{if(!e||e.sold)return;if(typeof PH!=='undefined'&&PH.open)return;const it=itemOf(e);if(!ownS()){shw('<h2>🚚 Caminhonete necessária</h2><div class="r"><span>Você precisa da <b>GMC Sierra</b> para levar peças. Compre na concessionária.</span></div><div class="r"><span>Preço</span><b>'+brl(CARSPEC.sierra.price)+'</b></div><button class="b2" id="fvX">FECHAR</button>');return}
+   const ok=SV.cash>=it.price&&cw()+it.w<=CAP;shw('<h2>'+it.name+'</h2><div style="color:#aaa;font-size:13px">'+it.from+'</div><div class="r"><span>Peso / espaço</span><b>'+it.w+' un.</b></div><div class="r"><span>Caçamba</span><b>'+cw()+' / '+CAP+'</b></div><div class="r"><span>Preço</span><b>'+brl(it.price)+'</b></div><div class="r"><span>Seu dinheiro</span><b>'+brl(SV.cash)+'</b></div>'+(cw()+it.w>CAP?'<div style="margin-top:8px;color:#ff8a80;font-size:13px">Caçamba cheia.</div>':SV.cash<it.price?'<div style="margin-top:8px;color:#ff8a80;font-size:13px">Dinheiro insuficiente.</div>':'')+'<button class="b1" id="fvB"'+(ok?'':' disabled')+'>COMPRAR E COLOCAR NA CAMINHONETE</button><button class="b2" id="fvX">FECHAR</button>');
+   $('fvX').onclick=o.close;$('fvB').onclick=()=>{if(addCargo(it))o.close()}};
+  const CTR=[['rodas:any','Jogo de 4 rodas usadas',3200],['bancos:any','Par de bancos',2400],['farois:any','Par de faróis',1200]];
+  o.openCounter=()=>{if(typeof PH!=='undefined'&&PH.open)return;if(!ownS()){shw('<h2>🚚 Caminhonete necessária</h2><div class="r"><span>Você precisa da <b>GMC Sierra</b> para levar peças.</span></div><button class="b2" id="fvX">FECHAR</button>');return}
+   shw('<h2>Balcão de peças</h2><div class="r"><span>Caçamba</span><b>'+cw()+' / '+CAP+'</b></div>'+CTR.map((c,i)=>'<div class="r"><span>'+c[1]+'</span><b>'+brl(c[2])+'</b></div><button class="b1" data-i="'+i+'">COMPRAR → CAÇAMBA</button>').join('')+'<button class="b2" id="fvX">FECHAR</button>');
+   W2.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const c=CTR[+b.dataset.i],t=c[0].split(':')[0];if(addCargo({k:c[0],name:c[1],price:c[2],w:WT[t]||1,sid:null}))o.openCounter()})};
+  // ----- menu da oficina -----
+  const NEED=(f,id)=>({'Motor':['motor:*'],'4 rodas':['rodas:any'],'Rodas':['rodas:any'],'2 portas':['porta_e:'+id,'porta_d:'+id],'Portas':['porta_e:'+id,'porta_d:'+id],'Capô':['capo:'+id],'Para-choque dianteiro':['para_f:'+id],'Bancos':['bancos:any'],'Faróis':['farois:any']})[f]||[];
+  const stockEng=()=>Object.keys(stK()).filter(k=>k.indexOf('motor:')===0&&stK()[k]>0);
+  let tab='est';
+  o.openShop=t2=>{if(typeof PH!=='undefined'&&PH.open)return;if(t2)tab=t2;const S2=stK(),tb=[['est','ESTOQUE'],['ins','INSTALAR PEÇAS'],['des','DESMONTAR VEÍCULO']];
+   let b='<h2>🔧 Oficina mecânica</h2><div style="display:flex;gap:6px;margin:8px 0">'+tb.map(x=>'<button data-t="'+x[0]+'" style="flex:1;margin:0;padding:9px 4px;font-size:12px;'+(tab===x[0]?'background:#ffb74d;color:#111':'background:#2a2e35;color:#fff')+'">'+x[1]+'</button>').join('')+'</div>';
+   if(tab==='est'){const ks=Object.keys(S2).filter(k=>S2[k]>0);b+='<div style="font-weight:800;margin:6px 0">Estoque de peças</div>'+(ks.length?ks.map(k=>'<div class="r"><span>'+kn(k)+'</span><b>×'+S2[k]+'</b></div>').join(''):'<div class="r"><span>Vazio. Compre peças no ferro-velho.</span></div>')+
+    '<div style="font-weight:800;margin:12px 0 6px">Caçamba da caminhonete ('+cw()+'/'+CAP+')</div>'+(cgK().length?cgK().map(x=>'<div class="r"><span>'+x.name+'</span><b>'+x.w+' un.</b></div>').join(''):'<div class="r"><span>Vazia</span></div>')+
+    '<button class="b1" id="fvU"'+(cgK().length?'':' disabled')+'>DESCARREGAR PEÇAS NA OFICINA</button>'}
+   else if(tab==='ins'){const ids=Object.keys(SV.rest||{}).filter(i=>SV.own.includes(i)&&SV.rest[i].falta.length);b+=ids.length?ids.map(id=>{const r=SV.rest[id];return'<div style="font-weight:800;margin:8px 0 2px">'+CARSPEC[id].name+'</div><div style="color:#aaa;font-size:12px">'+r.estado+'</div>'+r.falta.map((f,fi)=>{const nd=NEED(f,id);let btn='';
+     if(f==='Motor'){const en=stockEng();btn=en.length?en.map(k=>'<button class="b1" data-ins="'+id+'|'+fi+'|'+k+'" style="margin-top:4px;padding:8px">INSTALAR '+kn(k)+'</button>').join(''):'<div style="color:#ff8a80;font-size:12px">Sem motor no estoque</div>'}
+     else{const ok=nd.length&&nd.every(k=>(S2[k]||0)>0);btn=ok?'<button class="b1" data-ins="'+id+'|'+fi+'|'+nd.join(',')+'" style="margin-top:4px;padding:8px">INSTALAR NO VEÍCULO</button>':'<div style="color:#ff8a80;font-size:12px">Falta no estoque: '+nd.filter(k=>!(S2[k]||0)).map(kn).join(', ')+'</div>'}
+     return'<div class="r"><span>Falta: '+f+'</span></div>'+btn}).join('')}).join(''):'<div class="r"><span>Nenhum carro incompleto na garagem.</span></div>'}
+   else{const ids=SV.own.filter(i=>i!==SV.cur);b+=SV.own.length<2?'<div class="r"><span>Precisa de pelo menos 2 carros.</span></div>':'<div style="color:#aaa;font-size:12px">Retire peças de um carro da garagem (que não esteja em uso). Ele fica incompleto até ser remontado.</div>'+ids.map(id=>'<div style="font-weight:800;margin:10px 0 2px">'+CARSPEC[id].name+'</div>'+['Motor','Capô','Portas','Para-choque dianteiro','Rodas'].map(pn=>{const have=!((SV.rest&&SV.rest[id]&&SV.rest[id].falta)||[]).some(f=>NEED(f,id).join()===NEED(pn,id).join());return have?'<button class="b2" data-rm="'+id+'|'+pn+'" style="margin-top:4px;padding:8px">RETIRAR '+pn.toUpperCase()+'</button>':''}).join('')).join('')}
+   b+='<button class="b2" id="fvX">FECHAR</button>';shw(b);
+   W2.querySelectorAll('button[data-t]').forEach(x=>x.onclick=()=>{tab=x.dataset.t;o.openShop()});
+   const un=$('fvU');if(un)un.onclick=()=>{if(SV.cur!=='sierra'){toast('🚚 Chegue com a GMC Sierra (selecione-a na garagem) para descarregar');return}const st=stK();cgK().forEach(x=>{st[x.k]=(st[x.k]||0)+1});SV.cargo=[];svSave();toast('📦 Peças descarregadas no estoque');o.openShop()};
+   W2.querySelectorAll('button[data-ins]').forEach(x=>x.onclick=()=>{const[id,fi,ks]=x.dataset.ins.split('|'),r=SV.rest[id],f=r.falta[+fi];shw('<h2>🔧 Instalando…</h2><div class="r"><span>'+f+' → '+CARSPEC[id].name+'</span></div><div style="height:12px;background:#2a2e35;border-radius:8px;overflow:hidden;margin-top:14px"><div id="fvP" style="height:100%;width:0;background:#ffb74d;transition:width 2.8s linear"></div></div><div style="color:#aaa;font-size:12px;margin-top:8px">O mecânico está trabalhando no veículo…</div>');
+    setTimeout(()=>{const p=$('fvP');if(p)p.style.width='100%'},30);setTimeout(()=>{const st=stK(),need=ks.split(',');if(!need.every(k=>(st[k]||0)>0)||SV.rest[id].falta[+fi]!==f){o.openShop();return}need.forEach(k=>{st[k]--;if(st[k]<=0)delete st[k]});SV.rest[id].falta.splice(+fi,1);
+     if(f==='Motor'){SV.engs=SV.engs||{};SV.engs[id]=need[0].split(':')[1]}
+     if(!SV.rest[id].falta.length){delete SV.rest[id];toast('✅ '+CARSPEC[id].name+' reconstruído! Já pode usar na garagem.')}else toast('✅ '+f+' instalado');svSave();o.openShop('ins')},2900)});
+   W2.querySelectorAll('button[data-rm]').forEach(x=>x.onclick=()=>{const[id,pn]=x.dataset.rm.split('|');if(id===SV.cur||SV.own.length<2)return;const st=stK(),add=k=>{st[k]=(st[k]||0)+1};
+    if(pn==='Motor')add('motor:stock_'+id);else if(pn==='Capô')add('capo:'+id);else if(pn==='Portas'){add('porta_e:'+id);add('porta_d:'+id)}else if(pn==='Para-choque dianteiro')add('para_f:'+id);else add('rodas:any');
+    SV.rest=SV.rest||{};const r=SV.rest[id]=SV.rest[id]||{estado:'Desmontado na oficina',falta:[]},nf=pn==='Rodas'?'4 rodas':pn==='Portas'?'2 portas':pn;if(!r.falta.includes(nf))r.falta.push(nf);svSave();toast('🔩 '+pn+' retirado e enviado ao estoque');o.openShop('des')})};
+
+ }
  o.ready=true;o.YX0=YX0;o.YX1=YX1;o.YZ0=YZ0;o.YZ1=YZ1;o.GZ0=GZ0;o.GZ1=GZ1;o.BZ=BZ;
  o.tick=dt=>{wt.offset.y-=dt*.012;try{o.saleTick(dt)}catch(e){}if(G.visible&&(o._ct=(o._ct||0)-dt)<0){o._ct=.25;const cp=C.position;[o.ENG,o.WRK,o.PARTS].forEach(L=>L&&L.forEach(e=>{const m=e.mesh,r=e.mesh.parent===G?(e.dim?9:2):2,d=Math.hypot(m.position.x-cp.x,m.position.z-cp.z);m.visible=!e.sold&&d<(e.dim?120:e.n?90:70)}))};const p=FT.on?PED.g.position:car.position,d=Math.hypot(p.x-269,p.z+236);G.visible=d<230;if(d<300){o.loadEng();o.loadWrk()}};
  return o})();
@@ -1450,11 +1538,32 @@ const CARSPEC={
  hoon:{id:'hoon',name:'Hoonicorn Mustang (Ken Block)',tag:'🔒 VIP · 1.400 cv tração integral',price:3800000,fb:'chevette',vip:1,
   G:[[36,27],[62,22.5],[92,18.2],[126,14.2],[162,11.2],[205,9]],rmax:8000,steer:1.30,sv:26,brk:25,rva:5.5,rvm:11,drag:0.00115,roll:0.52,mass:1400,
   snd:{cyl:8,wave:'sawtooth',pitch:0.85,lp:900,grit:0.90,vol:1.20,turbo:1}},
+ golf:{id:'golf',name:'Volkswagen Golf GTI Mk1 (Tuning)',tag:'Clássico alemão rebaixado',price:58000,fb:'chevette',
+  G:[[26,13.5],[45,11],[66,9],[90,7.2],[118,6]],rmax:7400,steer:1.55,sv:26,brk:18,rva:4.7,rvm:10,drag:0.00118,roll:0.56,mass:860,
+  snd:{cyl:4,wave:'sawtooth',pitch:1.08,lp:900,grit:0.8,vol:0.95,turbo:0}},
+ vette:{id:'vette',name:'Chevrolet Corvette C8 Stingray (2020)',tag:'Esportivo V8 de motor central',price:980000,fb:'chevette',
+  G:[[34,25],[58,20.5],[86,16],[118,12.8],[150,10.2],[190,8.2],[230,7]],rmax:6800,steer:1.38,sv:26,brk:24,rva:5.4,rvm:11,drag:0.00104,roll:0.50,mass:1530,
+  snd:{cyl:8,wave:'sawtooth',pitch:0.9,lp:900,grit:0.9,vol:1.15,turbo:0}},
+ fusca:{id:'fusca',name:'Volkswagen Fusca (1963)',tag:'Clássico refrigerado a ar',price:28000,fb:'chevette',
+  G:[[22,9.5],[38,7.5],[55,6],[74,5],[90,4.2]],rmax:5200,steer:1.5,sv:25,brk:14,rva:4.4,rvm:9,drag:0.00135,roll:0.62,mass:830,
+  snd:{cyl:4,wave:'square',pitch:0.85,lp:700,grit:0.6,vol:0.95,turbo:0}},
+ abarth:{id:'abarth',name:'Fiat Abarth 595',tag:'Hatch pequeno turbo',price:125000,fb:'chevette',
+  G:[[28,16],[48,13],[70,10.5],[96,8.5],[125,7],[160,5.8]],rmax:6500,steer:1.6,sv:26,brk:19,rva:4.8,rvm:10,drag:0.00116,roll:0.55,mass:1050,
+  snd:{cyl:4,wave:'sawtooth',pitch:1.12,lp:950,grit:0.85,vol:1.0,turbo:1}},
+ saveiro:{id:'saveiro',name:'Volkswagen Saveiro G3',tag:'Picape compacta nacional',price:62000,fb:'chevette',
+  G:[[24,13],[41,10.6],[61,8.6],[83,7],[106,5.8]],rmax:6600,steer:1.45,sv:25,brk:17,rva:4.6,rvm:9.5,drag:0.00125,roll:0.60,mass:1080,
+  snd:{cyl:4,wave:'sawtooth',pitch:1.0,lp:850,grit:0.75,vol:0.95,turbo:0}},
+ gol:{id:'gol',name:'Volkswagen Gol G3 (2000)',tag:'Hatch popular nacional',price:24000,fb:'chevette',
+  G:[[22,11],[38,9],[56,7.2],[76,6],[96,5]],rmax:6600,steer:1.5,sv:25,brk:16,rva:4.5,rvm:9.5,drag:0.00122,roll:0.58,mass:880,
+  snd:{cyl:4,wave:'sawtooth',pitch:1.05,lp:850,grit:0.7,vol:0.9,turbo:0}},
+ sierra:{id:'sierra',name:'GMC Sierra Work Truck',tag:'Caminhonete de carga V8 (necessária no ferro-velho)',price:85000,fb:'chevette',
+  G:[[26,15],[44,12],[64,9.5],[88,7.6],[112,6.2]],rmax:5000,steer:1.1,sv:24,brk:14,rva:4.2,rvm:9,drag:0.0016,roll:0.75,mass:2050,
+  snd:{cyl:8,wave:'sawtooth',pitch:0.7,lp:700,grit:0.8,vol:1.1,turbo:0}},
  kart:{id:'kart',name:'Go-kart 64',tag:'🔒 VIP · Kart de pista',price:180000,fb:'chevette',vip:1,
   G:[[14,7.5],[26,6],[38,4.8],[50,3.9],[62,3.2],[72,2.7]],rmax:9000,steer:1.6,sv:20,brk:14,rva:3.5,rvm:8,drag:0.0012,roll:0.45,mass:170,
   snd:{cyl:1,wave:'square',pitch:1.6,lp:1400,grit:0.60,vol:0.9,turbo:0}}
 };
-const CAR_IDS=['chevette','voyage','civic','z370','r35','gtrn','m517','r8','lambo','divo','p206','logan','a3','zenvo','hoon','kart'];
+const CAR_IDS=['chevette','voyage','civic','z370','r35','gtrn','m517','r8','lambo','divo','p206','logan','a3','zenvo','hoon','kart','golf','vette','fusca','abarth','saveiro','gol','sierra'];
 const START_CASH=50000;            // dinheiro inicial (mude aqui)
 const SAVE_KEY='arrancada3d_save_v2';
 window.CARDATA=window.CARDATA||{};
@@ -1497,6 +1606,13 @@ const ENG={
  civic:   {disp:1.6,cyl:4,hp:185,tank:50,fuel:'gasolina'},
  z370:    {disp:3.7,cyl:6,hp:328,tank:72,fuel:'gasolina'},
  p206:    {disp:1.6,cyl:4,hp:110,tank:50,fuel:'gasolina'},
+ golf:    {disp:1.8,cyl:4,hp:110,tank:55,fuel:'gasolina'},
+ vette:   {disp:6.2,cyl:8,hp:495,tank:70,fuel:'gasolina'},
+ fusca:   {disp:1.6,cyl:4,hp:60, tank:40,fuel:'gasolina'},
+ abarth:  {disp:1.4,cyl:4,hp:165,tank:35,fuel:'gasolina'},
+ saveiro: {disp:1.6,cyl:4,hp:101,tank:55,fuel:'gasolina'},
+ gol:     {disp:1.0,cyl:4,hp:70, tank:50,fuel:'gasolina'},
+ sierra:  {disp:5.7,cyl:8,hp:210,tank:100,fuel:'gasolina'},
  logan:   {disp:1.6,cyl:4,hp:95, tank:50,fuel:'gasolina'},
  a3:      {disp:1.4,cyl:4,hp:150,tank:50,fuel:'gasolina'},
  skyline: {disp:2.6,cyl:6,hp:280,tank:65,fuel:'gasolina',stockKit:'s'},
@@ -2408,7 +2524,7 @@ const ENGSHOP=(function(){
    ========================================================================== */
 const PSI=14.504,EN={open:0,cat:'mot',sel:null,rev:0,ov:null,tab:null,ver:0};
 const EFAM={small:'1.0–1.4',mid:'1.6–2.0',ap:'AP',dohc:'16V',v6:'V6',v8:'V8'};
-const ECAR={chevette:{fam:'mid',w:150,cap:1.35},voyage:{fam:'ap',w:128,cap:1.4},civic:{fam:'dohc',w:105,cap:1.7},z370:{fam:'v6',w:190,cap:1.5},p206:{fam:'dohc',w:98,cap:1.6},logan:{fam:'mid',w:145,cap:1.4},a3:{fam:'dohc',w:128,cap:1.9},skyline:{fam:'v6',w:235,cap:1.7},r35:{fam:'v6',w:275,cap:1.8},m5:{fam:'v8',w:250,cap:1.75},r8:{fam:'v8',w:230,cap:1.6},lambo:{fam:'v8',w:235,cap:1.6},r34:{fam:'v6',w:240,cap:1.7},gtrn:{fam:'v6',w:280,cap:1.8},m518:{fam:'v8',w:250,cap:1.75},m517:{fam:'v8',w:250,cap:1.75},divo:{fam:'v8',w:390,cap:1.5},zenvo:{fam:'v8',w:380,cap:1.5},hoon:{fam:'v8',w:340,cap:1.5},kart:{fam:'mid',w:20,cap:1.2}};
+const ECAR={chevette:{fam:'mid',w:150,cap:1.35},voyage:{fam:'ap',w:128,cap:1.4},civic:{fam:'dohc',w:105,cap:1.7},z370:{fam:'v6',w:190,cap:1.5},p206:{fam:'dohc',w:98,cap:1.6},golf:{fam:'ap',w:120,cap:1.5},vette:{fam:'v8',w:250,cap:1.75},fusca:{fam:'mid',w:115,cap:1.3},abarth:{fam:'dohc',w:105,cap:1.9},saveiro:{fam:'ap',w:128,cap:1.4},gol:{fam:'ap',w:125,cap:1.4},sierra:{fam:'v8',w:280,cap:1.4},logan:{fam:'mid',w:145,cap:1.4},a3:{fam:'dohc',w:128,cap:1.9},skyline:{fam:'v6',w:235,cap:1.7},r35:{fam:'v6',w:275,cap:1.8},m5:{fam:'v8',w:250,cap:1.75},r8:{fam:'v8',w:230,cap:1.6},lambo:{fam:'v8',w:235,cap:1.6},r34:{fam:'v6',w:240,cap:1.7},gtrn:{fam:'v6',w:280,cap:1.8},m518:{fam:'v8',w:250,cap:1.75},m517:{fam:'v8',w:250,cap:1.75},divo:{fam:'v8',w:390,cap:1.5},zenvo:{fam:'v8',w:380,cap:1.5},hoon:{fam:'v8',w:340,cap:1.5},kart:{fam:'mid',w:20,cap:1.2}};
 // motores: id,nome,modelo,cilindrada,cilindros,cv,kgfm,peso,rpm máx,capacidade de preparação,preço,família,nível,turbo de fábrica,som
 const ENGS=[
  ['e10','Motor 1.0 original','1.0 8V · 55 cv',1.0,4,55,8.4,95,6400,1.35,6000,'small',1,0,{p:1.18,lp:-120,g:-.15,v:-.12}],
@@ -3126,7 +3242,7 @@ function chuteAct(id,a){if(a==='rem')return enRemove(id,'chute_p');if(a==='buy'&
 return{chuteInfo,chuteAct,open:enOpen,close:enClose,bay:enBay,isOpen:()=>!!EN.open,key:enKey,tick:enTick,statOf,enCar,peakOf,PSI};
 })();
 // ===================== SUSPENSÃO PROFISSIONAL =====================
-const D2R=PI/180,DRV={voyage:'F',civic:'F',p206:'F',logan:'F',a3:'F',chevette:'R',z370:'R',skyline:'R',r35:'R',m5:'R',r8:'R',lambo:'R',r34:'R',gtrn:'R',m518:'R',m517:'R',divo:'R',zenvo:'R',hoon:'R',kart:'R',opala:'R'};
+const D2R=PI/180,DRV={golf:'F',vette:'R',fusca:'R',abarth:'F',saveiro:'F',gol:'F',sierra:'R',voyage:'F',civic:'F',p206:'F',logan:'F',a3:'F',chevette:'R',z370:'R',skyline:'R',r35:'R',m5:'R',r8:'R',lambo:'R',r34:'R',gtrn:'R',m518:'R',m517:'R',divo:'R',zenvo:'R',hoon:'R',kart:'R',opala:'R'};
 const SUD={hF:0,hR:0,hFL:0,hFR:0,hRL:0,hRR:0,kF:100,kR:100,pF:20,pR:20,cF:50,rF:50,cR:50,rR:50,camF:-.5,camR:-.5,toeF:0,toeR:0,casF:5,swF:50,swR:50};
 const SUR={hF:[-9,6,.5,'cm','Altura dianteira'],hR:[-9,6,.5,'cm','Altura traseira'],hFL:[-4,4,.5,'cm','Roda dianteira esquerda'],hFR:[-4,4,.5,'cm','Roda dianteira direita'],hRL:[-4,4,.5,'cm','Roda traseira esquerda'],hRR:[-4,4,.5,'cm','Roda traseira direita'],
  kF:[50,250,5,'%','Rigidez da mola dianteira'],kR:[50,250,5,'%','Rigidez da mola traseira'],pF:[0,100,5,'%','Pré-carga dianteira'],pR:[0,100,5,'%','Pré-carga traseira'],
@@ -3581,7 +3697,7 @@ function glbOptimize(root){ // junta as malhas de cada material (milhares de pe�
    ct.add(mm)})});
  return root}
 // insulfilm preto em todos os vidros de janela (faróis/lanternas não são alterados)
-const GLASSWIN={logan:/vehglass/,a3:/^Car_Glass_shader$/,chevette:/^Vidros$/,civic:/^hM_Glass_Window/,divo:/Window_Material/,zenvo:/Window_Material/,hoon:/^Glass$/,gtrn:/^Material\.004$/,lambo:/GlassSG$/,m5:/Window_Material/,m517:/^Glass_Parts$/,m518:/Glass_Window/,r34:/^Material(\.006)?$/,r35:/^r35_glass/,r8:/Window_Material/,skyline:/Tranparent/,voyage:/^acetato$/,z370:/^modelMAT_Glass1$/};
+const GLASSWIN={golf:/^glass$|^Golf1_glass$/,vette:/GlassMtl$/,fusca:/^Glass[12]Mtl$/,abarth:/^CAR_Vetro$|^INT_Vetro_Laterale$/,saveiro:/^vidro$|^parabrisa$/,logan:/vehglass/,a3:/^Car_Glass_shader$/,chevette:/^Vidros$/,civic:/^hM_Glass_Window/,divo:/Window_Material/,zenvo:/Window_Material/,hoon:/^Glass$/,gtrn:/^Material\.004$/,lambo:/GlassSG$/,m5:/Window_Material/,m517:/^Glass_Parts$/,m518:/Glass_Window/,r34:/^Material(\.006)?$/,r35:/^r35_glass/,r8:/Window_Material/,skyline:/Tranparent/,voyage:/^acetato$/,z370:/^modelMAT_Glass1$/};
 function glbTint(id,sc){const re=GLASSWIN[id];if(!re)return;const seen=new Set();let n=0;
  sc.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(seen.has(m)||!re.test(m.name||''))return;seen.add(m);
   m.map=null;m.color.setRGB(.012,.012,.014);m.transparent=true;m.opacity=.86;m.depthWrite=false;m.alphaTest=0;if(m.emissive)m.emissive.setRGB(0,0,0);m.emissiveMap=null;m.alphaMap=null;
@@ -4309,7 +4425,7 @@ const ACC=(function(){
   const tip=st.clone().addScaledVector(dir,.62);return{g,tips:[{p:tip,d:dir.clone()}]}};
  // ---------- AERO: aerofólio drag wing + wheelie bar ----------
  const WING_OK={chevette:1},WBAR_OK={chevette:1,hoon:1,voyage:1};
- o.wingOK=id=>!{kart:1,divo:1,zenvo:1,p206:1}[id]&&CAR_IDS.indexOf(id)>=0;o.wbarOK=id=>!!WBAR_OK[id];
+ o.wingOK=id=>!{kart:1,divo:1,zenvo:1,p206:1,sierra:1,saveiro:1}[id]&&CAR_IDS.indexOf(id)>=0;o.wbarOK=id=>!!WBAR_OK[id];
  const WCOL=['#111111','#f2f2f2','#d40000','#0a4bd6','#ffc400','#ff6a00','#18a84a','#ff2bd6'];
  function carbonTex(){if(o._cbt)return o._cbt;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.fillStyle='#17181b';x.fillRect(0,0,64,64);
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=((i+j)&1)?'#2a2c31':'#0d0e10';x.beginPath();x.moveTo(i*8,j*8+8);x.lineTo(i*8+8,j*8);x.lineTo(i*8+8,j*8+8);x.closePath();x.fill();x.fillStyle=((i+j)&1)?'#0d0e10':'#26282d';x.beginPath();x.moveTo(i*8,j*8);x.lineTo(i*8+8,j*8);x.lineTo(i*8,j*8+8);x.closePath();x.fill()}
@@ -4840,7 +4956,7 @@ function bagBuild(){
  return o})();
 o.chute=CHUTE;
 // ---------- fogo no escapamento ----------
-const TIPS={p206:[[-.40,.27]],logan:[[-.40,.22]],a3:[[-.60,.31],[.60,.31]],chevette:[[-.35,.30]],voyage:[[-.40,.22]],civic:[[.39,.20]],z370:[[-.41,.275],[.41,.275]],skyline:[[-.40,.33]],
+const TIPS={golf:[[-.40,.22]],vette:[[-.50,.30],[-.36,.30],[.36,.30],[.50,.30]],fusca:[[-.20,.24]],abarth:[[-.35,.25]],saveiro:[[-.40,.22]],gol:[[-.40,.22]],sierra:[[-.80,.30]],p206:[[-.40,.27]],logan:[[-.40,.22]],a3:[[-.60,.31],[.60,.31]],chevette:[[-.35,.30]],voyage:[[-.40,.22]],civic:[[.39,.20]],z370:[[-.41,.275],[.41,.275]],skyline:[[-.40,.33]],
  r35:[[-.73,.29],[-.57,.29],[.57,.29],[.73,.29]],m5:[[-.585,.29],[-.48,.29],[.48,.29],[.585,.29]],r8:[[-.665,.275],[.665,.275]],lambo:[[-.15,.30],[-.05,.30],[.05,.30],[.15,.30]],
  divo:[[-.17,.29],[-.06,.29],[.06,.29],[.17,.29]],zenvo:[[-.14,.30],[.14,.30]],hoon:[[-.55,.28],[.55,.28]],kart:[[-.42,.45]],gtrn:[[-.72,.35],[-.58,.35],[.58,.35],[.72,.35]],m518:[[-.60,.37],[-.48,.37],[.48,.37],[.60,.37]],m517:[[-.60,.31],[-.50,.31],[.48,.31],[.59,.31]],r34:[[-.42,.27]]};
 const FTEX=(function(){const W2=128,H2=64,c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d'),im=g.createImageData(W2,H2);
@@ -5042,6 +5158,7 @@ const PCFG={
  chevette:{p:[/Lataria/],tex:1,ref:[.235,.612,.996],hue:[190,232],sat:.35,val:.3},
  skyline:{p:[/^Main$/],tex:1,ref:[.106,.27,.72],hue:[205,250],sat:.35,val:.1},
  lambo:{p:[/BodySG/],tex:1,ref:[.996,.74,0],hue:[22,60],sat:.55,val:.3},
+ golf:{p:[/^Golf1$/,/^hatch$/]},vette:{p:[/_Paint$/]},fusca:{p:[/^Color5Mtl$/]},abarth:{p:[/^CAR_Livrea$/]},saveiro:{p:[/^CAR_PAINT_2$/]},gol:{p:[/^Paint$/]},
  voyage:{p:[/^body$/]},logan:{p:[/^gta_vehicle_paint1\.004$/]},p206:{p:[/^remapelegybody1\.001$/]},a3:{p:[/^Car_Paint$/]},civic:{p:[/CarPaint/]},divo:{p:[/Paint_Material1$/]},gtrn:{p:[/^Material\.003$/]},m518:{p:[/CarPaint_Max1$/]},m517:{p:[/M5_F90_Paint/]},r34:{p:[/^Material\.001$/]},z370:{p:[/Base_004/]},r35:{p:[/r35_paint/]},m5:{p:[/Paint_Material/]},r8:{p:[/Paint_Material/]},r34:{p:[/^Material\.001$/]},gtrn:{p:[/^Material\.003$/]},m518:{p:[/CarPaint_Max1/]},m517:{p:[/M5_F90_Paint/]},divo:{p:[/Paint_Material1$/]},zenvo:{p:[/Paint_Material$/,/^phong1$/]},hoon:{p:[/^Body_Paint$/]},kart:{p:[/^(plastico|metal)$/]}};
 const S0={open:0,tab:0,sel:null,rsel:null};
 const RIMC=[['Preto brilhante','#17181c'],['Preto fosco','#2a2c30'],['Grafite','#555961'],['Prata','#c9ccd2'],['Branco','#f4f4f2'],['Vermelho','#c8102e'],['Azul','#0755a5'],['Azul claro','#42a5e8'],['Verde','#168447'],['Amarelo','#ffd21c'],['Laranja','#f07818'],['Dourado','#d4a62a'],['Bronze','#9a6a3a'],['Rosa','#e8508f'],['Roxo','#6a2fb5']],RIMCP=450;
@@ -5397,7 +5514,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){GP.ema=0;
     if(!setBal(u.email,bal(u.email)+n))return bad('Não foi possível salvar.');tx(u.email,'gen',n);paint();clearInterval(tm);viewGen('✅ Geradas '+nf(n)+' 🪙 (só neste aparelho)',1)}
    catch(e){bad(e.message)}finally{const g=$('gmGo');if(g)g.disabled=false}}}
  function viewVip(msg,ok){const u=CUR;if(!u)return;
-  const CN={chevette:'Chevette',voyage:'Voyage',civic:'Civic Type R',z370:'370Z',p206:'Peugeot 206',a3:'Audi A3',r35:'GT-R R35',r8:'Audi R8',lambo:'Lamborghini Aventador',r34:'Skyline R34',gtrn:'GT-R Nismo',m517:'BMW M5',divo:'Bugatti Divo',zenvo:'Zenvo TSR-S',hoon:'Hoonicorn',kart:'Go-kart'},DEF={prata:'civic',ouro:'r35',diamante:'lambo'};
+  const CN={golf:'Golf GTI Mk1',vette:'Corvette C8',fusca:'Fusca',abarth:'Abarth 595',saveiro:'Saveiro G3',gol:'Gol G3',sierra:'GMC Sierra',chevette:'Chevette',voyage:'Voyage',civic:'Civic Type R',z370:'370Z',p206:'Peugeot 206',a3:'Audi A3',r35:'GT-R R35',r8:'Audi R8',lambo:'Lamborghini Aventador',r34:'Skyline R34',gtrn:'GT-R Nismo',m517:'BMW M5',divo:'Bugatti Divo',zenvo:'Zenvo TSR-S',hoon:'Hoonicorn',kart:'Go-kart'},DEF={prata:'civic',ouro:'r35',diamante:'lambo'};
   const opts=Object.keys(CN).map(k=>'<option value="'+k+'">'+CN[k]+'</option>').join('');
   open('<h2>💎 Liberar VIP</h2><div class="tiny" id="vpS">'+(window.MP&&MP.genStat?MP.genStat:'Libera pelo nick. Fica salvo no servidor.')+'</div><label>Nick do jogador</label><input type="text" id="vpN" maxlength="16" autocomplete="off" autocapitalize="off" style="width:100%"><label>Plano</label><select id="vpT" style="width:100%"><option value="prata">VIP Prata — R$ 20 mil/dia + carro (30 dias)</option><option value="ouro">VIP Ouro — R$ 100 mil/dia + carro (30 dias)</option><option value="diamante">VIP Diamante — R$ 1 milhão + carro permanente + tag [VIP]</option></select><label>Carro do plano</label><select id="vpC" style="width:100%">'+opts+'</select><div class="row"><button class="b" id="vpGo">LIBERAR VIP</button></div><div class="row"><button class="b s" id="vpQ">Consultar</button><button class="b s" id="vpR">Remover VIP</button></div><div class="err '+(ok?'ok':'')+'" id="vpE">'+(msg||'')+'</div><div class="row"><button class="b s" id="vpX">Fechar</button></div>');
   const $$=id=>$(id),say=(m,g)=>{const e=$('vpE');if(e){e.className='err'+(g?' ok':'');e.textContent=m}},tm=setInterval(()=>{const e=$('vpS');if(!e)return clearInterval(tm);if(window.MP&&MP.genStat)e.textContent=MP.genStat},1000);

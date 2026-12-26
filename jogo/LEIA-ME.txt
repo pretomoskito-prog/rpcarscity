@@ -1,4 +1,5 @@
-Jogo 4.38 - Ponte e Ferro-Velho  (2 partes)
-Suba o conteudo das DUAS pastas/zips em jogo/ no GitHub (mesmas pastas, mantendo carros/).
-APAGUE do repositorio: jogo/carros/opala.js
-Use SEMPRE este version.json.
+VERSAO 4.42 - carros novos mais leves.
+Envie ao GitHub, dentro da pasta "jogo", mantendo as subpastas, SUBSTITUINDO os arquivos antigos.
+Sao 3 zips (parte 1, 2 e 3). Faca um commit por parte. O version.json vem na parte 1.
+Os carros abarth, golf, saveiro e vette ficaram bem menores que na 4.41.
+Android: precisa de novo APK para este update.
