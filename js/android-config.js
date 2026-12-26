@@ -4,7 +4,7 @@
    Passo a passo no fim do arquivo LEIA-ME_ANDROID_MEGA.txt
    ============================================================================ */
 window.RPCC_ANDROID = {
-  // 1) Link público do MEGA (botão "Obter link" > "Link com chave"). Ex.: 'https://mega.nz/file/DrxzTDoT'
+  // 1) Link público do MEGA (botão "Obter link" > "Link com chave"). Ex.: 'https://mega.nz/file/rmZklJiZ#xNBSwgS7plInB1qB9s1VNbCJOSouqxoHhklOz4WmpnA'
   //    Enquanto estiver vazio, a página mostra "APK em preparação" e o botão fica desativado.
   megaUrl: 'https://mega.nz/file/rmZklJiZ#xNBSwgS7plInB1qB9s1VNbCJOSouqxoHhklOz4WmpnA',   // APK completo
   megaUrl2: '',  // opcional: segunda parte (deixe vazio se o APK for um arquivo só)
