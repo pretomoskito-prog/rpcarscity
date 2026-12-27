@@ -4,13 +4,13 @@
    Passo a passo no fim do arquivo LEIA-ME_ANDROID_MEGA.txt
    ============================================================================ */
 window.RPCC_ANDROID = {
-  // 1) Link público do MEGA (botão "Obter link" > "Link com chave"). Ex.: 'https://mega.nz/file/rmZklJiZ#xNBSwgS7plInB1qB9s1VNbCJOSouqxoHhklOz4WmpnA'
+  // 1) Link público do MEGA (botão "Obter link" > "Link com chave"). Ex.: 'https://mega.nz/file/j740EYTD#gK-oKlrI78gxrZI9F5xIxLKdl2P0_QxwqVuMxHYufaM'
   //    Enquanto estiver vazio, a página mostra "APK em preparação" e o botão fica desativado.
-  megaUrl: 'https://mega.nz/file/rmZklJiZ#xNBSwgS7plInB1qB9s1VNbCJOSouqxoHhklOz4WmpnA',   // APK completo
+  megaUrl: 'https://mega.nz/file/j740EYTD#gK-oKlrI78gxrZI9F5xIxLKdl2P0_QxwqVuMxHYufaM',   // APK completo
   megaUrl2: '',  // opcional: segunda parte (deixe vazio se o APK for um arquivo só)
 
   // 2) Dados da versão disponível (mostrados na página)
-  versao: '4.43',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
+  versao: '4.44',            // ex.: '1.0'   (o nome exibido será "RPcarsCity Android v1.0")
   tamanho: '',           // ex.: '128 MB'  -> use o tamanho REAL do arquivo APK
   data: '25/12/2026',              // ex.: '12/12/2026'
   pacote: 'br.rpcarscity.arrancada3d',   // ID do pacote do aplicativo (confira no APK gerado)
