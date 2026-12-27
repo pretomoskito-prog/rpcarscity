@@ -1,13 +1,13 @@
 {
- "version": "4.43",
+ "version": "4.44",
  "date": "2026-12-26",
- "notes": "Oficina mecanica, pecas e carros mais leves",
+ "notes": "Guincho, oficina decorada, carga visivel",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4704239,
-   "h": "a6852713e08d36c1bece197ea6ac0ed0dd279c316fd71b16b2f4b0a3de2b124e"
+   "s": 4726506,
+   "h": "fdbe4c1103d08e00d3de9ff56654b8d4cfea01aefda9dee9910d4705b1f963eb"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 30098,
-   "h": "bf1acf4bb63c98d44bebd622fc7d800f9b2bb7e4a66517437b96c49bd955e6da"
+   "s": 30521,
+   "h": "7e95006c18d6133ac0d5f18b8e48e51c49b558c8a64a71e68b301992c7cd8a97"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -68,6 +68,11 @@
    "p": "carros/gtrn.js",
    "s": 3652935,
    "h": "6898d250d3e22ca149f4f67f4422b770a36c327204514c0fee4d1dc39526481c"
+  },
+  {
+   "p": "carros/guincho.js",
+   "s": 9367822,
+   "h": "b34fed1412cbc95bf0b083ff25efa8e0189d2fcd42463b33bde37e9aec811f06"
   },
   {
    "p": "carros/hoon.js",
