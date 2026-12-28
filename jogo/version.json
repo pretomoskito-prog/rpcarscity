@@ -1,13 +1,13 @@
 {
- "version": "4.44",
- "date": "2026-12-26",
- "notes": "Guincho, oficina decorada, carga visivel",
+ "version": "4.47",
+ "date": "2026-12-28",
+ "notes": "Oficina mecanica, lava-jato e abastecimento",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4726506,
-   "h": "fdbe4c1103d08e00d3de9ff56654b8d4cfea01aefda9dee9910d4705b1f963eb"
+   "s": 4701905,
+   "h": "80d57731812189e5e9f8ccc76347218a8b640a4318de21b2ce3072c267175caf"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 30521,
-   "h": "7e95006c18d6133ac0d5f18b8e48e51c49b558c8a64a71e68b301992c7cd8a97"
+   "s": 31426,
+   "h": "1994b575a4e90f5214cf2d980fa02dc4c4cedc6cd0838151fd6dbe57c15d7b64"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -68,11 +68,6 @@
    "p": "carros/gtrn.js",
    "s": 3652935,
    "h": "6898d250d3e22ca149f4f67f4422b770a36c327204514c0fee4d1dc39526481c"
-  },
-  {
-   "p": "carros/guincho.js",
-   "s": 9367822,
-   "h": "b34fed1412cbc95bf0b083ff25efa8e0189d2fcd42463b33bde37e9aec811f06"
   },
   {
    "p": "carros/hoon.js",
@@ -135,19 +130,9 @@
    "h": "4ae5605fb0b70abf254588c0218ae7e06031543afe7c64b7ee0a77b4a1fa5a6e"
   },
   {
-   "p": "carros/sierra.js",
-   "s": 2029357,
-   "h": "50715cf40a99f9bb2da550c554e67511b4001b4c89bdd1b551e8968f1951b316"
-  },
-  {
    "p": "carros/sparco.js",
    "s": 832474,
    "h": "dd7780e440102f9944ba54e4da97ab5d0e0ceb97687d9420cb324b974718d7f2"
-  },
-  {
-   "p": "carros/sucata.js",
-   "s": 3571111,
-   "h": "0500c889cf3de186acc46d411e42920b9fa33c645a87268b1e703d7e6fbe93f0"
   },
   {
    "p": "carros/vette.js",
