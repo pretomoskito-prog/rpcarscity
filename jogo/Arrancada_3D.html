@@ -302,7 +302,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 </div>
 <div id="load">Carregando texturas…</div>
 <script>// ===== Sistema de instalação e atualização (PWA + Cache Storage) =====
-window.APP_VER="4.47";
+window.APP_VER="4.48";
 (function(){
 const U=window.UPD={ver:window.APP_VER,remote:null,busy:false,available:false,prompt:null,listeners:[]};
 const LS='bgs_inst',MAN='bgs_man',OK='bgs-ok-',DL='bgs-dl-',META='bgs-meta';
@@ -825,18 +825,52 @@ const PGLO=new THREE.SpriteMaterial({map:glowT,color:0x3a9bff,blending:THREE.Add
  PPOOL=new THREE.MeshBasicMaterial({map:glowT,color:0x2a7fff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}),
  PNEON=new THREE.MeshBasicMaterial({color:0x2a9dff});
 function pstDec(t,T){const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
+let PUMPG=null;
+function mkPumpModel(){ // bomba de combustível detalhada (frente = +x), dupla face
+ const g=new THREE.Group(),add=(geo,m,x,y,z,rx=0,ry=0,rz=0,cast)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);if(cast)q.castShadow=true;g.add(q);return q};
+ const WHITE=M(0xeceff3),DKM=M(0x14171d),GRM=M(0x3a3e47),BLK2=M(0x0b0c0e),RED2=M(0xd02020),CH2=M(0xb8bdc6),LED=new THREE.MeshBasicMaterial({color:0x4aa8ff});
+ const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ const face=tex(512,860,(c,W,H)=>{
+  c.fillStyle='#eef0f3';c.fillRect(0,0,W,H);
+  // faixa superior de marca
+  c.fillStyle='#14171d';c.fillRect(0,0,W,86);c.fillStyle='#ffc400';c.font='900 46px Arial Black,Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('RPcarsCity',W/2,44);
+  c.fillStyle='#d02020';c.fillRect(0,86,W,8);
+  // visor
+  c.fillStyle='#0a0d12';rr(c,34,118,W-68,250,18);c.fill();c.strokeStyle='#39414f';c.lineWidth=5;rr(c,34,118,W-68,250,18);c.stroke();
+  c.textAlign='left';c.font='700 24px Arial';c.fillStyle='#7f8a9b';c.fillText('TOTAL R$',56,150);c.fillText('LITROS',56,232);c.fillText('PREÇO R$/L',56,314);
+  c.textAlign='right';c.font='700 66px ui-monospace,Menlo,Consolas,monospace';c.fillStyle='#7dff9a';c.fillText('000,00',W-56,194);c.fillStyle='#ffd24a';c.fillText('00,00',W-56,276);c.fillStyle='#ff6a5a';c.font='700 56px ui-monospace,Menlo,Consolas,monospace';c.fillText('5,89',W-56,350);
+  // seleção de combustível
+  const P=[['GASOLINA','COMUM','5,89','#2fd05a'],['GASOLINA','ADITIV.','6,29','#3aa0ff'],['ETANOL','','3,99','#f2c230'],['DIESEL','S10','5,99','#9aa3ad']];
+  P.forEach((q,i)=>{const x=34+i*((W-68)/4),w=(W-68)/4-8;c.fillStyle='#1b2029';rr(c,x,398,w,120,12);c.fill();c.fillStyle=q[3];c.fillRect(x+6,404,w-12,12);c.fillStyle='#fff';c.textAlign='center';c.font='700 17px Arial';c.fillText(q[0],x+w/2,444);c.fillText(q[1],x+w/2,466);c.font='800 24px Arial';c.fillStyle=q[3];c.fillText(q[2],x+w/2,502)});
+  // leitor de cartão e teclado
+  c.fillStyle='#2a2f38';rr(c,34,540,170,96,10);c.fill();c.fillStyle='#0b0c0e';c.fillRect(54,582,130,10);c.fillStyle='#4aa8ff';c.fillRect(54,560,60,8);
+  for(let i=0;i<12;i++){const x=228+(i%4)*68,y=546+Math.floor(i/4)*32;c.fillStyle='#2a2f38';rr(c,x,y,56,26,6);c.fill()}
+  // faixa azul + vermelha inferior
+  c.fillStyle='#1f6fe0';c.fillRect(0,668,W,120);c.fillStyle='#fff';c.globalAlpha=.9;c.beginPath();c.moveTo(0,760);c.quadraticCurveTo(W*.3,690,W*.6,730);c.quadraticCurveTo(W*.8,755,W,700);c.lineTo(W,788);c.lineTo(0,788);c.closePath();c.fill();c.globalAlpha=1;
+  c.fillStyle='#d02020';c.fillRect(0,788,W,14);c.fillStyle='#14171d';c.fillRect(0,802,W,58);c.fillStyle='#ffc400';c.font='700 26px Arial';c.textAlign='center';c.fillText('AUTO CENTER · 24H',W/2,832)});
+ // base, corpo, topo
+ add(new THREE.BoxGeometry(.72,.14,1.0),GRM,0,.07,0,0,0,0,1);add(new THREE.BoxGeometry(.74,.025,1.02),M(0xffc400),0,.015,0);
+ add(new THREE.BoxGeometry(.54,1.42,.84),WHITE,0,.14+.71,0,0,0,0,1);
+ add(new THREE.BoxGeometry(.64,.2,.94),DKM,0,1.66,0,0,0,0,1);[-1,1].forEach(s=>add(new THREE.BoxGeometry(.02,.05,.9),LED,s*.325,1.66,0));
+ // placas frontais (as duas faces)
+ const pf=new THREE.PlaneGeometry(.82,1.38),fm=M(0xffffff,{map:face});
+ [1,-1].forEach(s=>{const q=add(pf,fm,s*.272,.14+.71,0,0,s>0?Math.PI/2:-Math.PI/2,0)});
+ // laterais (±z): suporte, bico e mangueira
+ const hoseM=M(0x0b0c0e);
+ [1,-1].forEach(s=>{
+  add(new THREE.BoxGeometry(.16,.4,.12),DKM,0,1.0,s*.47);add(new THREE.BoxGeometry(.2,.03,.14),GRM,0,.8,s*.47);
+  const nz=add(new THREE.CylinderGeometry(.03,.026,.42,10),s>0?RED2:M(0x2fa05a),0,1.1,s*.52,0,0,0);
+  add(new THREE.BoxGeometry(.09,.2,.05),BLK2,.05,1.0,s*.52,0,0,.0);add(new THREE.CylinderGeometry(.012,.012,.18,6),CH2,-.13,.98,s*.52,0,0,Math.PI/2);
+  const pts=[new THREE.Vector3(0,.95,s*.42),new THREE.Vector3(-.05,.78,s*.58),new THREE.Vector3(-.08,.5,s*.7),new THREE.Vector3(.1,.38,s*.72),new THREE.Vector3(.22,.55,s*.66),new THREE.Vector3(.12,.85,s*.57),new THREE.Vector3(.05,.96,s*.53)];
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.022,6),hoseM,0,0,0)});
+ return g}
 function postoModelo(z){
  const Y=.2,BK=M(0x10151f),BK2=M(0x0a0e16),CX=-19,RW=12.4,RZ=33;
  const ob=[];
  box(25,.1,34.4,M(0x2c2f36),-24.5,Y-.04,z);                       // piso
  box(RW+.6,.04,RZ+.6,M(0x454c5c),CX,Y+.05,z);                     // laje sob a cobertura
  // 9 bombas do modelo, viradas para as faixas (mangueira de lado)
- const g=new THREE.BufferGeometry();
- g.setAttribute('position',new THREE.BufferAttribute(pstDec(PST.p,Float32Array),3));
- g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(pstDec(PST.n,Int8Array),q=>q/127),3));
- g.setAttribute('color',new THREE.BufferAttribute(pstDec(PST.c,Uint8Array),3,true));g.computeBoundingSphere();
- const pmat=M(0xd0d0d0,{vertexColors:true,side:THREE.DoubleSide});
- const bomba=(x,zz,ry)=>{(window.PUMPS=window.PUMPS||[]).push([x,zz]);const pm=new THREE.Mesh(g,pmat);pm.position.set(x,Y+.3,zz);pm.rotation.y=ry;pm.castShadow=true;pm.receiveShadow=true;S.add(pm)};
+ const bomba=(x,zz,ry)=>{(window.PUMPS=window.PUMPS||[]).push([x,zz]);const pm=(PUMPG||(PUMPG=mkPumpModel())).clone(true);pm.position.set(x,Y+.3,zz);pm.rotation.y=ry;S.add(pm)};
  [-17,-19.5,-22].forEach(x=>{bomba(x,z-10,-PI/2);bomba(x,z-.55,PI/2);bomba(x,z+.55,-PI/2);bomba(x,z+10,PI/2)});
  // ilhas
  [-10,0,10].forEach(o=>{box(8,.3,2.4,CON,-19.5,Y+.15,z+o);box(8.2,.05,2.6,M(0x1f7fff),-19.5,Y+.1,z+o);ob.push([-23.6,-15.4,z+o-1.3,z+o+1.3])});

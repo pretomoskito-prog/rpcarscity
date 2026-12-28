@@ -1,13 +1,13 @@
 {
- "version": "4.47",
+ "version": "4.48",
  "date": "2026-12-28",
- "notes": "Oficina mecanica, lava-jato e abastecimento",
+ "notes": "Bombas de combustivel redesenhadas",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4701905,
-   "h": "80d57731812189e5e9f8ccc76347218a8b640a4318de21b2ce3072c267175caf"
+   "s": 4705694,
+   "h": "a4f477d38694922dfe549b97b70d227f2dd029394182540d516b70b26dd6d256"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 31426,
-   "h": "1994b575a4e90f5214cf2d980fa02dc4c4cedc6cd0838151fd6dbe57c15d7b64"
+   "s": 31710,
+   "h": "5a5454f386c66b4afb7813ac40116ef147c41791788c82317015f3438c666a0d"
   },
   {
    "p": "carros/GLTFLoader.js",
