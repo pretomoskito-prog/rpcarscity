@@ -1,6 +1,1 @@
-VERSAO 4.44 - Guincho Renault, oficina decorada, carga visivel.
-Parte 1: html, atualizacoes.js, version.json, apk.json -> pasta "jogo".
-Parte 2: carros/guincho.js -> jogo/carros/.
-ENVIE A PARTE 2 PRIMEIRO (ou no mesmo commit), depois a parte 1.
-Se ainda nao enviou fusca.js/gol.js/sierra.js, envie tambem (zip anterior).
-Android: precisa de novo APK.
+Jogo 4.49: envie Arrancada_3D.html, atualizacoes.js, version.json e carros/vette.js para a pasta jogo/ do repositorio (substituindo). O jogo se atualiza sozinho. No Android (APK) cada versao nova exige gerar o APK de novo.

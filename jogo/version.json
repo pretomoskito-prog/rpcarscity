@@ -1,13 +1,13 @@
 {
- "version": "4.48",
+ "version": "4.49",
  "date": "2026-12-28",
- "notes": "Bombas de combustivel redesenhadas",
+ "notes": "Lava-jato realista, rodas, Corvette, concessionaria, posto",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4705694,
-   "h": "a4f477d38694922dfe549b97b70d227f2dd029394182540d516b70b26dd6d256"
+   "s": 4715186,
+   "h": "7f93f81b85913a084f401baed74a6d3190888077852702e323db2a46cd9933a0"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 31710,
-   "h": "5a5454f386c66b4afb7813ac40116ef147c41791788c82317015f3438c666a0d"
+   "s": 32350,
+   "h": "199933566aa2291cfdba54b844fdfc5506cf1b8d031ebc0bde4f9c88b552e9f7"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -136,8 +136,8 @@
   },
   {
    "p": "carros/vette.js",
-   "s": 6181664,
-   "h": "7fc3ee88ab1d70de41518788547cce171adfc23484bc48c751bd37103c35aedd"
+   "s": 9764252,
+   "h": "19524897dd39a6da660a22d1fdd09e303cf7e2d79998951731e17a1301135aef"
   },
   {
    "p": "carros/voyage.js",
