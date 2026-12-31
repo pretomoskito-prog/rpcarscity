@@ -1,1 +1,5 @@
-Jogo 4.49: envie Arrancada_3D.html, atualizacoes.js, version.json e carros/vette.js para a pasta jogo/ do repositorio (substituindo). O jogo se atualiza sozinho. No Android (APK) cada versao nova exige gerar o APK de novo.
+Versão 4.51 — RPcarsCity
+Substitua no servidor (pasta jogo/): Arrancada_3D.html, atualizacoes.js, version.json
+e os dois arquivos da pasta carros/: chevette.js (Chevette modificado) e gol.js (Gol Quadrado, substitui o Gol G3 2000).
+Mudanças: motorista no banco original (quadril, costas, pés), animação de entrar no carro (tecla F), mãos no volante e volante girando junto; Gol Quadrado e Chevette modificado.
+No Android: precisa gerar novo APK para receber esta versão.

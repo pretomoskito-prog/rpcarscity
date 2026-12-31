@@ -1,13 +1,13 @@
 {
- "version": "4.49",
- "date": "2026-12-28",
- "notes": "Lava-jato realista, rodas, Corvette, concessionaria, posto",
+ "version": "4.51",
+ "date": "2026-12-31",
+ "notes": "Motorista sentado no banco original; Gol Quadrado; Chevette modificado",
  "index": "Arrancada_3D.html",
  "files": [
   {
    "p": "Arrancada_3D.html",
-   "s": 4715186,
-   "h": "7f93f81b85913a084f401baed74a6d3190888077852702e323db2a46cd9933a0"
+   "s": 4735164,
+   "h": "0e27d8bb7b5243ec3ef9fba04710f7da2425de142b7d735f825fe722e466d4ea"
   },
   {
    "p": "apk.json",
@@ -16,8 +16,8 @@
   },
   {
    "p": "atualizacoes.js",
-   "s": 32350,
-   "h": "199933566aa2291cfdba54b844fdfc5506cf1b8d031ebc0bde4f9c88b552e9f7"
+   "s": 33442,
+   "h": "7a94b073825e17eb92a2678c524d3946b8342892fbdb2f595204814e76f3371b"
   },
   {
    "p": "carros/GLTFLoader.js",
@@ -36,8 +36,8 @@
   },
   {
    "p": "carros/chevette.js",
-   "s": 5488464,
-   "h": "df8126fe34c71c1ce52c908b84374ddb112e8a3d8e705ddb84d06dd3d0ec3379"
+   "s": 6424575,
+   "h": "16752e31b9436d93eb7bdcbd3ebb2e1f9e9ccce8bb50ffd63670a4b0bd94fb25"
   },
   {
    "p": "carros/civic.js",
@@ -56,8 +56,8 @@
   },
   {
    "p": "carros/gol.js",
-   "s": 1700814,
-   "h": "bfce522bb9b4b4dc45ba52f8b23bf7e6d83ce1db7aba36cd6b034b1728aca2d3"
+   "s": 6713738,
+   "h": "41c2f5ad5b5218e5afee72b4b32e46dc2b8ad31baba343218b3399f7a925af5a"
   },
   {
    "p": "carros/golf.js",
